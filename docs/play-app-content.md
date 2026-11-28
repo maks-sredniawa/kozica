@@ -272,13 +272,13 @@ them:**
    name what came from your own use instead. Presenting your own work as tester-driven is an easy
    dishonest sentence, and the application does not need one.
 
-## Production access — the second application, 2026-11-28 (drafted, not yet submitted)
+## Production access — the second application, submitted 2026-11-28
 
 The first application came back on 2026-11-14 with the stock *"requires more testing"*. The
 Dashboard then asked for 12 testers opted in for 14 more days from the review date; on 2026-11-28 it
 ticks all three criteria and *Apply for production* opens the form with the first answers pre-filled
-and a fourth step, *Additional testing*. These are the answers typed into it, filled up to the
-*Apply* button and **not yet submitted**. The character count is beside each.
+and a fourth step, *Additional testing*. These are the answers typed into it. The owner pressed
+*Apply* at 22:53, and the Dashboard then read "We have your application for production access". The character count is beside each.
 
 **About your closed test**
 
