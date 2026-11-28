@@ -41,18 +41,18 @@ refuses a paste.
 Kozica
 ```
 
-### Short description — 79/80
+### Short description — 80/80
 
 The line that appears under the name in search results, and the most-read text in the listing.
 
 ```
-Offline trail map of the Polish mountains, drawn in the signposts' own colours.
+Offline map of hiking trails and bike routes in the Polish mountains, as signed.
 ```
 
-### Full description — 2378/4000
+### Full description — 2913/4000
 
 ```
-Kozica is a hiking map of the Polish mountains, from the Karkonosze to the Bieszczady and across the Czech and Slovak borders where the ranges do. Every range arrives with the app, and the map works with no signal at all.
+Kozica is a hiking and cycling map of the Polish mountains, from the Karkonosze to the Bieszczady and across the Czech and Slovak borders where the ranges do. Every range arrives with the app, and the map works with no signal at all.
 
 Every marked trail is drawn in the colour on its signposts — red, blue, green, yellow or black — with its symbol along the line. Where two trails share a path, both are drawn side by side, so you can see which one you are on.
 
@@ -62,7 +62,9 @@ Tap a trail to see all of it, with its name, length, ascent and descent each way
 
 Plan a route: pick points from search or press and hold on the map, and Kozica draws it over the marked trails only, with its length, ascent and descent, the walking time to each point, worked out from the rule on Polish signposts, an elevation profile and a warning at every demanding stretch. One button plans a route along a whole trail. Save routes under a name.
 
-Record a hike with the screen off and the phone in your pocket, with Pause and Stop in the notification. Each hike keeps its track, distance, times, ascent, descent and profile, a note, and photos from the camera or picked afterwards, pinned where they were taken. Export hikes, routes and trails as GPX, and back everything up to one file, photos included, to restore on any phone.
+Switch to Cycling and the map brings the signed bike routes forward, touring and MTB, each in its colour with its plate, and an arrow where a route is ridden one way. Tap one to see its length, ascent and descent, profile and MTB difficulty, show only touring or MTB routes, and plan a route over them with the riding time worked out from each stretch's surface and difficulty.
+
+Record a hike or a ride with the screen off and the phone in your pocket, with Pause and Stop in the notification. Each outing keeps its track, distance, times, ascent, descent and profile, a note, and photos from the camera or picked afterwards, pinned where they were taken. Add your bikes under My bikes, with a name and a photo: each one learns your pace from its rides, and the riding times follow it. Export outings, routes and trails as GPX, and back everything up to one file, photos included, to restore on any phone.
 
 Tap the position button to see where you are, with the accuracy and the direction you are facing. Your location stays on your phone: Kozica has no permission to use the internet, no account and no ads, and it collects nothing.
 
@@ -79,16 +81,16 @@ Map data © OpenStreetMap contributors, available under the Open Database Licens
 Kozica
 ```
 
-### Short description — 72/80
+### Short description — 80/80
 
 ```
-Mapa szlaków w polskich górach bez internetu, w kolorach z drogowskazów.
+Mapa szlaków pieszych i rowerowych polskich gór bez internetu, w barwach znaków.
 ```
 
-### Full description — 2492/4000
+### Full description — 3080/4000
 
 ```
-Kozica to mapa turystyczna polskich gór, od Karkonoszy po Bieszczady, także po czeskiej i słowackiej stronie granicy. Wszystkie pasma przychodzą razem z aplikacją, a mapa działa bez zasięgu.
+Kozica to mapa szlaków pieszych i rowerowych polskich gór, od Karkonoszy po Bieszczady, także po czeskiej i słowackiej stronie granicy. Wszystkie pasma przychodzą razem z aplikacją, a mapa działa bez zasięgu.
 
 Każdy znakowany szlak jest narysowany w kolorze z drogowskazów — czerwonym, niebieskim, zielonym, żółtym albo czarnym — ze swoim znakiem wzdłuż linii. Gdy dwa szlaki biegną jedną ścieżką, oba są narysowane obok siebie, więc widać, którym idziesz.
 
@@ -98,7 +100,9 @@ Dotknij szlaku, by zobaczyć go w całości, z nazwą, długością, podejściam
 
 Zaplanuj trasę: wybierz punkty w wyszukiwarce albo przytrzymaj palec na mapie, a Kozica wyznaczy ją wyłącznie znakowanymi szlakami, z długością, podejściami i zejściami, czasem dojścia do każdego punktu wyliczonym na podstawie zasady z polskich drogowskazów, profilem wysokości i ostrzeżeniem na każdym wymagającym odcinku. Jeden przycisk planuje trasę wzdłuż całego szlaku. Zapisuj trasy pod własną nazwą.
 
-Nagraj wycieczkę przy wygaszonym ekranie i telefonie w kieszeni, z przyciskami Wstrzymaj i Zakończ w powiadomieniu. Każda wycieczka ma swój ślad, dystans, czasy, podejścia, zejścia i profil, notatkę oraz zdjęcia z aparatu albo wybrane potem, przypięte tam, gdzie je zrobiono. Wycieczki, trasy i szlaki wyeksportujesz do GPX, a wszystko, ze zdjęciami, zapiszesz w jednym pliku i przywrócisz na dowolnym telefonie.
+Przełącz na tryb Rowerem, a mapa wysunie na wierzch znakowane szlaki rowerowe, turystyczne i MTB, każdy w swoim kolorze, z tabliczką i strzałką tam, gdzie jedzie się nim w jedną stronę. Dotknij szlaku, by zobaczyć jego długość, podjazdy i zjazdy, profil i trudność MTB, pokaż tylko szlaki turystyczne albo MTB i zaplanuj po nich trasę z czasem przejazdu wyliczonym z nawierzchni i trudności każdego odcinka.
+
+Nagraj wycieczkę pieszą albo rowerową przy wygaszonym ekranie i telefonie w kieszeni, z przyciskami Wstrzymaj i Zakończ w powiadomieniu. Każda wycieczka ma swój ślad, dystans, czasy, podejścia, zejścia i profil, notatkę oraz zdjęcia z aparatu albo wybrane potem, przypięte tam, gdzie je zrobiono. Dodaj swoje rowery w sekcji Moje rowery, z nazwą i zdjęciem: każdy uczy się twojego tempa z wycieczek na nim, a czasy przejazdu idą za nim. Wycieczki, trasy i szlaki wyeksportujesz do GPX, a wszystko, ze zdjęciami, zapiszesz w jednym pliku i przywrócisz na dowolnym telefonie.
 
 Dotknij przycisku pozycji, aby zobaczyć, gdzie jesteś, z dokładnością i kierunkiem, w którym patrzysz. Twoja lokalizacja zostaje w telefonie: Kozica nie ma uprawnienia do internetu, nie wymaga konta, nie wyświetla reklam i niczego nie zbiera.
 
@@ -478,20 +482,16 @@ Settings → Help and feedback is laid out anew. Tap Kozica's support address to
 Ustawienia → Pomoc i opinie mają nowy układ. Dotknij adresu pomocy Kozicy, aby go skopiować i napisać bezpośrednio. „Zgłoś problem” wymienia teraz, co wpisuje: wersję aplikacji i Androida, model telefonu i język, bez twoich zapisów. Nowa sekcja O aplikacji ma Stronę aplikacji, Politykę prywatności, Więcej aplikacji MaksForge i Podziękowania, które zaczynają się od tego, kto zrobił aplikację, i podają pełną nazwę każdej licencji z odnośnikiem do jej warunków. Dotknij wersji, aby ją skopiować.
 ```
 
-### 0.22.0 — Save changes, and Back closes a route
+### 0.22.0 — Cycling for everyone
 
-0.22.0's change, a riding Pace learnt per Bike and kind, is Cycling's alone, which a release build
-does not offer yet, so 0.20.0's notes stand unchanged, as they did for 0.21.0's Bikes kept beside the
-Outings in schema 5 and My bikes.
-
-**English** — 233/500:
+**English** — 456/500:
 
 ```
-A saved route you have changed now offers Save changes instead of Save route, so it is clear the save writes over that same route. Back now closes a planned route instead of leaving the app, and Undo brings it back for a few seconds.
+Kozica now does Cycling. The walker and bike buttons at the top of the map switch between Hiking and Cycling: in Cycling the Bike and MTB routes come forward, a tap shows one, and a Route planned over them gets riding times. Record rides as you record hikes; the tab is now Outings and keeps both. Add your bikes in Settings → My bikes, and each one learns your pace from its rides, which its riding times then follow. The app icon now rides on two wheels.
 ```
 
-**Polish** — 251/500:
+**Polish** — 458/500:
 
 ```
-Zapisana trasa, którą zmieniono, ma teraz przycisk Zapisz zmiany zamiast Zapisz trasę, więc widać, że zapis nadpisze tę samą trasę. Przycisk Wstecz zamyka teraz zaplanowaną trasę zamiast wychodzić z aplikacji, a Cofnij przywraca ją przez kilka sekund.
+Kozica jeździ teraz na rowerze. Przyciski z piechurem i rowerem u góry mapy przełączają tryb Pieszo i Rowerem: w trybie Rowerem na wierzch wychodzą szlaki rowerowe i MTB, dotknięcie pokazuje szlak, a trasa zaplanowana po nich ma czas przejazdu. Nagrywaj wycieczki rowerowe tak jak piesze, w zakładce Wycieczki są obie. Dodaj rowery w Ustawienia → Moje rowery, a każdy nauczy się twojego tempa z wycieczek na nim. Ikona aplikacji jedzie teraz na dwóch kołach.
 ```
