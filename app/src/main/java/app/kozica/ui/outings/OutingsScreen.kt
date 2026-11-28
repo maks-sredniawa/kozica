@@ -37,7 +37,6 @@ import app.kozica.ui.common.DetailScaffold
 import app.kozica.ui.common.WarningBanner
 import app.kozica.ui.common.icon
 import app.kozica.ui.common.shareBackupArchive
-import app.kozica.ui.map.CYCLING_OPEN
 import app.kozica.ui.map.length
 import app.kozica.ui.map.short
 import java.time.Duration
@@ -62,7 +61,7 @@ fun OutingsScreen(
     }
 
     DetailScaffold(
-        title = stringResource(if (CYCLING_OPEN) R.string.outings_title else R.string.hikes_title),
+        title = stringResource(R.string.outings_title),
         onBack = null,
         modifier = modifier,
     ) { content ->
@@ -94,7 +93,7 @@ fun OutingsScreen(
                 rows.isEmpty() ->
                     Box(Modifier.fillMaxSize().padding(Spacing.base), contentAlignment = Alignment.Center) {
                         Text(
-                            stringResource(if (CYCLING_OPEN) R.string.outings_empty else R.string.hikes_empty),
+                            stringResource(R.string.outings_empty),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -104,7 +103,7 @@ fun OutingsScreen(
                         items(rows, key = { it.id }) { outing ->
                             OutingRow(
                                 outing = outing,
-                                kindShown = CYCLING_OPEN && state.hasRides,
+                                kindShown = state.hasRides,
                                 onShow = {
                                     viewModel.show(outing.id)
                                     onShow()

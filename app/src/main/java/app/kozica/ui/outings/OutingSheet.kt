@@ -47,7 +47,6 @@ import app.kozica.theme.Spacing
 import app.kozica.ui.bikes.BikeChip
 import app.kozica.ui.common.GpxExport
 import app.kozica.ui.common.GpxFailureNotice
-import app.kozica.ui.map.CYCLING_OPEN
 import app.kozica.ui.map.OutingUiState
 import app.kozica.ui.map.Profile
 import app.kozica.ui.map.RouteNameDialog
@@ -107,12 +106,24 @@ internal fun OutingSheet(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (CYCLING_OPEN && (outing.mode == Mode.CYCLING || outing.logHasRides)) {
+                    if (outing.mode == Mode.CYCLING || outing.logHasRides) {
                         KindLine(outing, onPickBike, onOpenBikes)
                     }
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.hike_close))
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription =
+                            stringResource(
+                                if (outing.mode ==
+                                    Mode.CYCLING
+                                ) {
+                                    R.string.ride_close
+                                } else {
+                                    R.string.hike_close
+                                },
+                            ),
+                    )
                 }
             }
             if (keep == null) {
@@ -145,11 +156,9 @@ internal fun OutingSheet(
                         draft = outing.name
                         renaming = true
                     }) { Text(stringResource(R.string.routes_rename)) }
-                    if (CYCLING_OPEN) {
-                        val ride = outing.mode == Mode.CYCLING
-                        TextButton(onClick = { onSetMode(if (ride) Mode.HIKING else Mode.CYCLING) }) {
-                            Text(stringResource(if (ride) R.string.outing_make_hike else R.string.outing_make_ride))
-                        }
+                    val ride = outing.mode == Mode.CYCLING
+                    TextButton(onClick = { onSetMode(if (ride) Mode.HIKING else Mode.CYCLING) }) {
+                        Text(stringResource(if (ride) R.string.outing_make_hike else R.string.outing_make_ride))
                     }
                     TextButton(onClick = onStartTrim) { Text(stringResource(R.string.hike_trim)) }
                     TextButton(onClick = onExportGpx, enabled = !gpx.running) {
@@ -211,13 +220,35 @@ internal fun OutingSheet(
     if (deleting) {
         AlertDialog(
             onDismissRequest = { deleting = false },
-            title = { Text(stringResource(R.string.hike_delete_title)) },
+            title = {
+                Text(
+                    stringResource(
+                        if (outing.mode ==
+                            Mode.CYCLING
+                        ) {
+                            R.string.ride_delete_title
+                        } else {
+                            R.string.hike_delete_title
+                        },
+                    ),
+                )
+            },
             text = {
                 Text(
                     if (outing.photoCount == 0) {
                         stringResource(R.string.hike_delete_body)
                     } else {
-                        pluralStringResource(R.plurals.hike_delete_body_photos, outing.photoCount, outing.photoCount)
+                        pluralStringResource(
+                            if (outing.mode ==
+                                Mode.CYCLING
+                            ) {
+                                R.plurals.ride_delete_body_photos
+                            } else {
+                                R.plurals.hike_delete_body_photos
+                            },
+                            outing.photoCount,
+                            outing.photoCount,
+                        )
                     },
                 )
             },

@@ -56,9 +56,28 @@
     <string name="map_download_failed">Download failed</string>
 
     <!-- Search and the Route (docs/phase-5.md § 4). "Trail" is a marked hiking trail, as on the signposts; a "route" is what the user plans over the Trails. -->
-    <string name="map_search">Search places and Trails</string>
+    <!-- The search field's placeholder, one line in both Modes: it finds places, and the Trails or Bike routes of the Mode the map is in. -->
+    <string name="map_search">Search</string>
     <string name="map_search_clear">Clear search</string>
     <!-- Shown in place of the search field and the Route in a build without the Trail network, such as a developer's. -->
+    <!-- The Mode switch's two buttons, read by a screen reader over their walker and bike icons. CONTEXT.md's Mode. -->
+    <string name="mode_hiking">Hiking</string>
+    <string name="mode_cycling">Cycling</string>
+    <!-- The Bike route filter in Cycling: the chip shows one of these and opens a menu of all three. -->
+    <string name="filter_all">All</string>
+    <string name="filter_touring">Touring</string>
+    <string name="filter_mtb">MTB</string>
+    <!-- What a screen reader says for that chip; %1$s is filter_all, filter_touring or filter_mtb. -->
+    <string name="filter_menu">Bike routes: %1$s</string>
+    <!-- The last row of the search results, offering the other Mode's matches for the same text; it names mode_hiking or mode_cycling. -->
+    <plurals name="search_hint_trails">
+        <item quantity="one">%d Trail matches: show it in Hiking</item>
+        <item quantity="other">%d Trails match: show them in Hiking</item>
+    </plurals>
+    <plurals name="search_hint_bike_routes">
+        <item quantity="one">%d Bike route matches: show it in Cycling</item>
+        <item quantity="other">%d Bike routes match: show them in Cycling</item>
+    </plurals>
     <string name="map_planning_missing">Search and planning are not in this build</string>
     <!-- The first point of a Route, and on the button that makes a found place the first. -->
     <string name="route_start">Start</string>
@@ -269,14 +288,14 @@
         <item quantity="other">%d photo previews didn\'t fit and were left out</item>
     </plurals>
     <string name="backup_auto_over_quota">The last automatic backup was too large for Android\'s backup space and wasn\'t saved. Export to keep a copy.</string>
-    <string name="backup_auto_photos">Automatic backup keeps your hikes, notes and Routes, not your photos. Export everything to keep the photos.</string>
+    <string name="backup_auto_photos">Automatic backup keeps your outings, bikes, notes and Routes, not your photos. Export everything to keep the photos.</string>
     <!-- Opens Android's own backup settings. -->
     <string name="backup_auto_settings">Backup settings</string>
     <string name="backup_export_title">Export</string>
     <string name="backup_explainer">Everything stays on this phone. A backup is a single file you keep wherever you like.</string>
     <string name="backup_scope_records">Records</string>
     <string name="backup_scope_everything">Everything</string>
-    <string name="backup_scope_records_help">Your hikes, notes, Routes and settings, with small previews of the photos. Small enough to email yourself.</string>
+    <string name="backup_scope_records_help">Your outings, bikes, notes, Routes and settings, with small previews of the photos. Small enough to email yourself.</string>
     <string name="backup_scope_everything_help">Records and the full photos. The file can be large.</string>
     <string name="backup_export_share">Export and share</string>
     <!-- %1$s is the folder's name. -->
@@ -299,11 +318,11 @@
     <string name="backup_folder_not_remembered">Kozica couldn\'t keep access to that folder.</string>
     <string name="backup_folder_no_picker">This phone has no folder picker.</string>
     <string name="backup_restore_title">Restore</string>
-    <string name="backup_restore_help">Restoring replaces your hikes, notes, Routes and settings with the backup\'s. Photos already on the phone stay. What you have now is saved first, under Saved copies.</string>
+    <string name="backup_restore_help">Restoring replaces your outings, bikes, notes, Routes and settings with the backup\'s. Photos already on the phone stay. What you have now is saved first, under Saved copies.</string>
     <string name="backup_restore">Restore from a file…</string>
     <string name="backup_restore_confirm_title">Restore this backup?</string>
     <!-- %1$s is "Records" or "Everything", %2$s the date and time the backup was made. -->
-    <string name="backup_restore_confirm_body">%1$s backup from %2$s. It replaces your hikes, notes, Routes and settings. What you have now is saved first.</string>
+    <string name="backup_restore_confirm_body">%1$s backup from %2$s. It replaces your outings, bikes, notes, Routes and settings. What you have now is saved first.</string>
     <string name="backup_restore_confirm">Restore</string>
     <string name="backup_restoring">Restoring…</string>
     <string name="backup_refused_title">Not restored</string>
@@ -312,7 +331,7 @@
     <string name="backup_refused_newer">This backup was made by a newer version of Kozica (data version %1$d; this one reads up to %2$d). Update the app and try again. Nothing on the phone was changed.</string>
     <string name="backup_refused_too_large">This file is too large to restore. Nothing on the phone was changed.</string>
     <string name="backup_refused_unreadable">The data in this backup couldn\'t be opened. Nothing on the phone was changed.</string>
-    <string name="backup_refused_recording">A hike is still recording. Stop or finish it first, then restore. Nothing on the phone was changed.</string>
+    <string name="backup_refused_recording">An outing is still recording. Stop or finish it first, then restore. Nothing on the phone was changed.</string>
     <string name="backup_restored_title">Restored</string>
     <!-- %1$s is "Records" or "Everything", %2$s the date and time the backup was made. -->
     <string name="backup_restored_scope">%1$s backup from %2$s.</string>
@@ -389,14 +408,14 @@
     <string name="safety_slovakia">Slovakia</string>
     <string name="safety_czechia">Czechia</string>
 
-    <!-- Recording a Hike (docs/phase-6.md § 2–3). "Hike" is CONTEXT.md's term: Polish "wycieczka". -->
-    <string name="record_hike">Record hike</string>
+    <!-- Recording a Hike or a Ride (docs/phase-6.md § 2–3, docs/phase-7c.md § 4). CONTEXT.md's Hike is an Outing on foot, its Ride one on a bike. -->
     <!-- The map's Record button in both Modes (docs/phase-7c.md § 4): records a Hike on foot, or in Cycling a Ride. A verb. -->
     <string name="record">Record</string>
     <!-- What a screen reader says for that Record button in Hiking and in Cycling, naming what it records. -->
     <string name="record_a_hike">Record a hike</string>
     <string name="record_a_ride">Record a ride</string>
-    <string name="record_channel">Hike recording</string>
+    <!-- The recording notification's channel in the system's settings, and the heading of the recording settings: either kind of Outing. -->
+    <string name="record_channel">Outing recording</string>
     <string name="record_recording">Recording</string>
     <!-- As record_recording, on the recording bar and the notification while a Ride records: "ride" is one recorded outing on a bike. -->
     <string name="record_recording_ride">Recording a ride</string>
@@ -407,14 +426,18 @@
     <string name="record_stop">Stop</string>
     <string name="record_stop_title">Stop recording?</string>
     <string name="record_stop_body">The hike is saved and you can\'t add to it afterwards.</string>
+    <string name="record_stop_body_ride">The ride is saved and you can\'t add to it afterwards.</string>
     <string name="record_keep">Keep recording</string>
     <string name="record_precise_title">Recording a hike needs precise location</string>
     <string name="record_precise_body">Allow precise location in the app\'s settings to record a hike. Approximate location can be off by more than a kilometre.</string>
+    <string name="record_precise_title_ride">Recording a ride needs precise location</string>
+    <string name="record_precise_body_ride">Allow precise location in the app\'s settings to record a ride. Approximate location can be off by more than a kilometre.</string>
     <string name="record_open_settings">Open settings</string>
     <string name="record_no_notifications">Notifications are off, so there\'s no Stop button outside the app</string>
     <string name="record_location_off">Location is off — nothing is being recorded</string>
     <string name="record_by_hand">Resume by hand on this phone</string>
     <string name="record_unfinished_title">A hike didn\'t finish recording</string>
+    <string name="record_unfinished_title_ride">A ride didn\'t finish recording</string>
     <string name="record_unfinished_resume">Resume recording</string>
     <string name="record_unfinished_finish">Finish it here</string>
     <string name="record_auto_resume">Resume when I start moving</string>
@@ -422,9 +445,7 @@
     <!-- A Hike's default name: its date, then the nearest named place to where it started. -->
     <string name="hike_name" translatable="false">%1$s · %2$s</string>
 
-    <!-- The Hikes tab and a Hike's sheet on the map (docs/phase-6.md § 4–5). -->
-    <string name="hikes_title">Hikes</string>
-    <string name="hikes_empty">No hikes yet. Press Record on the map to record one.</string>
+    <!-- The Outings tab and an Outing's sheet on the map (docs/phase-6.md § 4–5). -->
     <!-- The tab that holds Hikes and Rides alike (docs/phase-7c.md § 7), CONTEXT.md's Outing: one recorded outing on foot or on a bike. -->
     <string name="outings_title">Outings</string>
     <string name="outings_empty">No outings yet. Record one from the map.</string>
@@ -444,6 +465,7 @@
     <!-- Under the ascent and descent when part of them came from the phone's GPS rather than the height map. -->
     <string name="hike_from_gps">Partly from GPS height, less precise</string>
     <string name="hike_close">Close hike</string>
+    <string name="ride_close">Close ride</string>
     <string name="hike_trim">Trim</string>
     <string name="hike_trim_title">Trim the start and end of the track</string>
     <string name="hike_trim_body">The cut part of the track is deleted. This can\'t be undone.</string>
@@ -456,12 +478,17 @@
     <string name="gpx_export_no_way_bike_routes">This route has no way over the Bike routes right now, so there is no GPX to export.</string>
     <string name="gpx_export_failed">The GPX file couldn\'t be written. Check that the phone has free space.</string>
     <string name="hike_delete_title">Delete hike?</string>
+    <string name="ride_delete_title">Delete ride?</string>
     <!-- The body of the delete confirmation for a hike with no photos. -->
     <string name="hike_delete_body">This can\'t be undone.</string>
     <!-- %d is how many photos are deleted with the hike, never zero. -->
     <plurals name="hike_delete_body_photos">
         <item quantity="one">Delete this hike and its %d photo? This can\'t be undone.</item>
         <item quantity="other">Delete this hike and its %d photos? This can\'t be undone.</item>
+    </plurals>
+    <plurals name="ride_delete_body_photos">
+        <item quantity="one">Delete this ride and its %d photo? This can\'t be undone.</item>
+        <item quantity="other">Delete this ride and its %d photos? This can\'t be undone.</item>
     </plurals>
 
     <!-- A Hike's photos and its note (docs/phase-6.md § 6). -->

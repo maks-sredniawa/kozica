@@ -144,7 +144,7 @@ internal fun RouteSheet(
                 else -> {
                     Totals(planned, pace, bikePace.of(planned.kind), locale)
                     if (figures?.paceLine == true) PaceLine(pace, locale)
-                    if (CYCLING_OPEN && figures?.ridePaceLine == true) {
+                    if (figures?.ridePaceLine == true) {
                         RidePaceLine(bikePace, bikePace.of(planned.kind), bikes, onPickBike, onOpenBikes, locale)
                     }
                 }

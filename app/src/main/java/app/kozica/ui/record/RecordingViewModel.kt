@@ -15,7 +15,6 @@ import app.kozica.record.Recorder
 import app.kozica.record.Recording
 import app.kozica.ui.bikes.BikeRow
 import app.kozica.ui.bikes.toRows
-import app.kozica.ui.map.modeOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,7 +71,7 @@ class RecordingViewModel(
 
     // Eager, so Record reads the Mode the map shows rather than a default from before the first read.
     private val mode: StateFlow<Mode> =
-        preferences.mapMode.map(::modeOf).stateIn(viewModelScope, SharingStarted.Eagerly, Mode.HIKING)
+        preferences.mapMode.stateIn(viewModelScope, SharingStarted.Eagerly, Mode.HIKING)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val recordingBikeId: Flow<String?> =

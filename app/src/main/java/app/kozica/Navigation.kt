@@ -36,7 +36,6 @@ import app.kozica.ui.appViewModelExtras
 import app.kozica.ui.backup.BackupScreen
 import app.kozica.ui.bikes.MyBikesScreen
 import app.kozica.ui.common.WarningBanner
-import app.kozica.ui.map.CYCLING_OPEN
 import app.kozica.ui.map.MapScreen
 import app.kozica.ui.outings.OutingsScreen
 import app.kozica.ui.record.RecordingBar
@@ -110,8 +109,9 @@ fun MainNavigation(
     LaunchedEffect(stopAsked, nothingToStop) {
         if (stopAsked && nothingToStop) onStopAnswered()
     }
-    if ((stopping || stopAsked) && recording.recording != null) {
+    recording.recording?.takeIf { stopping || stopAsked }?.let { stopped ->
         StopDialog(
+            mode = stopped.mode,
             onStop = {
                 recordingViewModel.stop()
                 stopping = false
@@ -124,7 +124,9 @@ fun MainNavigation(
         )
     }
     recording.unfinished?.let { outing ->
-        UnfinishedDialog(outing = outing, onResume = record, onFinish = recordingViewModel::finishUnfinished)
+        UnfinishedDialog(outing = outing, onResume = {
+            record(it, outing.mode)
+        }, onFinish = recordingViewModel::finishUnfinished)
     }
     Scaffold(
         modifier = modifier,
@@ -175,9 +177,7 @@ fun MainNavigation(
                             selected = top == Outings,
                             onClick = { showTab(Outings) },
                             icon = { Icon(painterResource(R.drawable.ic_hike), contentDescription = null) },
-                            label = {
-                                Text(stringResource(if (CYCLING_OPEN) R.string.outings_title else R.string.hikes_title))
-                            },
+                            label = { Text(stringResource(R.string.outings_title)) },
                         )
                     }
                 }
@@ -210,7 +210,7 @@ fun MainNavigation(
                 entryProvider {
                     entry<Home> {
                         MapScreen(
-                            onRecord = { record(null) },
+                            onRecord = { record(null, it) },
                             onOpenSettings = { backStack.add(Settings) },
                             onOpenSafety = { backStack.add(Safety) },
                             onOpenBikes = { backStack.add(Bikes) },
