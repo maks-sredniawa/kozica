@@ -17,7 +17,7 @@ Outings and holds both; "My bikes" in Settings keeps a name and a photo per Bike
 Touring and an MTB Pace from its Rides, which the Route sheet's riding time follows. The launcher icon
 is the chamois on the bike. The difference a device can be asked about: on the test phone, three Rides
 replayed on a Bike named Gravel along Touring routes at 0.8× the rule's time turn the Route sheet's
-"≈ 2 h 05 min" for a Touring Route into "≈ 1 h 40 min", with "Your pace on Gravel: 0.8× the rule, from
+"≈ 2 h 05 min" for a Touring Route into "≈ 1 h 40 min", with "Your pace on Gravel: 0.80× the rule, from
 3 rides" beneath it, and a second Bike with no Rides shows the rule's time again.
 
 **`PLAN.md`'s paragraph holds**, with the tab's name now decided (Outings, Polish *Wycieczki* as
@@ -247,20 +247,49 @@ It is recomputed as the walking Pace is, a `Flow` over the ended Rides and the r
 id and length, and nothing stored: deleting, trimming, changing a Ride's Bike or making it a Hike changes
 it at once.
 
+**As built (D).** `data/hikes/RideMatch.kt` matches and times (`Router.matchRide`, `Track.rideTiming`),
+`RidePace.kt` counts and takes the median (`ridePaceOf`), and `RidePaces.kt` is the `Flow`, one Pace per
+`RidePaceKey` (a Bike's id, null for no Bike, and the kind). What the section left open, settled there:
+
+- **The dead band runs over each stretch's points, not each piece.** A run's height change, from one
+  reference point to the next past 5 m, is shared among the pieces it spans by their length, and each
+  matched piece is timed by `ridingStretch()` with its share; an off-route piece in the run is timed flat
+  at the join's speed, as the planner's join ignores height. `ridingStretch()` scales with length and
+  change together, so a run on one edge times exactly as the whole run would.
+- **A Ride with no one-kind length** (all on both kinds, or off the Bike routes) teaches Touring, the
+  "else" of the rule. The off-route speed is `offNetworkMetresPerSecondIn(Mode.CYCLING)` in `Travel.kt`,
+  the one `Travel.offNetworkMetresPerSecond` reads, so the two cannot drift.
+- **Rides are read newest first**, and a Bike's older Rides stop being read once both its kinds hold 10
+  that count, as the walking Pace stops at its tenth Hike; a Ride under 5 km or 20 minutes is never read.
+- **A build without the network** times every piece off the Bike routes (`Track.offTheBikeRoutes()`).
+- **While `CYCLING_OPEN` is false the Ride Paces are empty** (`AppContainer.ridePaces`), so a release
+  build's riding times stay the rule's until E, whatever a restored backup holds.
+- The debug build logs every Ride's reading and every Pace under `KozicaRidePace` (`PaceLog.kt`), as
+  `KozicaPace` does the walk's.
+
 ## 6. Where the Ride Pace shows
 
 Every riding time is the rule's at the current Bike's Pace for the kind the Route is planned under: the
-chip's, and under All the majority kind of the Route's own edges, by § 5's rule. Then "≈", rounded as 7b
+chip's, and under All the majority kind of the Route's own edges, by § 5's rule (`PlannedRoute.kind`, which
+the Routes list reads through `Totals.kind`; the join to the network counts for neither kind). Then "≈", rounded as 7b
 rounds, "< 5 min" under 5. That is the Route sheet's total and each point's time, the Routes list's row
 for a ride, and Following's sheet.
 
 Under the totals, in Cycling, one line, as the walk's Pace line, with the Bike chip (§ 4) beside it once a
 Bike exists:
 
-- "Your pace on Gravel: 0.8× the rule, from 3 rides"
-- No Bike: "Your pace: 0.8× the rule, from 3 rides"
+- "Your pace on Gravel: 0.80× the rule, from 3 rides"
+- No Bike: "Your pace: 0.80× the rule, from 3 rides"
 - Without one: "Kozica's estimate. Your own pace starts after 3 rides of 5 km and 20 minutes or more."
-- Floored: "Your pace on Gravel: 0.5× the rule, the fastest Kozica shows, from 6 rides"
+- Floored: "Your pace on Gravel: 0.50× the rule, the fastest Kozica shows, from 6 rides", and with no Bike
+  "Your pace: 0.50× the rule, the fastest Kozica shows, from 6 rides"
+
+The factor has two decimals, as the walking line's has. The line and its chip show with the totals, as the
+walking line does, not while Following; Following's times are still at the Pace. The chip sets the
+current Bike, which Record then starts on. In Polish "the rule" is *szacunek Kozicy*, as the line without
+a Pace calls it ("Twoje tempo na rowerze Gravel: 0,80× szacunku Kozicy, z 3 wycieczek rowerowych"), and a
+Bike's name stays uninflected after *na rowerze*. Strings `ride_pace_yours_bike`, `ride_pace_yours`,
+`ride_pace_floored_bike`, `ride_pace_floored`, `ride_pace_none`.
 
 The walking Pace never touches a ride and the Ride Pace never touches a walk.
 
@@ -394,6 +423,6 @@ override, as 6b's R3 replays a walk.
 | R2 | My bikes: add, rename to a taken name refused, photo, delete with Rides, at 360 dp and font scale 1.3 in Polish | by hand on `pixel-api37` | 2026-11-17, emulator `pixel-api37` (API 37), headless, the debug build at `78ad3c3`, `wm density 480` on 1080 px for 360 dp, font scale 1.3, the app's language set to Polski in Settings. "Moje rowery" sits under *Twoje dane* above the backup row; with no Bike the screen reads "Nie masz jeszcze rowerów. Dodaj rower, aby mieć tempo dla każdego z nich." over "Dodaj rower", and the dialog's "Dodaj" is disabled while the name is empty. "Gravel" added; " gRAVEL " refused with "Ta nazwa jest już zajęta." in red under the field, gone at the next keystroke; "Szosa" added, renamed to "GRAVEL" and refused the same way, then renamed to "Szosa Kross"; "Gravel" renamed to its own name recased, "GrAvEl", accepted. A photo through the Photo Picker shows as the row's centre crop, and the ⋮ menu then reads Zmień nazwę, Zmień zdjęcie, Usuń zdjęcie, Usuń; Usuń zdjęcie brings back the bike icon and empties `files/bikes/`. Delete with no Rides: "Usunąć Szosa Kross?". Delete with Rides: B records none, so two `CYCLING` rows on GrAvEl were written into the pulled database and pushed back; the row read "2 wycieczki rowerowe", the confirm "Usunąć GrAvEl? 2 wycieczki rowerowe na nim zostaną, bez roweru.", and afterwards both rows stay with `bikeId` null, `bikes` and `files/bikes/` are empty and no current-Bike key is left in the preferences. Nothing on the new surfaces is clipped, overlapping or untranslated; "0 wycieczek rowerowych" wraps to a second line and the row grows to hold it. No crash. TalkBack's reading of the error not heard. Outside B's surfaces, Settings' Wygląd and Język chips break "Ciemny" and "Polski" mid-word at this size. Screencaps `r2/02-my-bikes-empty.png` to `r2/20-deleted-with-rides.png`. **Pass** |
 | R3 | A replayed Ride on a Bike, the chip changed mid-Ride, Stop, the row and sheet in Outings, made a Hike and back | position override replay | 2026-11-23, emulator `pixel-api36` (API 36), headless, the debug build at `d0af1d1` `install -r` over a debug copy holding Gravel and two Hikes. The recorder reads `GPS_PROVIDER` itself, so the Ride was fed with `emu geo fix` near Kuźnice, eleven fixes 6 s and about 90 m apart, not through `PositionReceiver`. "Szosa" added on My bikes beside Gravel, the current Bike. Cycling: Record reads "Record" with the bike icon; Record: the bar reads "Recording a ride" with the bike icon and a Gravel chip, the notification "Recording a ride". After 445 m the chip opened its sheet, "Bike" over 56 dp rows Gravel (selected), Szosa, "No bike", then "My bikes"; Szosa picked, 467 m more, Stop. The tab reads "Outings"; the Ride's row has the bike icon ("Ride") and its facts end "· Szosa", both Hikes the walker ("Hike"). Its sheet has "Ride" and the Szosa chip under the title; the chip set to Gravel changed that Ride and left the current Bike Szosa in the preferences, and the next Record started on Szosa. "Make it a Hike" with no other Ride in the log: no icons on any row, no Bike on the facts, no kind line on the sheet, My bikes 0 rides each, as § 7 says of a log with no Ride; with a second Ride on Szosa recorded, the made Hike's row has the walker and its sheet "Hike", and Szosa counts 1 ride. "Make it a Ride" brings Szosa back, also with Gravel current, so the kept `bikeId` wins. Export GPX writes `<type>cycling</type>` in the `<trk>`, read from `cache/gpx/`. Polski, `wm density 480` for 360 dp, font scale 1.3: "Wycieczki", "Wycieczka rowerowa" / "Wycieczka piesza" on rows and sheets, "Nagrywanie wycieczki rowerowej", "Rower", "Bez roweru", "Moje rowery"; the action row wraps to two lines (Zmień nazwę, Zmień na pieszą / Przytnij, Eksportuj GPX, Usuń); with Szosa renamed to a 50-character name the sheet's chip reads "Szosa Kross Vento 4.…", the recording bar's "Szosa …", the Bike sheet's row ellipsises, and the facts line wraps the whole name. Nothing clipped or untranslated on 7c's surfaces. `-PreleaseShapedDebug` over it opens under R8 with no crash, but it is the debug variant, so `src/debug/`'s seam keeps Cycling open (the switch, "Wycieczki", icons, chips: what R6 reads). The release half was read on `assembleRelease`, fresh, with a records backup from the debug copy restored into it: "Hikes", "Record hike", no switch, no icons, no Bike on the facts, no chip, no kind line, the action row Rename, Trim, Export GPX, Delete. The plain debug build `install -r` back, the database pulled with its `-wal` and checkpointed on the PC: both Rides `CYCLING` with Szosa's `bikeId`, both Hikes `HIKING` with `bikeId` null. No crash. Outside 7c's scope: the Stop ask reads "The hike is saved…", the delete confirm "Delete hike?" and the sheet's close button "Close hike" on a Ride in English (Polish "Wycieczka", "Usunąć wycieczkę?" read right), all phase 6's copy that § 4 leaves as it is; Stop with no fix saves a 0 km Ride; the debug switch's "All", "Touring", "MTB" stay English in Polish; `wm density` changed while the map was open hung the app (main thread in MapLibre's `RenderThread.onWindowResize`, its GL thread in `eglSwapBuffers`), and a relaunch at the new density was fine. Screencaps `r3/02-cycling-record.png` to `r3/49-release-ride-sheet-expanded.png`, the export `r3/ride.gpx`. **Pass** |
 | R4 | Schema 4 to 5 on a device: the previous release-shaped build with a Hike, photos and a saved ride, the new one over it | `./gradlew assembleDebug -PreleaseShapedDebug` both builds | 2026-11-17, emulator `pixel-api36` (API 36). `main` at `ce4df02` (schema 4) as `assembleDebug -PreleaseShapedDebug`, so `BuildConfig.DEBUG` is false and the migrations are registered with no destructive fallback, installed fresh (versionCode 576). `SeedReceiver`'s plain variant saved two Routes, Kuźnice – Morskie Oko and Kasprowy Wierch, both walks: the emulator has no network to plan a ride. Its `hikes` variant recorded two Hikes through the path a Stop takes, Kuźnice – Kasprowy Wierch 4.5 km and Wisła 3.1 km, and a photo was added to the first through the Photo Picker. B at `78ad3c3` the same way, `adb install -r` over it (576 → 579, first-install time unchanged), opened straight to the map past the launch gate with no refusal screen; Hikes lists both, the first's sheet shows its photo, and Routes lists both. B's plain debug build `install -r` over it, not opened, the database pulled with its `-wal` and checkpointed on the PC: `user_version` 5; `bikes` present and empty; both `hikes` rows `HIKING` with `bikeId` null, `index_hikes_bikeId` and the `ON DELETE SET NULL` key in place; `hike_photos` 1 row with its `photos/` and `thumbnails/` files on disk; `routes` 2, `route_points` 5. Screencaps `r4/03-hike-photo-v4.png`, `r4/05-7c-open.png`, `r4/07-7c-hike-photo.png`, `r4/08-7c-routes.png`. **Pass** |
-| R5 | Three replayed Rides at 0.8× along Touring routes: the Route sheet's time and Pace line before and after, and a second Bike's | position override replay | *(owed)* |
+| R5 | Three replayed Rides at 0.8× along Touring routes: the Route sheet's time and Pace line before and after, and a second Bike's | `SeedReceiver`'s `ride-pace` variant, read under `KozicaRidePace` | *(owed)* |
 | R6 | The release-shaped build in Cycling: the switch, "All ▾", "Szukaj", Record's icon, the draw order, at 360 dp and 1.3 in Polish | `-PreleaseShapedDebug`, `pixel-api37` with `-gpu host` | *(owed)* |
 | R7 | The new mark at 44 dp, 24 dp and 512 px | `art/make-launcher-icon.py`, the owner's eye | *(owed)* |
