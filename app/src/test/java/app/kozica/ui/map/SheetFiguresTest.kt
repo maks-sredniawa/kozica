@@ -1,8 +1,10 @@
 package app.kozica.ui.map
 
 import app.kozica.data.BikeRouteFilter
+import app.kozica.data.BikeRouteKind
 import app.kozica.data.Mode
 import app.kozica.data.hikes.Pace
+import app.kozica.data.hikes.RidePace
 import app.kozica.data.hikes.minutes
 import app.kozica.data.routes.DemandingStretch
 import app.kozica.data.routes.RideGrade
@@ -15,7 +17,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** docs/phase-7b.md § Tests, the sheet's figures: a ride's time by the riding rule alone, "≈" and rounded to 5 minutes, and no Pace line. */
+/**
+ * docs/phase-7b.md § Tests, the sheet's figures: a ride's time by the riding rule, "≈" and rounded to 5
+ * minutes, never at the walking Pace; and docs/phase-7c.md § 6's, at the current Bike's Ride Pace for the
+ * Route's kind.
+ */
 class SheetFiguresTest {
     private val network = TrailNetwork.read(javaClass.getResource("/trails-fixture.network")!!.readBytes())
     private val planner = RoutePlanner(network)
@@ -39,7 +45,7 @@ class SheetFiguresTest {
     }
 
     @Test
-    fun `a ride shows its riding time and each point's, rounded alike, with no Pace and no Pace line`() {
+    fun `a ride shows its riding time and each point's, rounded alike, with no walking Pace and its own line`() {
         val ride = planner.plan(listOf(q, s, t), Mode.CYCLING)
         val figures = sheetFigures(ride, emptyList())
 
@@ -53,6 +59,28 @@ class SheetFiguresTest {
             shownTime(ride.secondsToPoint[1]!!, Mode.CYCLING, pace),
         )
         assertFalse(figures.paceLine)
+        assertTrue(figures.ridePaceLine)
+    }
+
+    @Test
+    fun `a ride's time is the rule's at the Ride Pace, rounded after`() {
+        val ridePace = RidePace(0.8, rides = 3, floored = false)
+        assertEquals(ShownTime(100, approximate = true), shownTime(7500.0, Mode.CYCLING, pace, ridePace))
+        assertEquals(ShownTime(125, approximate = true), shownTime(7500.0, Mode.CYCLING, pace, null))
+        assertEquals(ShownTime(0, approximate = true), shownTime(370.0, Mode.CYCLING, pace, ridePace))
+        assertEquals(
+            ShownTime(pace.minutes(1000.0), approximate = false),
+            shownTime(1000.0, Mode.HIKING, pace, ridePace),
+        )
+    }
+
+    @Test
+    fun `a ride's kind is the chip's, and under All the majority of its one-kind edges`() {
+        assertEquals(BikeRouteKind.TOURING, planner.plan(listOf(q, s), Mode.CYCLING).kind)
+        assertEquals(BikeRouteKind.MTB, planner.plan(listOf(q, s, t), Mode.CYCLING).kind)
+        assertEquals(BikeRouteKind.MTB, planner.plan(listOf(q, s), Mode.CYCLING, BikeRouteFilter.MTB).kind)
+        assertEquals(BikeRouteKind.TOURING, planner.plan(listOf(q, s), Mode.CYCLING, BikeRouteFilter.TOURING).kind)
+        assertEquals(null, planner.plan(listOf(RoutePoint(49.0, 20.0), RoutePoint(49.0, 20.02))).kind)
     }
 
     @Test
@@ -66,6 +94,7 @@ class SheetFiguresTest {
         val figures =
             sheetFigures(planner.plan(listOf(RoutePoint(49.0, 20.0), RoutePoint(49.0, 20.02))), listOf(hiking))
         assertTrue(figures.paceLine)
+        assertFalse(figures.ridePaceLine)
         assertEquals(listOf(RouteWarning.Demanding(hiking)), figures.warnings)
     }
 

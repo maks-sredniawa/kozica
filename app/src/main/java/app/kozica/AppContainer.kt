@@ -22,9 +22,18 @@ import app.kozica.data.backup.EXPORTS_DIRECTORY
 import app.kozica.data.buildAppDatabase
 import app.kozica.data.gpx.GPX_DIRECTORY
 import app.kozica.data.gpx.GpxFiles
+import app.kozica.data.hikes.BikePace
 import app.kozica.data.hikes.HikeHeights
 import app.kozica.data.hikes.Pace
 import app.kozica.data.hikes.Paces
+import app.kozica.data.hikes.RidePace
+import app.kozica.data.hikes.RidePaceKey
+import app.kozica.data.hikes.RidePaces
+import app.kozica.data.hikes.RidePiece
+import app.kozica.data.hikes.Track
+import app.kozica.data.hikes.forBike
+import app.kozica.data.hikes.matchRide
+import app.kozica.data.hikes.offTheBikeRoutes
 import app.kozica.data.location.positionFixes
 import app.kozica.data.location.withPositionOverride
 import app.kozica.data.regions.RegionFiles
@@ -52,18 +61,22 @@ import app.kozica.media.MediaFiles
 import app.kozica.media.MediaKind
 import app.kozica.record.Recorder
 import app.kozica.ui.common.revokeShares
+import app.kozica.ui.map.CYCLING_OPEN
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -178,6 +191,28 @@ class AppContainer(
             },
             outings::ruleSeconds,
         ).pace.stateIn(applicationScope, SharingStarted.WhileSubscribed(5_000), null)
+    }
+
+    /** Empty in a build where Cycling is not open, so no riding time there moves off the rule's (docs/phase-7c.md § Checkpoints). */
+    private val ridePaces: StateFlow<Map<RidePaceKey, RidePace>> by lazy {
+        if (!CYCLING_OPEN) return@lazy MutableStateFlow(emptyMap())
+        RidePaces(
+            outings.observeEnded(),
+            relief.map { it.state is RegionState.Ready },
+        ) { id -> outings.rideTiming(id, ::matchRide) }
+            .paces
+            .stateIn(applicationScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+    }
+
+    /** docs/phase-7c.md § 5's matching; every piece off the Bike routes in a build without the network, which it loads on first use. */
+    suspend fun matchRide(track: Track): List<List<RidePiece>> =
+        withContext(Dispatchers.Default) { router?.matchRide(track) ?: track.offTheBikeRoutes() }
+
+    /** The current Bike's Ride Paces, which every riding time is shown at (docs/phase-7c.md § 6). */
+    val bikePace: Flow<BikePace> by lazy {
+        combine(ridePaces, bikes.observeCurrentId(), bikes.observeAll()) { paces, id, bikes ->
+            paces.forBike(id, bikes.firstOrNull { it.bike.id == id }?.bike?.name)
+        }
     }
 
     /** A saved Route the Routes tab asked the map to show, until the map takes it. */

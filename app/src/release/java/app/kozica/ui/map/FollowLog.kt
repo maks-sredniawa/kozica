@@ -2,6 +2,7 @@ package app.kozica.ui.map
 
 import app.kozica.data.Mode
 import app.kozica.data.hikes.Pace
+import app.kozica.data.hikes.RidePace
 import app.kozica.data.routes.FollowFix
 import app.kozica.data.routes.Progress
 
@@ -15,5 +16,6 @@ fun logFollow(
     following: FollowingUiState?,
     note: FollowingNote?,
     pace: Pace?,
+    ridePace: RidePace?,
     mode: Mode,
 ) = Unit

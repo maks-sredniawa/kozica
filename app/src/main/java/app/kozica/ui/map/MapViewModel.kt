@@ -22,6 +22,7 @@ import app.kozica.data.SavedRoute
 import app.kozica.data.gpx.Gpx
 import app.kozica.data.gpx.outingGpx
 import app.kozica.data.gpx.trailGpx
+import app.kozica.data.hikes.BikePace
 import app.kozica.data.hikes.Climb
 import app.kozica.data.hikes.Height
 import app.kozica.data.hikes.Pace
@@ -106,6 +107,8 @@ import kotlin.time.Duration
  * @param outing the Outing the Outings tab asked the map to show, null when none is (docs/phase-6.md § 4).
  * @param trail the Trail picked on the map, or the Trails a tap offers (docs/phase-6c.md § 3).
  * @param bikeRoute the same for Bike routes, in Cycling (docs/phase-7a.md § 4); at most one of the two is selected.
+ * @param bikePace the current Bike's Ride Paces, which a ride's times are shown at (docs/phase-7c.md § 6).
+ * @param bikes every Bike, for the Route sheet's Bike chip.
  */
 data class MapUiState(
     val regions: List<Region>? = null,
@@ -124,6 +127,8 @@ data class MapUiState(
     val trail: TrailUiState = TrailUiState(),
     val bikeRoute: BikeRouteUiState = BikeRouteUiState(),
     val pace: Pace? = null,
+    val bikePace: BikePace = BikePace(),
+    val bikes: List<BikeRow> = emptyList(),
 ) {
     private val ready: List<RegionState.Ready> get() = regions.orEmpty().mapNotNull { it.state as? RegionState.Ready }
 
@@ -392,6 +397,8 @@ class MapViewModel(
     private val loadBikeRoute: (id: Long) -> BikeRouteDetail? = { null },
     private val bikeRouteWhole: (parent: Long) -> List<Long> = { emptyList() },
     pace: Flow<Pace?> = flowOf(null),
+    bikePace: Flow<BikePace> = flowOf(BikePace()),
+    private val chooseCurrentBike: suspend (bikeId: String?) -> Unit = {},
     private val now: () -> Long = System::currentTimeMillis,
     bikes: Flow<List<BikeRow>> = flowOf(emptyList()),
     logHasRides: Flow<Boolean> = flowOf(false),
@@ -513,12 +520,17 @@ class MapViewModel(
             combine(packs, style, camera, location, fix) { packs, style, camera, location, fix ->
                 MapUiState(packs?.first, packs?.second, style, camera, location, fix)
             },
-            combine(combine(search, pace, ::Pair), combine(mode, bikeRouteFilter, ::Pair), ::Pair),
+            combine(
+                combine(search, pace, combine(bikePace, bikes, ::Pair), ::Triple),
+                combine(mode, bikeRouteFilter, ::Pair),
+                ::Pair,
+            ),
             combine(route, outing.onStart { emit(null) }, combine(trail, bikeRoute, ::Pair), ::Triple),
             recording,
             track.onStart { emit(emptyList()) },
         ) { map, (found, chosen), (route, outing, selection), recording, track ->
-            val (search, pace) = found
+            val (search, pace, riding) = found
+            val (bikePace, bikes) = riding
             val (trail, bikeRoute) = selection
             val (mode, bikeRouteFilter) = chosen
             map.copy(
@@ -532,6 +544,8 @@ class MapViewModel(
                 trail = trail,
                 bikeRoute = bikeRoute,
                 pace = pace,
+                bikePace = bikePace,
+                bikes = bikes,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MapUiState())
 
@@ -1169,6 +1183,11 @@ class MapViewModel(
         applicationScope.launch { saveOutingBike(id, bikeId) }
     }
 
+    /** The Route sheet's Bike chip: the current Bike, which Record starts on too (docs/phase-7c.md § 4). */
+    fun setCurrentBike(bikeId: String?) {
+        applicationScope.launch { chooseCurrentBike(bikeId) }
+    }
+
     fun setOutingMode(mode: Mode) {
         val id = shownOuting.value ?: return
         applicationScope.launch { saveOutingMode(id, mode) }
@@ -1367,6 +1386,7 @@ class MapViewModel(
             route.value.following,
             route.value.followingNote,
             state.value.pace,
+            route.value.planned?.let { state.value.bikePace.of(it.kind) },
             route.value.planned?.mode ?: Mode.HIKING,
         )
     }
@@ -1557,6 +1577,8 @@ class MapViewModel(
                         loadBikeRoute = app.container::bikeRoute,
                         bikeRouteWhole = app.container::bikeRouteWhole,
                         pace = app.container.pace,
+                        bikePace = app.container.bikePace,
+                        chooseCurrentBike = app.container.bikes::setCurrent,
                         bikes =
                             app.container.bikes
                                 .observeAll()

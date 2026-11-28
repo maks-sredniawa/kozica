@@ -12,6 +12,7 @@ import app.kozica.data.Mode
 import app.kozica.data.SavedRoute
 import app.kozica.data.gpx.Gpx
 import app.kozica.data.gpx.routeGpx
+import app.kozica.data.hikes.BikePace
 import app.kozica.data.hikes.Pace
 import app.kozica.data.routes.PlanKey
 import app.kozica.data.routes.PlannedRoute
@@ -44,8 +45,8 @@ import java.time.LocalDate
 
 /**
  * A saved Route with its totals, null until it is planned or where it cannot be. A ride's [minutes] are
- * the riding rule's, [approximate], with no [signpostMinutes]: the walking Pace never touches it
- * (docs/phase-7b.md § 4).
+ * the riding rule's at the current Bike's Ride Pace, [approximate], with no [signpostMinutes]: the walking
+ * Pace never touches it (docs/phase-7b.md § 4, docs/phase-7c.md § 6).
  */
 data class RouteRow(
     val route: SavedRoute,
@@ -74,6 +75,7 @@ class RoutesViewModel(
     private val planRoute: suspend (List<RoutePoint>, Mode, BikeRouteFilter) -> PlannedRoute? = { _, _, _ -> null },
     private val writeGpx: suspend (Gpx, LocalDate) -> File = { _, _ -> error("No GPX in this view model") },
     pace: Flow<Pace?> = flowOf(null),
+    bikePace: Flow<BikePace> = flowOf(BikePace()),
 ) : ViewModel() {
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<RoutesUiState> =
@@ -82,12 +84,20 @@ class RoutesViewModel(
             .flatMapLatest { routes ->
                 channelFlow {
                     launch { for (route in routes) withContext(compute) { totals.plan(route.planKey()) } }
-                    combine(totals.planned, pace, ::Pair).collect { (planned, pace) ->
+                    combine(totals.planned, pace, bikePace, ::Triple).collect { (planned, pace, bikePace) ->
                         val rows =
                             routes.map { route ->
                                 val key = route.planKey()
                                 val totals = planned[key]
-                                val time = totals?.seconds?.let { shownTime(it, key.mode, pace) }
+                                val time =
+                                    totals?.seconds?.let {
+                                        shownTime(
+                                            it,
+                                            key.mode,
+                                            pace,
+                                            bikePace.of(totals.kind),
+                                        )
+                                    }
                                 RouteRow(
                                     route,
                                     totals?.metres,
@@ -155,6 +165,7 @@ class RoutesViewModel(
                         planRoute = app.container::planRoute,
                         writeGpx = app.container.gpxFiles::write,
                         pace = app.container.pace,
+                        bikePace = app.container.bikePace,
                     )
                 }
             }

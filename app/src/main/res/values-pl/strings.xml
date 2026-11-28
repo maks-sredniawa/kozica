@@ -97,6 +97,31 @@
         <item quantity="other">Twoje tempo: %1$s× czasu z drogowskazów, najszybsze, jakie pokazuje Kozica, z %2$d wycieczki pieszej</item>
     </plurals>
     <string name="pace_none">Czasy z drogowskazów. Twoje własne tempo pojawi się po 3 zapisanych wycieczkach pieszych na co najmniej 3 km i godzinę.</string>
+    <plurals name="ride_pace_yours_bike">
+        <item quantity="one">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, z %3$d wycieczki rowerowej</item>
+        <item quantity="few">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, z %3$d wycieczek rowerowych</item>
+        <item quantity="many">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, z %3$d wycieczek rowerowych</item>
+        <item quantity="other">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, z %3$d wycieczki rowerowej</item>
+    </plurals>
+    <plurals name="ride_pace_yours">
+        <item quantity="one">Twoje tempo: %1$s× szacunku Kozicy, z %2$d wycieczki rowerowej</item>
+        <item quantity="few">Twoje tempo: %1$s× szacunku Kozicy, z %2$d wycieczek rowerowych</item>
+        <item quantity="many">Twoje tempo: %1$s× szacunku Kozicy, z %2$d wycieczek rowerowych</item>
+        <item quantity="other">Twoje tempo: %1$s× szacunku Kozicy, z %2$d wycieczki rowerowej</item>
+    </plurals>
+    <plurals name="ride_pace_floored_bike">
+        <item quantity="one">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %3$d wycieczki rowerowej</item>
+        <item quantity="few">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %3$d wycieczek rowerowych</item>
+        <item quantity="many">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %3$d wycieczek rowerowych</item>
+        <item quantity="other">Twoje tempo na rowerze %1$s: %2$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %3$d wycieczki rowerowej</item>
+    </plurals>
+    <plurals name="ride_pace_floored">
+        <item quantity="one">Twoje tempo: %1$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %2$d wycieczki rowerowej</item>
+        <item quantity="few">Twoje tempo: %1$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %2$d wycieczek rowerowych</item>
+        <item quantity="many">Twoje tempo: %1$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %2$d wycieczek rowerowych</item>
+        <item quantity="other">Twoje tempo: %1$s× szacunku Kozicy, najszybsze, jakie pokazuje Kozica, z %2$d wycieczki rowerowej</item>
+    </plurals>
+    <string name="ride_pace_none">Szacunek Kozicy. Twoje własne tempo pojawi się po 3 wycieczkach rowerowych na co najmniej 5 km i 20 minut.</string>
 
     <string name="nav_map">Mapa</string>
     <string name="routes_title">Trasy</string>
