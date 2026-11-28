@@ -272,6 +272,64 @@ them:**
    name what came from your own use instead. Presenting your own work as tester-driven is an easy
    dishonest sentence, and the application does not need one.
 
+## Production access — the second application, 2026-11-28 (drafted, not yet submitted)
+
+The first application came back on 2026-11-14 with the stock *"requires more testing"*. The
+Dashboard then asked for 12 testers opted in for 14 more days from the review date; on 2026-11-28 it
+ticks all three criteria and *Apply for production* opens the form with the first answers pre-filled
+and a fourth step, *Additional testing*. These are the answers typed into it, filled up to the
+*Apply* button and **not yet submitted**. The character count is beside each.
+
+**About your closed test**
+
+- *How did you recruit users for your closed test?* (298/300) —
+  Through a community app where Android developers test each other's closed tests, whose Google Group is on the track, and my own MaksForge testers' Google Groups. No paid provider. Testers joined within a day of the first build reaching the track on 27 Oct; installs rose from 15 to 28 on 14–15 Nov.
+- *How easy was it to recruit testers for your app?* (a choice) — Easy, unchanged.
+- *Describe the engagement you received from testers during your closed test.* (280/300) —
+  After 0.20.0 reached testers on 15 Nov, Play shows 18 to 28 installed devices a day, all on 0.20.0 by 20 Nov, and 11 to 16 opening it daily (DAU/MAU 29–41%, peers about 10%). No analytics, so I can't see features used. Only 1 to 3 devices are in Poland, so few could hike with it.
+- *Provide a summary of the feedback that you received from testers.* (287/300) —
+  Play's private testing feedback, and Report a problem and Suggest a feature in Settings, which email kozica.support@maksforge.com; since 15 Nov that address is also the track's feedback contact. Neither got anything from a tester. Android vitals list no crash or ANR in the last 28 days.
+
+**About your app** — unchanged from the first application: the audience (213/300), the value
+(296/300) and *0 – 10K* installs.
+
+**Your production readiness**
+
+- *What changes did you make to your app based on what you learned during your closed test?* (297/300) —
+  No tester asked for a change, so none came from testers. On 15 Nov they got everything since 0.13.0: Back closes a planned route with Undo, Save changes on an edited route, following resumes after the app is closed, route buttons in landscape, a relief download a third the size, fresher map data.
+- *How did you decide that your app is ready for production?* (300/300) —
+  0.20.0 has run on up to 28 testers' devices for 13 days with no crash or ANR in Android vitals. On two Xiaomi phones (Android 11 and 16) and emulators: a 2 h 15 min screen-locked recording kept 1,593 fixes with no gap over 60 s; recording and following survive a killed app; times match 10 signposts.
+
+**Additional testing**
+
+- *What did you do differently this time?* (295/300) —
+  Last time the newest build testers had was 0.13.0, from 30 Oct. This time 0.20.0 reached the track on 15 Nov with every change since, and every installed device had it within 5 days. I made kozica.support@maksforge.com the track's feedback contact and kept 12+ testers opted in for 14 more days.
+
+*Rests on* (not part of the answers), each read in the Console on 2026-11-28:
+
+- **Track:** *Closed testing - Alpha*, release history: 0.1.0 (6) 20 Oct, 0.10.0 (315) 27 Oct, 0.13.0
+  (393) 30 Oct, 0.20.0 (574) 15 Nov 09:44, the latest. 0.21.0 was tagged on 2026-11-28 and never
+  reached Play. Testers tab: `maks-forge-testers`, `gloam-testers` and `testers-community` Google
+  Groups; *Feedback URL or email address* `kozica.support@maksforge.com`. Dashboard: all three
+  closed-test criteria ticked.
+- **Installed audience**, daily: 13 to 17 from 28 Oct to 13 Nov, 21 on 14 Nov, 28 on 15 Nov, then 26,
+  26, 25, 22, 22, 25, 21, 23, 19, 18, 20 to 26 Nov. On 0.20.0: 17 on 15 Nov, 20 of 26 on 17 Nov, 25 of
+  26 on 18 Nov, all from 20 Nov. Poland: 1 to 3 a day; on 26 Nov India 5, United States 3, Brazil 2,
+  Türkiye 2, Poland 1 of 20.
+- **Activity:** DAU 11 to 16 and MAU 36 to 39 from 16 to 22 Nov, the last day with data; *Compare to
+  peers* DAU/MAU 28.95% to 41.03% over those days against a Maps & navigation median of 8.95% to
+  10.13%. Vitals overview: DAU/MAU 56.65% (28-day rolling), user loss rate 3.63%. These are Play's
+  counts of devices that opened the app, not of what anyone did in it, and with 1 to 3 devices in
+  Poland they do not show hiking.
+- **Feedback:** *Testing feedback* shows its empty state; *Ratings* none. Gmail holds no mail from a
+  tester to `kozica.support@maksforge.com`, only the owner's own tests of 20 Oct and 2 Nov.
+- **Stability:** *Crashes and ANRs*, all types, 31 Oct to 28 Nov: no results. Crash and ANR rates:
+  *Data unavailable*, too few users. No pre-launch report has ever been generated.
+- **Changes:** the release notes of 0.14.0 to 0.20.0 in [`store-listing.md`](store-listing.md) (0.20.0's
+  stand under 0.22.0's heading); no commit from `v0.13.0` to `origin/main` names a tester. The Cycling
+  work in the same span is behind the developer-only seam and absent from the release build.
+- **Readiness:** as in the first application's *Rests on*.
+
 ## A tip (Payments policy — not a question Play asks, but one a reviewer answers)
 
 **Default: no tip on any surface the release controls.** Not in the app, and not on the pages the
