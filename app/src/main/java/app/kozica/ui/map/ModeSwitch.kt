@@ -45,6 +45,7 @@ import app.kozica.R
 import app.kozica.data.BikeRouteFilter
 import app.kozica.data.Mode
 import app.kozica.theme.Spacing
+import app.kozica.ui.common.either
 
 /** The row that closes the search results, switching to [mode] and keeping the text. */
 @Composable
@@ -57,7 +58,7 @@ fun OtherModeHint(
     if (matches == 0) return
     Text(
         pluralStringResource(
-            if (mode == Mode.HIKING) R.plurals.search_hint_trails else R.plurals.search_hint_bike_routes,
+            mode.either(R.plurals.search_hint_trails, R.plurals.search_hint_bike_routes),
             matches,
             matches,
         ),
@@ -66,7 +67,7 @@ fun OtherModeHint(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable(onClick = onSwitch)
+                .clickable(onClick = onSwitch, role = Role.Button)
                 .padding(horizontal = Spacing.base, vertical = Spacing.snug),
     )
 }
