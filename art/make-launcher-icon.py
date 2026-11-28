@@ -140,11 +140,7 @@ def render(size, parts, mask_circle=False):
     d = ImageDraw.Draw(layer)
     tf = mark.fit(big, ART_SIZE * SS, parts)
     for e in parts:
-        if not e.hole:
-            d.polygon(mark.outline(e, tf), fill=mark.MARK_INK + (255,))
-    for e in parts:
-        if e.hole:
-            d.polygon(mark.outline(e, tf), fill=(0, 0, 0, 0))
+        d.polygon(mark.outline(e, tf), fill=(0, 0, 0, 0) if e.hole else mark.MARK_INK + (255,))
     img.alpha_composite(layer)
 
     inset = (CANVAS - VISIBLE) // 2 * SS

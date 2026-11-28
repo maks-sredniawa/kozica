@@ -268,7 +268,7 @@ A Ride recorded as a Hike is and kept in the same log, shown as a Ride and chang
 Rides. Planned with the owner on 2026-11-17 in [`phase-7c.md`](phase-7c.md): the tab becomes Outings
 (*Wycieczki* in Polish, as it was); a Ride teaches the kind most of its length rides on the Bike routes,
 from 5 km and 20 minutes, never under 0.5× the rule; the current Bike is the last one used, on the recording
-bar and the Route sheet alike; and the switch, the filter as one menu chip and the mark with wheels reach
+bar and the Route sheet alike; and the switch, the filter as one menu chip and the mark with the bike in its crag reach
 every build in its last checkpoint, as 7a promised.
 
 ## Phase 7d — Following a ride
