@@ -33,6 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
@@ -124,7 +125,7 @@ private fun FilterMenu(
     Box(modifier) {
         AssistChip(
             onClick = { expanded = true },
-            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = { Text(label, Modifier.clearAndSetSemantics {}, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
             colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier =

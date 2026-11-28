@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -59,7 +60,7 @@ fun BikeChip(
     val description = stringResource(R.string.bike_chip, name)
     AssistChip(
         onClick = { choosing = true },
-        label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        label = { Text(name, Modifier.clearAndSetSemantics {}, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_bike), contentDescription = null) },
         trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
         modifier =

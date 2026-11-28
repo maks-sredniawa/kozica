@@ -68,6 +68,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
@@ -795,7 +796,7 @@ fun MapScreen(
                                     contentDescription = null,
                                 )
                                 Spacer(Modifier.width(Spacing.tight))
-                                Text(stringResource(R.string.record))
+                                Text(stringResource(R.string.record), Modifier.clearAndSetSemantics {})
                             }
                         }
                         Spacer(Modifier.weight(1f))
