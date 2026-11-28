@@ -124,9 +124,11 @@ fun MainNavigation(
         )
     }
     recording.unfinished?.let { outing ->
-        UnfinishedDialog(outing = outing, onResume = {
-            record(it, outing.mode)
-        }, onFinish = recordingViewModel::finishUnfinished)
+        UnfinishedDialog(
+            outing = outing,
+            onResume = { record(it, outing.mode) },
+            onFinish = recordingViewModel::finishUnfinished,
+        )
     }
     Scaffold(
         modifier = modifier,
