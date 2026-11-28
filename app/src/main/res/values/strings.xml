@@ -60,6 +60,7 @@
     <string name="map_search">Search</string>
     <string name="map_search_clear">Clear search</string>
     <!-- Shown in place of the search field and the Route in a build without the Trail network, such as a developer's. -->
+    <string name="map_planning_missing">Search and planning are not in this build</string>
     <!-- The Mode switch's two buttons, read by a screen reader over their walker and bike icons. CONTEXT.md's Mode. -->
     <string name="mode_hiking">Hiking</string>
     <string name="mode_cycling">Cycling</string>
@@ -78,7 +79,6 @@
         <item quantity="one">%d Bike route matches: show it in Cycling</item>
         <item quantity="other">%d Bike routes match: show them in Cycling</item>
     </plurals>
-    <string name="map_planning_missing">Search and planning are not in this build</string>
     <!-- The first point of a Route, and on the button that makes a found place the first. -->
     <string name="route_start">Start</string>
     <!-- The last point of a Route, and on the button that adds a found place as the new last. -->

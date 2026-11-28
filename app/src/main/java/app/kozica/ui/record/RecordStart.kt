@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import app.kozica.R
 import app.kozica.data.Mode
+import app.kozica.ui.common.either
 import app.kozica.ui.common.startActivitySafely
 import app.kozica.ui.map.LOCATION_PERMISSIONS
 import app.kozica.ui.map.LocationGrant
@@ -81,26 +82,14 @@ fun rememberRecordStart(
             title = {
                 Text(
                     stringResource(
-                        if (askingMode ==
-                            Mode.CYCLING
-                        ) {
-                            R.string.record_precise_title_ride
-                        } else {
-                            R.string.record_precise_title
-                        },
+                        askingMode.either(R.string.record_precise_title, R.string.record_precise_title_ride),
                     ),
                 )
             },
             text = {
                 Text(
                     stringResource(
-                        if (askingMode ==
-                            Mode.CYCLING
-                        ) {
-                            R.string.record_precise_body_ride
-                        } else {
-                            R.string.record_precise_body
-                        },
+                        askingMode.either(R.string.record_precise_body, R.string.record_precise_body_ride),
                     ),
                 )
             },

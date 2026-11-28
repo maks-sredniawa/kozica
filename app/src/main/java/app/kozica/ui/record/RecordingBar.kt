@@ -40,6 +40,7 @@ import app.kozica.theme.Spacing
 import app.kozica.ui.bikes.BikeChip
 import app.kozica.ui.bikes.BikeRow
 import app.kozica.ui.common.WarningBanner
+import app.kozica.ui.common.either
 import app.kozica.ui.common.icon
 import app.kozica.ui.map.distance
 import app.kozica.ui.map.short
@@ -160,13 +161,7 @@ fun StopDialog(
         text = {
             Text(
                 stringResource(
-                    if (mode ==
-                        Mode.CYCLING
-                    ) {
-                        R.string.record_stop_body_ride
-                    } else {
-                        R.string.record_stop_body
-                    },
+                    mode.either(R.string.record_stop_body, R.string.record_stop_body_ride),
                 ),
             )
         },
@@ -187,13 +182,7 @@ fun UnfinishedDialog(
         title = {
             Text(
                 stringResource(
-                    if (outing.mode ==
-                        Mode.CYCLING
-                    ) {
-                        R.string.record_unfinished_title_ride
-                    } else {
-                        R.string.record_unfinished_title
-                    },
+                    outing.mode.either(R.string.record_unfinished_title, R.string.record_unfinished_title_ride),
                 ),
             )
         },
