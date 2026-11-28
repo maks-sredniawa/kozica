@@ -366,6 +366,36 @@ Each names the Outing it is about where it knows the Mode, or says "outing" wher
 Play icon and feature graphic change with the mark. The Console upload of the listing and graphics is
 asked first (`DOD.md`'s Play rules).
 
+**As built (E).** What the section left open, settled there:
+
+- **`modeOf()` and `otherModeMatches()` are deleted**, not kept as pass-throughs: in every build they
+  were the identity, so their callers read the stored Mode and count the other Mode's matches directly.
+  `ModeSwitch.kt` in `main/` holds the row, `OtherModeHint` and `MODE_ROW_HEIGHT` (56 dp).
+- **The row is one `Row`**, the segmented walker and bike and, in Cycling, the chip, which ellipsises
+  its label rather than wrap. The chip opens a `DropdownMenu` anchored to it, each item marked
+  `selected` and the current one with a check; the chip's expanded state is its `expand` or `collapse`
+  semantics action. It shows while the search field is empty and nothing is followed.
+- **The placeholder is `map_search` reworded**, not a new key, since it has no other reader.
+- **The draw order moves runs, not groups.** A run is a stretch of the template's layers of one type
+  that both Modes draw (`Fade.runs`): the Bike routes' and Trails' lines, then the chevrons, plates and
+  Trail symbols. In a run the other Mode's layers go beneath, each Mode keeping the template's order,
+  so Hiking's order is the template's and Cycling's mirrors it. `bike-route-refs`, drawn in Cycling
+  alone, stays where it is, above the Trail symbols. `MapScreen` re-adds a run's layers in that order
+  whenever the Mode or the style changes; `MapStyleTest` holds both orders against both styles.
+- **Where the copy knows the Mode it has a ride twin** beside the hike string (`record_stop_body_ride`,
+  `record_precise_title_ride`, `record_precise_body_ride`, `record_unfinished_title_ride`, `ride_close`,
+  `ride_delete_title`, `ride_delete_body_photos`), and the hike's Polish now names a *wycieczka piesza*.
+  The precise-location ask learns it from Record: the map's Mode for a new recording, the Outing's own
+  for an unfinished one resumed. Where it does not, it says "outing": `record_channel` ("Outing
+  recording", which is also the recording settings' heading), Backup's four lines ("your outings,
+  bikes, notes, Routes and settings") and `backup_refused_recording`, which § 8 did not list but said
+  "A hike is still recording" of a Ride too.
+- **The debug build's icon is the release one**; "Kozica debug" alone tells the two apart.
+- **The short descriptions gain the Bike routes too**, at 80 of 80 each. The feature graphic's tagline
+  still reads "Hiking trail map of the Polish mountains": a longer one does not clear the mark at the
+  current size, so it stays the owner's call. The privacy policy names Rides and Bikes with this
+  release, the first that keeps them.
+
 ---
 
 ## Tests
