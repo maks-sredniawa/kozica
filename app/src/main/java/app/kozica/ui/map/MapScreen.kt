@@ -272,6 +272,7 @@ fun MapScreen(
     // Settings buttons and the banners below them unless it is moved below that whole overlay.
     var overlayHeight by remember { mutableIntStateOf(0) }
     var mapHeight by remember { mutableIntStateOf(0) }
+    var rowsHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val compassRim = with(density) { CompassDrawable.RIM.roundToPx() }
     val compassEnd = with(density) { Spacing.tight.roundToPx() }
@@ -486,10 +487,12 @@ fun MapScreen(
     }
 
     val planned = state.route.planned
-    // Clear of the search row above and the position button and credit below.
-    val sidePadding = with(LocalDensity.current) { Spacing.block.roundToPx() }
-    val topPadding = sidePadding * 3 + with(LocalDensity.current) { MODE_ROW_HEIGHT.roundToPx() }
-    val bottomPadding = sidePadding * 5
+    val fitMargin = with(LocalDensity.current) { Spacing.block.roundToPx() }
+
+    fun boundsFit(bounds: LatLngBounds) =
+        fitPadding(mapHeight, rowsHeight, fitMargin).let {
+            CameraUpdateFactory.newLatLngBounds(bounds, it.left, it.top, it.right, it.bottom)
+        }
     // Each return to the map brings a new MapLibreMap, and these two would otherwise move the camera
     // away from where the user left it; so each Route is fitted to, and each place centred on, once.
     var fitted by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -509,9 +512,7 @@ fun MapScreen(
                 .Builder()
                 .includes(line.map { LatLng(it.latitude, it.longitude) })
                 .build()
-        map.animateCamera(
-            CameraUpdateFactory.newLatLngBounds(bounds, sidePadding, topPadding, sidePadding, bottomPadding),
-        )
+        map.animateCamera(boundsFit(bounds))
     }
 
     // Not saved: a ViewModel rebuilt after process death counts its fits from 0 again.
@@ -532,9 +533,7 @@ fun MapScreen(
                 boxes.minOf { it.south },
                 boxes.minOf { it.west },
             )
-        map.animateCamera(
-            CameraUpdateFactory.newLatLngBounds(bounds, sidePadding, topPadding, sidePadding, bottomPadding),
-        )
+        map.animateCamera(boundsFit(bounds))
     }
 
     val outing = state.outing
@@ -553,9 +552,7 @@ fun MapScreen(
                 .includes(points.map { LatLng(it.latitude, it.longitude) })
                 .build()
         // A jump, not an animation: the sheet opening beside it resizes the map and ended the animation.
-        map.moveCamera(
-            CameraUpdateFactory.newLatLngBounds(bounds, sidePadding, topPadding, sidePadding, bottomPadding),
-        )
+        map.moveCamera(boundsFit(bounds))
     }
     val undoTime = undoTime()
     // First, so every selection and the Hike, composed after it, take Back before the Route does.
@@ -679,38 +676,43 @@ fun MapScreen(
                         .zIndex(1f)
                         .onSizeChanged { overlayHeight = it.height },
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(Spacing.tight),
-                    ) {
-                        SearchField(
-                            text = searchText,
-                            available = state.search.available,
-                            onText = {
-                                searchText = it
-                                viewModel.search(it)
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                        FilledTonalIconButton(onClick = onOpenSafety) {
-                            Icon(
-                                painterResource(R.drawable.ic_emergency),
-                                contentDescription = stringResource(R.string.safety_title),
+                    Column(Modifier.onSizeChanged { rowsHeight = it.height }) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(Spacing.tight),
+                        ) {
+                            SearchField(
+                                text = searchText,
+                                available = state.search.available,
+                                onText = {
+                                    searchText = it
+                                    viewModel.search(it)
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            FilledTonalIconButton(onClick = onOpenSafety) {
+                                Icon(
+                                    painterResource(R.drawable.ic_emergency),
+                                    contentDescription = stringResource(R.string.safety_title),
+                                )
+                            }
+                            FilledTonalIconButton(onClick = onOpenSettings) {
+                                Icon(
+                                    Icons.Filled.Settings,
+                                    contentDescription = stringResource(R.string.settings_title),
+                                )
+                            }
+                        }
+                        if (searchText.isBlank() && state.route.following == null) {
+                            ModeSwitch(
+                                mode = state.mode,
+                                filter = state.bikeRouteFilter,
+                                onMode = viewModel::setMode,
+                                onFilter = viewModel::setBikeRouteFilter,
+                                modifier = Modifier.padding(horizontal = Spacing.tight),
                             )
                         }
-                        FilledTonalIconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
-                        }
-                    }
-                    if (searchText.isBlank() && state.route.following == null) {
-                        ModeSwitch(
-                            mode = state.mode,
-                            filter = state.bikeRouteFilter,
-                            onMode = viewModel::setMode,
-                            onFilter = viewModel::setBikeRouteFilter,
-                            modifier = Modifier.padding(horizontal = Spacing.tight),
-                        )
                     }
                     val searchFoundAny = state.search.results.isNotEmpty() || state.search.otherModeMatches > 0
                     if (searchText.isNotBlank() && searchFoundAny) {
