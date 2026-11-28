@@ -5,10 +5,10 @@ title: Privacy Policy
 
 # Privacy Policy
 
-_Last updated: 13 November 2026_
+_Last updated: 28 November 2026_
 
-Kozica is an Android app for hiking in the Polish mountains: an offline map of the trails, drawn in
-their signpost colours. This policy describes what the app does with information about you. It is
+Kozica is an Android app for hiking and cycling in the Polish mountains: an offline map of the trails
+and bike routes, drawn in their signpost colours. This policy describes what the app does with information about you. It is
 short because the app does very little.
 
 ## The app collects nothing
@@ -17,18 +17,20 @@ Kozica has no account, no sign-in and no server. **The app has no permission to 
 so it cannot send anything anywhere.
 
 What it keeps (your settings, including where you left the map; the routes you save, each a name
-and the points you chose; and the hikes you record, with their notes and photos) is stored **only in the app's private storage on your own phone**, and is
+and the points you chose; the hikes and rides you record, with their notes and photos; and the bikes
+you add, each a name and an optional photo) is stored **only in the app's private storage on your own phone**, and is
 readable only by the app.
 
 There is no analytics, no crash reporting, no advertising, and no third-party SDK that phones home.
 
-**Backup files.** Settings has **Backup and restore**, which writes your routes, hikes, notes and
-settings, and your photos if you choose, to a single file. The file leaves the phone only when you
+**Backup files.** Settings has **Backup and restore**, which writes your routes, hikes and rides, bikes,
+notes and settings, with your bikes' photos, and your other photos if you choose, to a single file. The file leaves the phone only when you
 share it or save it to a folder you choose yourself; the app sends it nowhere.
 
-**GPX files.** A hike or a saved route can be exported as a GPX file, for another map app or a
-watch. A hike's file holds its track with the times you walked it, its name, its note, and where
-its photos were taken, with their captions but not the photos.
+**GPX files.** A hike, a ride or a saved route can be exported as a GPX file, for another map app or
+a watch. A hike's or a ride's file holds its track with the times you walked or rode it, its name, its
+note, whether it was a hike or a ride, and where its photos were taken, with their captions but not
+the photos.
 
 **Sharing a file.** Some phones' share screens only hand a file over if every app that can receive
 one may read it before you choose, so the app allows that when you share a backup or a GPX file.
@@ -46,9 +48,9 @@ The app itself sends the file nowhere.
   position button to centre it, that spot is where you were. The settings go into Android's backup
   below with the rest of the app's data. You can allow only an approximate location, or none, and
   the map works without it.
-- **Your location while you record a hike**, only once you tap Record and allow precise location. The
-  app then keeps the hike's track, where you walked and when, in its private storage on the phone,
-  for as long as you keep the hike. It is never sent anywhere by the app. While a hike records, a
+- **Your location while you record a hike or a ride**, only once you tap Record and allow precise
+  location. The app then keeps its track, where you walked or rode and when, in its private storage
+  on the phone, for as long as you keep it. It is never sent anywhere by the app. While one records, a
   notification says so, and the app reads your location with the screen off until you stop it.
   Recording asks for notifications once, for that notification; you can say no and still record.
 - **Your location while you follow a Route**, only once you tap Follow and allow precise location.
@@ -57,11 +59,11 @@ The app itself sends the file nowhere.
   how far along it you are in its settings on the phone, until following ends, or the next time you
   open the app once 24 hours have passed. It is never sent anywhere by the app, and goes into
   Android's backup below with the rest of the app's data.
-- **Photos you add to a hike**, only the ones you take with your camera app from the recording bar
-  or pick yourself with Android's photo picker, which shows the app nothing else. Neither needs a
+- **Photos you add to a hike, a ride or a bike**, only the ones you take with your camera app from the
+  recording bar or pick yourself with Android's photo picker, which shows the app nothing else. Neither needs a
   permission. The app keeps its own smaller copy in its private storage, **with the photo's location
   and all its other metadata removed**. It reads only when the photo was taken, before removing it, to
-  place the photo on the hike's track.
+  place a hike's or a ride's photo on its track.
 
 ## When you write to the developer
 
@@ -83,8 +85,8 @@ These are done by the operating system or by Google, not by Kozica, but they are
 "where could my data be":
 
 1. **Android's automatic backup.** If it is enabled on your phone, Android backs up the app's
-   database, which holds your saved routes and your recorded hikes with their tracks and notes, its
-   settings, and as many of its small photo previews as fit, not the photos themselves, to your own
+   database, which holds your saved routes, your recorded hikes and rides with their tracks and notes,
+   and your bikes, its settings, your bikes' photos and as many of its small photo previews as fit, not the photos themselves, to your own
    Google Drive, in a space that does not count against your storage quota and that Google states
    apps cannot read. When you move to a new phone with Android's own phone-to-phone transfer, the
    photos go too, straight to the new phone. You can turn backup off in your phone's settings.
