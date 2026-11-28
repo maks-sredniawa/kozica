@@ -484,14 +484,14 @@ Ustawienia → Pomoc i opinie mają nowy układ. Dotknij adresu pomocy Kozicy, a
 
 ### 0.22.0 — Cycling for everyone
 
-**English** — 456/500:
+**English** — 459/500:
 
 ```
-Kozica now does Cycling. The walker and bike buttons at the top of the map switch between Hiking and Cycling: in Cycling the Bike and MTB routes come forward, a tap shows one, and a Route planned over them gets riding times. Record rides as you record hikes; the tab is now Outings and keeps both. Add your bikes in Settings → My bikes, and each one learns your pace from its rides, which its riding times then follow. The app icon now rides on two wheels.
+Kozica now does Cycling. The walker and bike buttons at the top of the map switch between Hiking and Cycling: in Cycling the Bike and MTB routes come forward, a tap shows one, and a Route planned over them gets riding times. Record rides as you record hikes; the tab is now Outings and keeps both. Add your bikes in Settings → My bikes, and each one learns your pace from its rides, which its riding times then follow. The app icon now has a bike in its crag.
 ```
 
 **Polish** — 458/500:
 
 ```
-Kozica jeździ teraz na rowerze. Przyciski z piechurem i rowerem u góry mapy przełączają tryb Pieszo i Rowerem: w trybie Rowerem na wierzch wychodzą szlaki rowerowe i MTB, dotknięcie pokazuje szlak, a trasa zaplanowana po nich ma czas przejazdu. Nagrywaj wycieczki rowerowe tak jak piesze, w zakładce Wycieczki są obie. Dodaj rowery w Ustawienia → Moje rowery, a każdy nauczy się twojego tempa z wycieczek na nim. Ikona aplikacji jedzie teraz na dwóch kołach.
+Kozica jeździ teraz na rowerze. Przyciski z piechurem i rowerem u góry mapy przełączają tryb Pieszo i Rowerem: w trybie Rowerem na wierzch wychodzą szlaki rowerowe i MTB, dotknięcie pokazuje szlak, a trasa zaplanowana po nich ma czas przejazdu. Nagrywaj wycieczki rowerowe tak jak piesze, w zakładce Wycieczki są obie. Dodaj rowery w Ustawienia → Moje rowery, a każdy nauczy się twojego tempa z wycieczek na nim. W skale na ikonie aplikacji jest teraz rower.
 ```
