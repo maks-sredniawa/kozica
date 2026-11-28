@@ -171,5 +171,4 @@ class RoutesViewModel(
     }
 }
 
-/** Through the map's own seam, so a release build plans a saved ride as the walk it opens as. */
 private fun SavedRoute.planKey() = PlanKey(points, mode, bikeRouteFilter)
