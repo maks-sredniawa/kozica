@@ -1,8 +1,11 @@
 package app.kozica.data.routes
 
 import app.kozica.data.BikeRouteFilter
+import app.kozica.data.BikeRouteKind
+import app.kozica.data.KindTally
 import app.kozica.data.Mode
 import kotlinx.serialization.Serializable
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -69,7 +72,8 @@ data class RideGrade(
  * docs/phase-5.md § 3: a Route's legs, one per pair of consecutive points, null where no way over the
  * Trails, or in Cycling the Bike routes, joins them; the totals and the rest cover the legs that were
  * found, and the time to a point is null from the first missing leg on. A ride has no [demanding]
- * stretches, which are hiking grades, and may have a [hardestRide].
+ * stretches, which are hiking grades, and may have a [hardestRide]. A ride's [kind] is the chip's, or
+ * under All its edges' majority, which picks the Ride Pace its times are shown at (docs/phase-7c.md § 6).
  */
 data class PlannedRoute(
     val legs: List<Leg?>,
@@ -82,6 +86,7 @@ data class PlannedRoute(
     val metresToPoint: List<Double?> = emptyList(),
     val mode: Mode = Mode.HIKING,
     val hardestRide: RideGrade? = null,
+    val kind: BikeRouteKind? = null,
 ) {
     val metres: Double get() = line.lastOrNull()?.metres ?: 0.0
     val complete: Boolean get() = legs.all { it != null }
@@ -111,6 +116,7 @@ class RoutePlanner(
             }
         val cycling = mode == Mode.CYCLING
         var hardestRide: RideGrade? = null
+        val tally = KindTally()
         val line = mutableListOf<RouteSample>()
         val demanding = mutableListOf<DemandingStretch>()
         var ascent = 0.0
@@ -135,6 +141,10 @@ class RoutePlanner(
                 val from = line.last().metres
                 walk(step, line, if (cycling) rideWay(step.edge) else null)
                 if (cycling) {
+                    tally.add(
+                        network.edgeSets[step.edge].toInt(),
+                        abs(step.to - step.from) * network.edgeLength[step.edge],
+                    )
                     hardestRide = harder(hardestRide, rideGrade(step.edge, uphill = part.ascent > part.descent))
                     continue
                 }
@@ -160,6 +170,13 @@ class RoutePlanner(
             metresToPoint,
             mode,
             hardestRide,
+            kind =
+                when {
+                    !cycling -> null
+                    filter == BikeRouteFilter.TOURING -> BikeRouteKind.TOURING
+                    filter == BikeRouteFilter.MTB -> BikeRouteKind.MTB
+                    else -> tally.kind
+                },
         )
     }
 

@@ -1,16 +1,18 @@
 package app.kozica.data.routes
 
 import app.kozica.data.BikeRouteFilter
+import app.kozica.data.BikeRouteKind
 import app.kozica.data.Mode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** A Route's length and its time by its Mode's rule, unrounded: the signposts' for a walk, the riding rule's for a ride. */
+/** A Route's length and its time by its Mode's rule, unrounded: the signposts' for a walk, the riding rule's for a ride, with a ride's [kind]. */
 data class Totals(
     val metres: Double,
     val seconds: Double,
+    val kind: BikeRouteKind? = null,
 )
 
 /** What a Route is planned from: the same points planned as a walk and as a ride are two Routes (docs/phase-7b.md § 4). */
@@ -37,7 +39,7 @@ class RouteTotals(
         val totals =
             planRoute(key.points, key.mode, key.filter)
                 ?.takeIf { it.complete }
-                ?.let { Totals(it.metres, it.seconds) }
+                ?.let { Totals(it.metres, it.seconds, it.kind) }
         known.update { it + (key to totals) }
     }
 }

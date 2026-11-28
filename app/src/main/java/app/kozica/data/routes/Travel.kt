@@ -52,13 +52,17 @@ internal class Travel(
     ): EdgePart = network.part(edge, from, to, mode)
 
     /** From a point to where it joins the network, where nothing is known of the way. */
-    val offNetworkMetresPerSecond: Double =
-        if (cycling) kmh(RIDING_FLAT_KMH[TrailNetwork.ROUGH]) else FLAT_METRES_PER_SECOND
+    val offNetworkMetresPerSecond: Double = offNetworkMetresPerSecondIn(mode)
 
     val fastestMetresPerSecond: Double = fastestMetresPerSecondIn(mode)
-
-    private fun kmh(speed: Double) = speed / 3.6
 }
+
+/** Travel's off-network speed, which a Ride's pieces off the Bike routes are timed at too (docs/phase-7c.md § 5). */
+internal fun offNetworkMetresPerSecondIn(mode: Mode): Double =
+    when (mode) {
+        Mode.CYCLING -> RIDING_FLAT_KMH[TrailNetwork.ROUGH] / 3.6
+        Mode.HIKING -> FLAT_METRES_PER_SECOND
+    }
 
 /** No edge and no join in [mode] is counted faster than this, so A*'s straight line at it never overestimates. */
 internal fun fastestMetresPerSecondIn(mode: Mode): Double =

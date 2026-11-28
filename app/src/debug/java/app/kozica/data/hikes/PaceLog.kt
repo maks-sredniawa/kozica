@@ -1,6 +1,7 @@
 package app.kozica.data.hikes
 
 import android.util.Log
+import app.kozica.data.OutingSummary
 import java.util.Locale
 
 /**
@@ -48,4 +49,48 @@ fun logPace(
             )
     // JVM unit tests run the debug source set, where android.util.Log is a stub that throws.
     runCatching { lines.forEach { Log.i("KozicaPace", it) } }
+}
+
+/** As [logPace], for docs/phase-7c.md's R5: one line per Ride and one per Pace, under `KozicaRidePace`. */
+fun logRidePace(
+    rides: List<Pair<OutingSummary, RideSample?>>,
+    paces: Map<RidePaceKey, RidePace>,
+    readFailed: Set<String>,
+) {
+    val lines =
+        rides.map { (ride, sample) ->
+            val why =
+                when {
+                    sample == null -> "not read"
+                    sample.counts -> "counted"
+                    !sample.mayCount -> "under 5 km or 20 min"
+                    ride.id in readFailed -> "read failed"
+                    sample.timing?.ruleSeconds == null -> "no grid heights"
+                    else -> "ratio outside 0.4..2.5"
+                }
+            String.format(
+                Locale.ROOT,
+                "ride=%s bike=%s metres=%.0f moving_s=%d rule_s=%s kind=%s ratio=%s %s",
+                ride.id,
+                ride.bikeId ?: "-",
+                ride.metres,
+                ride.movingSeconds,
+                sample?.timing?.ruleSeconds?.let { String.format(Locale.ROOT, "%.0f", it) } ?: "-",
+                sample?.timing?.kind ?: "-",
+                sample?.ratio?.let { String.format(Locale.ROOT, "%.3f", it) } ?: "-",
+                why,
+            )
+        } +
+            paces.map { (key, pace) ->
+                String.format(
+                    Locale.ROOT,
+                    "pace bike=%s kind=%s factor=%.3f rides=%d floored=%b",
+                    key.bikeId ?: "-",
+                    key.kind,
+                    pace.factor,
+                    pace.rides,
+                    pace.floored,
+                )
+            }
+    runCatching { lines.forEach { Log.i("KozicaRidePace", it) } }
 }

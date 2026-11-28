@@ -38,7 +38,7 @@ data class Leg(
 
 /** docs/phase-5.md § 3 and docs/phase-7b.md § 3: the shortest walking time over the Trails, or riding time over the Bike routes. */
 class Router(
-    private val network: TrailNetwork,
+    internal val network: TrailNetwork,
 ) {
     private val pointEdge = IntArray(network.pointLat.size)
 

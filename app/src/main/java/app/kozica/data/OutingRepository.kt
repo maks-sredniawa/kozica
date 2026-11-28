@@ -4,6 +4,8 @@ import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
 import app.kozica.data.hikes.Climb
 import app.kozica.data.hikes.Height
+import app.kozica.data.hikes.RidePiece
+import app.kozica.data.hikes.RideTiming
 import app.kozica.data.hikes.Track
 import app.kozica.data.hikes.TrackPoint
 import app.kozica.data.hikes.climb
@@ -13,6 +15,7 @@ import app.kozica.data.hikes.lastFixAt
 import app.kozica.data.hikes.metres
 import app.kozica.data.hikes.movingSeconds
 import app.kozica.data.hikes.pinAt
+import app.kozica.data.hikes.rideTiming
 import app.kozica.data.hikes.ruleSeconds
 import app.kozica.data.hikes.trim
 import app.kozica.media.PersistedPhoto
@@ -162,6 +165,17 @@ class OutingRepository(
             ?.track
             ?.let(::decodeTrack)
             ?.let { it.ruleSeconds(heights(it)) }
+
+    /** A Ride's Track matched by [match] and timed by the riding rule (docs/phase-7c.md § 5); a failed read throws. */
+    suspend fun rideTiming(
+        id: String,
+        match: suspend (Track) -> List<List<RidePiece>>,
+    ): RideTiming? =
+        dao
+            .get(id)
+            ?.track
+            ?.let(::decodeTrack)
+            ?.let { it.rideTiming(match(it), heights(it)) }
 
     private suspend fun climbOf(track: Track): Climb? =
         try {
