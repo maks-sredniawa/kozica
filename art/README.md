@@ -13,13 +13,14 @@ the `VectorDrawable`s.
 
 ## The mark
 
-`mark.py` is the single definition, as **four cubic subpaths** — the silhouette and three holes
-punched out of it, under the belly and the two wheels. Both generators import it, so the launcher icon, the notification icon and the feature
+`mark.py` is the single definition, as **cubic subpaths** — the silhouette, the hole under the belly,
+and a bicycle cut into the crag like a fossil: its outline punched out of the rock, then the rock left
+standing inside its wheels and frame. Both generators import it, so the launcher icon, the notification icon and the feature
 graphic cannot drift into being different marks.
 
-What ships is the chamois on its crag, both horns hooked back and a short tail, the crag riding on two
-wheels since phase 7c opened Cycling to everyone; `draw-mark.py` holds the anchors it is drawn from, and
-rewrites `mark.py`'s curves when one moves.
+What ships is the chamois on its crag, both horns hooked back and a short tail, a bicycle fossilised in
+the crag since phase 7c opened Cycling to everyone; `draw-mark.py` holds the anchors and the fossil's
+contours it is drawn from, and rewrites `mark.py`'s curves when one moves.
 
 - **Recolouring is two values in `mark.py` and a re-run**: `GROUND` (the icon's field) and
   `MARK_INK` (the mark on it). `make-launcher-icon.py` writes every drawable from them, the
@@ -92,5 +93,5 @@ it came from in the provenance table below.
 | File | Where it came from | Licence / terms |
 | --- | --- | --- |
 | `mark.py` / `draw-mark.py` | drawn by hand as anchor points, round 3, from round-1 B, treatment a: both horns and a tail added to the owner's chosen round-1 drawing; no image traced | the repo's, all rights reserved |
-| `mark.py`'s tyres and wheels | `draw-mark.py`'s `TYRES` and `WHEELS`, anchors drawn for phase 7a § 6 and chosen by the owner from rendered variants; no image traced | the repo's, all rights reserved |
+| `mark.py`'s fossil | `draw-mark.py`'s `FOSSIL`: the owner's own downhill-bike illustration, logo A (`logo-a-silhouette.svg`, from `make-logos.py`'s `silhouette()`), every stroke outlined at its own width and joined into one outline, then only scaled 0.246 units to its pixel, turned so its axles rise 10 degrees to the front, and moved to put their midpoint on (-9.0, 77.0), on an uneven trail line 2.2 wide touching both tyres from below; no image traced | the owner's, all rights reserved |
 | `feature-background.png` | *(if used)* | |
