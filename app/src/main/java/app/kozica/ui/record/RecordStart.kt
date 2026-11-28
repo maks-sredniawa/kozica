@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import app.kozica.R
+import app.kozica.data.Mode
 import app.kozica.ui.common.startActivitySafely
 import app.kozica.ui.map.LOCATION_PERMISSIONS
 import app.kozica.ui.map.LocationGrant
@@ -31,18 +32,19 @@ import app.kozica.ui.map.readLocation
  * system's ask, or its upgrade from approximate), then notifications once on API 33+, then [onStart].
  * Precise location still missing after its ask shows why, with the app's settings one tap away.
  *
- * Returns what Record calls, with the Outing to resume or null for a new one.
+ * Returns what Record calls, with the Outing to resume or null for a new one, and the Mode it records in.
  */
 @Composable
 fun rememberRecordStart(
     notificationsAsked: Boolean,
     onNotificationsAsked: () -> Unit,
     onStart: (outingId: String?) -> Unit,
-): (outingId: String?) -> Unit {
+): (outingId: String?, mode: Mode) -> Unit {
     val context = LocalContext.current
     // Saveable, so an ask that outlives a configuration change still knows what it was for.
     var asking by rememberSaveable { mutableStateOf(false) }
     var outingToResume by rememberSaveable { mutableStateOf<String?>(null) }
+    var askingMode by rememberSaveable { mutableStateOf(Mode.HIKING) }
     var needsPrecise by remember { mutableStateOf(false) }
     val notifications =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -76,8 +78,32 @@ fun rememberRecordStart(
     if (needsPrecise) {
         AlertDialog(
             onDismissRequest = { needsPrecise = false },
-            title = { Text(stringResource(R.string.record_precise_title)) },
-            text = { Text(stringResource(R.string.record_precise_body)) },
+            title = {
+                Text(
+                    stringResource(
+                        if (askingMode ==
+                            Mode.CYCLING
+                        ) {
+                            R.string.record_precise_title_ride
+                        } else {
+                            R.string.record_precise_title
+                        },
+                    ),
+                )
+            },
+            text = {
+                Text(
+                    stringResource(
+                        if (askingMode ==
+                            Mode.CYCLING
+                        ) {
+                            R.string.record_precise_body_ride
+                        } else {
+                            R.string.record_precise_body
+                        },
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     needsPrecise = false
@@ -95,9 +121,10 @@ fun rememberRecordStart(
         )
     }
 
-    return { outingId ->
+    return { outingId, mode ->
         asking = true
         outingToResume = outingId
+        askingMode = mode
         if (context.readLocation().grant ==
             LocationGrant.PRECISE
         ) {

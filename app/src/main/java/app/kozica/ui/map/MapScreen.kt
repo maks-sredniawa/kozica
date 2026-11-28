@@ -132,7 +132,7 @@ import kotlin.time.Duration.Companion.seconds
 /** Home: the map, drawn by MapLibre from the Regions on the phone (docs/phase-2.md § 2). */
 @Composable
 fun MapScreen(
-    onRecord: () -> Unit,
+    onRecord: (Mode) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSafety: () -> Unit,
     modifier: Modifier = Modifier,
@@ -691,14 +691,13 @@ fun MapScreen(
                             Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
                         }
                     }
-                    if (searchText.isBlank()) {
+                    if (searchText.isBlank() && state.route.following == null) {
                         ModeSwitch(
                             mode = state.mode,
                             filter = state.bikeRouteFilter,
                             onMode = viewModel::setMode,
                             onFilter = viewModel::setBikeRouteFilter,
                             modifier = Modifier.padding(horizontal = Spacing.tight),
-                            enabled = state.route.following == null,
                         )
                     }
                     val searchFoundAny = state.search.results.isNotEmpty() || state.search.otherModeMatches > 0
@@ -774,20 +773,15 @@ fun MapScreen(
                         if (state.recording == null) {
                             val recordDescription = stringResource(state.mode.recordName)
                             FilledTonalButton(
-                                onClick = onRecord,
-                                modifier =
-                                    if (CYCLING_OPEN) {
-                                        Modifier.semantics { contentDescription = recordDescription }
-                                    } else {
-                                        Modifier
-                                    },
+                                onClick = { onRecord(state.mode) },
+                                modifier = Modifier.semantics { contentDescription = recordDescription },
                             ) {
                                 Icon(
-                                    painterResource(if (CYCLING_OPEN) state.mode.icon else R.drawable.ic_record),
+                                    painterResource(state.mode.icon),
                                     contentDescription = null,
                                 )
                                 Spacer(Modifier.width(Spacing.tight))
-                                Text(stringResource(if (CYCLING_OPEN) R.string.record else R.string.record_hike))
+                                Text(stringResource(R.string.record))
                             }
                         }
                         Spacer(Modifier.weight(1f))

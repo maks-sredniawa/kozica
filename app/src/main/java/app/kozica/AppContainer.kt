@@ -61,7 +61,6 @@ import app.kozica.media.MediaFiles
 import app.kozica.media.MediaKind
 import app.kozica.record.Recorder
 import app.kozica.ui.common.revokeShares
-import app.kozica.ui.map.CYCLING_OPEN
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -193,9 +192,7 @@ class AppContainer(
         ).pace.stateIn(applicationScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
-    /** Empty in a build where Cycling is not open, so no riding time there moves off the rule's (docs/phase-7c.md § Checkpoints). */
     private val ridePaces: StateFlow<Map<RidePaceKey, RidePace>> by lazy {
-        if (!CYCLING_OPEN) return@lazy MutableStateFlow(emptyMap())
         RidePaces(
             outings.observeEnded(),
             relief.map { it.state is RegionState.Ready },

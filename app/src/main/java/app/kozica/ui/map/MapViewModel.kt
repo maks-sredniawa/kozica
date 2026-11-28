@@ -241,7 +241,7 @@ internal fun shownClimb(
 /**
  * @param available null until the name index has been looked for, false in a build without one.
  * @param offered the result picked, centred on the map and offered as a point.
- * @param otherModeMatches how many routes the other Mode would find for the same text, behind the switch's seam;
+ * @param otherModeMatches how many routes the other Mode would find for the same text;
  *   none while Following, which locks the switch.
  */
 data class SearchUiState(
@@ -508,7 +508,6 @@ class MapViewModel(
 
     private val mode: StateFlow<Mode> =
         preferences.mapMode
-            .map(::modeOf)
             .stateIn(viewModelScope, SharingStarted.Eagerly, Mode.HIKING)
 
     private var searchText = ""
@@ -690,7 +689,7 @@ class MapViewModel(
                         withContext(io) {
                             val index = places()
                             index?.searchAll(text, centre.latitude, centre.longitude, mode = current).orEmpty() to
-                                (index?.let { otherModeMatches { it.matchesIn(current.other, text) } } ?: 0)
+                                (index?.matchesIn(current.other, text) ?: 0)
                         }
                     }
                 search.update { it.copy(results = results, otherModeMatches = otherMode) }
@@ -851,7 +850,7 @@ class MapViewModel(
         closeOuting()
         routeGeneration++
         unfollow()
-        val under = modeOf(saved.mode) to saved.bikeRouteFilter
+        val under = saved.mode to saved.bikeRouteFilter
         switchMap(under.first, under.second)
         route.update { RouteUiState(savedId = saved.id, name = saved.name, opening = ++routeOpenings) }
         changePoints(under, edit = false) { saved.points }
@@ -1297,7 +1296,7 @@ class MapViewModel(
         if (now() - stored.touchedAtMillis > FOLLOWED_KEPT_MILLIS) return
         if (route.value.points.isNotEmpty() || shownOuting.value != null) return
         routeGeneration++
-        val under = modeOf(stored.mode) to stored.bikeRouteFilter
+        val under = stored.mode to stored.bikeRouteFilter
         switchMap(under.first, under.second)
         route.value = RouteUiState(savedId = stored.savedId, name = stored.name)
         changePoints(under, edit = false) { stored.points }

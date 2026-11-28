@@ -41,7 +41,6 @@ import app.kozica.ui.bikes.BikeChip
 import app.kozica.ui.bikes.BikeRow
 import app.kozica.ui.common.WarningBanner
 import app.kozica.ui.common.icon
-import app.kozica.ui.map.CYCLING_OPEN
 import app.kozica.ui.map.distance
 import app.kozica.ui.map.short
 import kotlinx.coroutines.delay
@@ -84,7 +83,7 @@ fun RecordingBar(
         when {
             recording.paused -> R.string.record_paused
             recording.resumedByMotion -> R.string.record_resumed_moving
-            CYCLING_OPEN && recording.mode == Mode.CYCLING -> R.string.record_recording_ride
+            recording.mode == Mode.CYCLING -> R.string.record_recording_ride
             else -> R.string.record_recording
         }
     val elapsed = (now - recording.startedAt.toEpochMilli()).coerceAtLeast(0).milliseconds
@@ -101,13 +100,11 @@ fun RecordingBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
                     ) {
-                        if (CYCLING_OPEN) {
-                            Icon(
-                                painterResource(recording.mode.icon),
-                                contentDescription = null,
-                                modifier = Modifier.size(TITLE_ICON_SIZE),
-                            )
-                        }
+                        Icon(
+                            painterResource(recording.mode.icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(TITLE_ICON_SIZE),
+                        )
                         Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
                     }
                     Text(
@@ -121,7 +118,7 @@ fun RecordingBar(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (CYCLING_OPEN && recording.mode == Mode.CYCLING && bikes.isNotEmpty()) {
+                    if (recording.mode == Mode.CYCLING && bikes.isNotEmpty()) {
                         BikeChip(bikes = bikes, bikeId = bikeId, onPick = onPickBike, onOpenBikes = onOpenBikes)
                     }
                 }
@@ -153,13 +150,26 @@ fun RecordingBar(
 
 @Composable
 fun StopDialog(
+    mode: Mode,
     onStop: () -> Unit,
     onKeep: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onKeep,
         title = { Text(stringResource(R.string.record_stop_title)) },
-        text = { Text(stringResource(R.string.record_stop_body)) },
+        text = {
+            Text(
+                stringResource(
+                    if (mode ==
+                        Mode.CYCLING
+                    ) {
+                        R.string.record_stop_body_ride
+                    } else {
+                        R.string.record_stop_body
+                    },
+                ),
+            )
+        },
         confirmButton = { TextButton(onClick = onStop) { Text(stringResource(R.string.record_stop)) } },
         dismissButton = { TextButton(onClick = onKeep) { Text(stringResource(R.string.record_keep)) } },
     )
@@ -174,7 +184,19 @@ fun UnfinishedDialog(
 ) {
     AlertDialog(
         onDismissRequest = {},
-        title = { Text(stringResource(R.string.record_unfinished_title)) },
+        title = {
+            Text(
+                stringResource(
+                    if (outing.mode ==
+                        Mode.CYCLING
+                    ) {
+                        R.string.record_unfinished_title_ride
+                    } else {
+                        R.string.record_unfinished_title
+                    },
+                ),
+            )
+        },
         confirmButton = {
             TextButton(onClick = { onResume(outing.id) }) { Text(stringResource(R.string.record_unfinished_resume)) }
         },

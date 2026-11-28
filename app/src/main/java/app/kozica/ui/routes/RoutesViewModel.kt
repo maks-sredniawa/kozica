@@ -22,7 +22,6 @@ import app.kozica.data.routes.roundedUpToFiveMinutes
 import app.kozica.ui.common.GpxExport
 import app.kozica.ui.common.GpxExports
 import app.kozica.ui.common.GpxFailure
-import app.kozica.ui.map.modeOf
 import app.kozica.ui.map.shownTime
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -173,4 +172,4 @@ class RoutesViewModel(
 }
 
 /** Through the map's own seam, so a release build plans a saved ride as the walk it opens as. */
-private fun SavedRoute.planKey() = PlanKey(points, modeOf(mode), bikeRouteFilter)
+private fun SavedRoute.planKey() = PlanKey(points, mode, bikeRouteFilter)
