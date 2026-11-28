@@ -28,7 +28,7 @@ interface OutingDao {
 
     @Query(
         "SELECT hikes.id, hikes.name, hikes.startedAt, hikes.endedAt, hikes.metres, hikes.movingSeconds, " +
-            "hikes.ascentMetres, hikes.ascentFromGps, hikes.mode, bikes.name AS bikeName " +
+            "hikes.ascentMetres, hikes.ascentFromGps, hikes.mode, hikes.bikeId, bikes.name AS bikeName " +
             "FROM hikes LEFT JOIN bikes ON bikes.id = hikes.bikeId " +
             "WHERE hikes.endedAt IS NOT NULL ORDER BY hikes.startedAt DESC",
     )
@@ -244,6 +244,7 @@ data class OutingSummary(
     val ascentFromGps: Boolean,
     val mode: Mode = Mode.HIKING,
     val bikeName: String? = null,
+    val bikeId: String? = null,
 ) {
     /** The Ride's Bike, null for a Hike whatever it keeps. */
     val rideBikeName: String? get() = bikeName.takeIf { mode == Mode.CYCLING }

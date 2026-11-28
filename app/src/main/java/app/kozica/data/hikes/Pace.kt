@@ -46,9 +46,13 @@ fun paceOf(samples: List<PaceSample>): Pace? {
             .mapNotNull { it.ratio }
             .sorted()
     if (ratios.size < PACE_HIKES_NEEDED) return null
-    val middle = ratios.size / 2
-    val median = if (ratios.size % 2 == 1) ratios[middle] else (ratios[middle - 1] + ratios[middle]) / 2
+    val median = medianOf(ratios)
     return Pace(median.coerceAtLeast(PACE_FLOOR), ratios.size, floored = median < PACE_FLOOR)
+}
+
+internal fun medianOf(sorted: List<Double>): Double {
+    val middle = sorted.size / 2
+    return if (sorted.size % 2 == 1) sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2
 }
 
 /**
