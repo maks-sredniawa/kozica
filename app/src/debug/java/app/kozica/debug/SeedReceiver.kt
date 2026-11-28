@@ -7,6 +7,8 @@ import app.kozica.MainApplication
 import app.kozica.data.BikeRouteFilter
 import app.kozica.data.Mode
 import app.kozica.data.SampleData
+import app.kozica.data.hikes.rideTiming
+import app.kozica.data.routes.RoutePoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -36,6 +38,13 @@ import kotlinx.coroutines.launch
  * either way — read it first with `scripts/device-gate.py`.
  */
 class SeedReceiver : BroadcastReceiver() {
+    /** `ride-pace`'s Route, `--es points "lat,lon;lat,lon"`, else Touring Bike route 1770661's ends, by Bukowina Tatrzańska. */
+    private fun ridePacePoints(points: String?): List<RoutePoint> =
+        points
+            ?.split(';')
+            ?.map { point -> point.split(',').map(String::toDouble).let { (lat, lon) -> RoutePoint(lat, lon) } }
+            ?: listOf(RoutePoint(49.3627523, 20.3607602), RoutePoint(49.2658301, 20.2922422))
+
     override fun onReceive(
         context: Context,
         intent: Intent,
@@ -57,6 +66,20 @@ class SeedReceiver : BroadcastReceiver() {
                             app.container.planRoute(it, Mode.HIKING, BikeRouteFilter.ALL)
                         }
                     "pace" -> SampleData.seedPace(app.container.outings)
+                    "ride-pace" ->
+                        SampleData.seedRidePace(
+                            app.container.outings,
+                            app.container.bikes,
+                            ridePacePoints(intent.getStringExtra("points")),
+                            { app.container.planRoute(it, Mode.CYCLING, BikeRouteFilter.TOURING) },
+                            { track ->
+                                track
+                                    .rideTiming(
+                                        app.container.matchRide(track),
+                                        app.container.hikeHeights.of(track),
+                                    ).ruleSeconds
+                            },
+                        )
                     else -> {
                         pending.setResult(1, "unknown variant: $variant", null)
                         return@launch
