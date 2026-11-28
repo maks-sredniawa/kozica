@@ -40,14 +40,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import app.kozica.R
 import app.kozica.data.BikeRouteFilter
 import app.kozica.data.Mode
 import app.kozica.theme.Spacing
-
-/** What the switch's row takes from the top of the map, which a camera fit must leave clear. */
-val MODE_ROW_HEIGHT = 56.dp
 
 /** The row that closes the search results, switching to [mode] and keeping the text. */
 @Composable
@@ -74,7 +70,7 @@ fun OtherModeHint(
     )
 }
 
-/** The Mode row (docs/phase-7c.md § 8): one line in every language, so [MODE_ROW_HEIGHT] holds. */
+/** The Mode row (docs/phase-7c.md § 8): one line in every language. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModeSwitch(
