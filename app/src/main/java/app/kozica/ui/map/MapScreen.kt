@@ -432,6 +432,18 @@ fun MapScreen(
         }
     }
 
+    LaunchedEffect(loaded, fade, state.mode) {
+        val style = loaded ?: return@LaunchedEffect
+        for (run in fade?.drawOrder(state.mode).orEmpty()) {
+            val layers = run.mapNotNull(style::getLayer).takeIf { it.size == run.size } ?: continue
+            val ids = style.layers.map { it.id }
+            val bottom = run.minOf(ids::indexOf)
+            if (run.indices.all { ids[bottom + it] == run[it] }) continue
+            layers.forEach(style::removeLayer)
+            layers.forEachIndexed { offset, layer -> style.addLayerAt(layer, bottom + offset) }
+        }
+    }
+
     val back = (state.route.following?.back as? LegBack.Found)?.planned?.takeUnless { routeAside }
     LaunchedEffect(loaded, back) {
         val style = loaded ?: return@LaunchedEffect

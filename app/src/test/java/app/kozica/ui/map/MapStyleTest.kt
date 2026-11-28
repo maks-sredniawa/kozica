@@ -107,6 +107,38 @@ class MapStyleTest {
     }
 
     @Test
+    fun `the current Mode's lines and symbols lie above the other's, and Hiking keeps the template's order`() {
+        for (style in listOf("light", "dark")) {
+            val template = File("src/main/assets/map/style-$style.json").readText()
+            val fade = fadeOf(expandStyle(template, regions))
+            assertEquals(fade.runs, fade.drawOrder(Mode.HIKING))
+            assertEquals(
+                listOf(
+                    listOf(
+                        "trail-casings-tatry",
+                        "trail-casings-bieszczady",
+                        "trails-tatry",
+                        "trails-bieszczady",
+                        "bike-route-casings-tatry",
+                        "bike-route-casings-bieszczady",
+                        "bike-routes-tatry",
+                        "bike-routes-bieszczady",
+                    ),
+                    listOf(
+                        "trail-symbols-tatry",
+                        "trail-symbols-bieszczady",
+                        "bike-route-chevrons-tatry",
+                        "bike-route-chevrons-bieszczady",
+                        "bike-route-plates-tatry",
+                        "bike-route-plates-bieszczady",
+                    ),
+                ),
+                fade.drawOrder(Mode.CYCLING),
+            )
+        }
+    }
+
+    @Test
     fun `a selected Bike route is out of the chips' reach and never faded`() {
         for (style in listOf("light", "dark")) {
             val layers =

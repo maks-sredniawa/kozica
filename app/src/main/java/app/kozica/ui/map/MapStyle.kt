@@ -97,6 +97,7 @@ internal fun cameraBoundsOf(style: String): CameraBounds {
 /**
  * The layers a selection or the other Mode fades, by their expanded ids (docs/phase-5.md § 4, docs/phase-7a.md § 3).
  * [modes] holds the layers that belong to one Mode, and [modeOnly] those of them hidden in the other, not faded.
+ * [runs] are the stretches of the template, each of one layer type, where both Modes' layers lie together.
  */
 internal data class Fade(
     val layers: List<String>,
@@ -105,7 +106,11 @@ internal data class Fade(
     val modeOnly: Set<String> = emptySet(),
     val modeOpacity: Float = 1f,
     val modeFadedOpacity: Float = 1f,
+    val runs: List<List<String>> = emptyList(),
 ) {
+    /** Each run bottom to top in [mode]: the other Mode's layers beneath, the current one's above (docs/phase-7c.md § 8). */
+    fun drawOrder(mode: Mode): List<List<String>> = runs.map { run -> run.sortedBy { modes[it] == mode } }
+
     fun opacityOf(
         layer: String,
         mode: Mode,
@@ -125,8 +130,9 @@ internal data class Fade(
 
 internal fun fadeOf(style: String): Fade {
     val json = Json.parseToJsonElement(style).jsonObject
+    val all = json.getValue("layers").jsonArray.map { it.jsonObject }
     val layers =
-        json.getValue("layers").jsonArray.map { it.jsonObject }.filter {
+        all.filter {
             it["metadata"]
                 ?.jsonObject
                 ?.get("kozica:fade")
@@ -141,17 +147,37 @@ internal fun fadeOf(style: String): Fade {
         layer: JsonObject,
         key: String,
     ) = layer["metadata"]?.jsonObject?.get(key)?.jsonPrimitive
+
+    val modes =
+        all
+            .mapNotNull { layer ->
+                tagOf(layer, "kozica:mode")?.let {
+                    idOf(layer) to
+                        Mode.valueOf(it.content.uppercase())
+                }
+            }.toMap()
+    val runs = mutableListOf<MutableList<String>>()
+    var runType: String? = null
+    for (layer in all) {
+        val type = layer["type"]?.jsonPrimitive?.content
+        val shared = idOf(layer) in modes && tagOf(layer, "kozica:mode-only")?.boolean != true
+        when {
+            !shared -> runType = null
+            type == runType -> runs.last() += idOf(layer)
+            else -> {
+                runs += mutableListOf(idOf(layer))
+                runType = type
+            }
+        }
+    }
     return Fade(
         layers = layers.map(::idOf),
         opacity = metadata.getValue("kozica:faded-opacity").jsonPrimitive.float,
-        modes =
-            layers
-                .mapNotNull { layer ->
-                    tagOf(layer, "kozica:mode")?.let { idOf(layer) to Mode.valueOf(it.content.uppercase()) }
-                }.toMap(),
+        modes = layers.map(::idOf).filter { it in modes }.associateWith(modes::getValue),
         modeOnly = layers.filter { tagOf(it, "kozica:mode-only")?.boolean == true }.map(::idOf).toSet(),
         modeOpacity = metadata["kozica:mode-opacity"]?.jsonPrimitive?.float ?: 1f,
         modeFadedOpacity = metadata["kozica:mode-faded-opacity"]?.jsonPrimitive?.float ?: 1f,
+        runs = runs.filter { run -> run.map(modes::getValue).toSet().size > 1 },
     )
 }
 
