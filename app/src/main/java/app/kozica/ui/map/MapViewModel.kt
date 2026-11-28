@@ -242,7 +242,7 @@ internal fun shownClimb(
  * @param available null until the name index has been looked for, false in a build without one.
  * @param offered the result picked, centred on the map and offered as a point.
  * @param otherModeMatches how many routes the other Mode would find for the same text;
- *   none while Following, which locks the switch.
+ *   none while Following, which hides the switch.
  */
 data class SearchUiState(
     val available: Boolean? = null,

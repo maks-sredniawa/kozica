@@ -47,6 +47,7 @@ import app.kozica.theme.Spacing
 import app.kozica.ui.bikes.BikeChip
 import app.kozica.ui.common.GpxExport
 import app.kozica.ui.common.GpxFailureNotice
+import app.kozica.ui.common.either
 import app.kozica.ui.map.OutingUiState
 import app.kozica.ui.map.Profile
 import app.kozica.ui.map.RouteNameDialog
@@ -115,13 +116,7 @@ internal fun OutingSheet(
                         Icons.Filled.Close,
                         contentDescription =
                             stringResource(
-                                if (outing.mode ==
-                                    Mode.CYCLING
-                                ) {
-                                    R.string.ride_close
-                                } else {
-                                    R.string.hike_close
-                                },
+                                outing.mode.either(R.string.hike_close, R.string.ride_close),
                             ),
                     )
                 }
@@ -223,13 +218,7 @@ internal fun OutingSheet(
             title = {
                 Text(
                     stringResource(
-                        if (outing.mode ==
-                            Mode.CYCLING
-                        ) {
-                            R.string.ride_delete_title
-                        } else {
-                            R.string.hike_delete_title
-                        },
+                        outing.mode.either(R.string.hike_delete_title, R.string.ride_delete_title),
                     ),
                 )
             },
@@ -239,13 +228,7 @@ internal fun OutingSheet(
                         stringResource(R.string.hike_delete_body)
                     } else {
                         pluralStringResource(
-                            if (outing.mode ==
-                                Mode.CYCLING
-                            ) {
-                                R.plurals.ride_delete_body_photos
-                            } else {
-                                R.plurals.hike_delete_body_photos
-                            },
+                            outing.mode.either(R.plurals.hike_delete_body_photos, R.plurals.ride_delete_body_photos),
                             outing.photoCount,
                             outing.photoCount,
                         )
