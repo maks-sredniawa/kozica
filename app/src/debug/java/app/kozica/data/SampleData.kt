@@ -1,11 +1,17 @@
 package app.kozica.data
 
+import app.kozica.data.hikes.Track
 import app.kozica.data.hikes.TrackPoint
 import app.kozica.data.routes.PlannedRoute
 import app.kozica.data.routes.RoutePoint
+import app.kozica.data.routes.RouteSample
+import app.kozica.data.routes.Router
 import kotlinx.coroutines.flow.first
 import java.time.Instant
+import java.util.Locale
 import java.util.UUID
+import kotlin.math.ceil
+import kotlin.math.roundToLong
 
 /** The debug fixture: two saved Routes in the Tatry, the same every time (docs/phase-0.md § 2). */
 object SampleData {
@@ -106,6 +112,70 @@ object SampleData {
         repository.fillClimbs()
     }
 
+    /**
+     * The `ride-pace` variant, for docs/phase-7c.md's R5: [points] planned as a Touring ride, its line
+     * recorded as three Rides on Gravel at 0.78, 0.80 and 0.83 of the riding rule's time for their own
+     * Track, a fix every [RIDE_FIX_METRES] or less at one speed throughout, so Gravel's Touring Pace is their median, 0.80. Szosa is added
+     * with no Rides, and Gravel made the current Bike. Every Outing before it is deleted.
+     *
+     * @param ruleSeconds the rule's time for a Track as the Ride Pace reads it; null without the grid's heights.
+     */
+    suspend fun seedRidePace(
+        outings: OutingRepository,
+        bikes: BikeRepository,
+        points: List<RoutePoint>,
+        plan: suspend (List<RoutePoint>) -> PlannedRoute?,
+        ruleSeconds: suspend (Track) -> Double?,
+    ) {
+        val planned = plan(points)?.takeIf { it.complete } ?: error("no Touring way between the points")
+        val line = resampled(planned.line, RIDE_FIX_METRES)
+        val total = line.zipWithNext { (a, b), (c, d) -> Router.metres(a, b, c, d) }.sum()
+        val rule =
+            ruleSeconds(listOf(line.map { (lat, lon) -> TrackPoint(0, lat, lon, null) }))
+                ?: error(
+                    "no grid height along the line: the relief is not on the phone, or the line leaves the Regions",
+                )
+        for (outing in outings.observeEnded().first()) outings.delete(outing.id)
+        for (name in listOf("Gravel", "Szosa")) bikes.add(name)
+        val gravel =
+            bikes
+                .observeAll()
+                .first()
+                .first { it.bike.name == "Gravel" }
+                .bike.id
+        bikes.setCurrent(gravel)
+        listOf(0.78, 0.80, 0.83).forEachIndexed { day, ratio ->
+            val id = UUID.randomUUID().toString()
+            val start = Instant.parse("2026-09-12T07:00:00Z").plusSeconds(day * 24 * 3_600L)
+            outings.start(id, start, Mode.CYCLING, gravel)
+            var along = 0.0
+            line.forEachIndexed { i, (lat, lon) ->
+                if (i > 0) along += Router.metres(line[i - 1].first, line[i - 1].second, lat, lon)
+                val at = start.toEpochMilli() + (rule * ratio * 1000 * along / total).roundToLong()
+                outings.addPoint(id, 0, TrackPoint(at, lat, lon, null))
+            }
+            outings.finish(id, start) { _, _ -> "Ride ${"%.2f".format(Locale.ROOT, ratio)}" }
+        }
+        outings.fillClimbs()
+    }
+
+    /** Points every [step] metres or less along [line], its ends included. */
+    private fun resampled(
+        line: List<RouteSample>,
+        step: Double,
+    ): List<Pair<Double, Double>> =
+        buildList {
+            add(line.first().latitude to line.first().longitude)
+            for ((a, b) in line.zipWithNext()) {
+                val metres = Router.metres(a.latitude, a.longitude, b.latitude, b.longitude)
+                val pieces = ceil(metres / step).toInt()
+                for (k in 1..pieces) {
+                    val t = k.toDouble() / pieces
+                    add(a.latitude + (b.latitude - a.latitude) * t to a.longitude + (b.longitude - a.longitude) * t)
+                }
+            }
+        }
+
     private class Stretch(
         val points: List<Triple<Double, Double, Double?>>,
     )
@@ -149,4 +219,5 @@ object SampleData {
     }
 
     private const val FIX_MILLIS = 15_000L
+    private const val RIDE_FIX_METRES = 30.0
 }
