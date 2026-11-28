@@ -140,17 +140,16 @@ app/src/main/java/<namespace>/
 
 app/src/debug/    the developer-only build: the sample-data seeder, Settings' debug section and its
                   strings, the schema-mismatch screen's continue button, SeedReceiver for the
-                  capture driver, ui/map/ModeSwitch.kt with its strings and CYCLING_OPEN, data/regions/'s RegionSource.kt, which falls back to an archive
+                  capture driver, data/regions/'s RegionSource.kt, which falls back to an archive
                   hand-pushed to files/regions/<id>.pmtiles, and the position override:
                   PositionReceiver for scripted readings and Settings' "real position" row to
                   undo it (the long press plans a Route in every build); a relief hand-pushed to files/relief/ stands in for the
                   relief pack, ui/map/FrameLog.kt logs frame times and CameraReceiver sets the
                   camera, for phase 4's readings; a network and a name index hand-pushed to
                   files/network/ stand in for the base assets, and RouteReceiver plans a Route and logs it, for phase 5's
-                  readings; and until 7c the launcher icon's foreground, monochrome and mipmaps with
-                  wheels under the crag, written by art/make-launcher-icon.py --cycling
+                  readings
 app/src/release/  only the other half of each seam, so main/ can call it unconditionally: no debug
-                  settings, no continue button, no frame log, no Mode switch and Hiking always, and the Regions, the relief and the
+                  settings, no continue button, no frame log, and the Regions, the relief and the
                   real position passed through
 scripts/          the Python toolchain. project.py is the one place the app's identity lives
 scripts/map/      the planetiler profile build-map-data.py runs, decode-tile.py, the style and
