@@ -1342,21 +1342,25 @@ SCENES = [
     # --- a wiped install: the first launch, which no seeded run can show ------------------------
     Scene("home-empty", "home", [("wipe", "")], suite="empty"),
     Scene("routes-empty", "home", [("wipe", ""), ("tap", "Routes")], suite="empty"),
-    Scene("hikes-empty", "home", [("wipe", ""), ("tap", "Hikes")], suite="empty"),
+    Scene("hikes-empty", "home", [("wipe", ""), ("tap", "Outings")], suite="empty"),
 
     # --- the three tabs, over the tab bar ---------------------------------------------------------
     Scene("home", "home", []),
     Scene("routes", "home", [("tap", "Routes")]),
-    Scene("hikes", "home", [("tap", "Hikes")], seed="hikes"),
-    Scene("hike-sheet", "home", [("tap", "Hikes"), ("tap", "Kuźnice – Kasprowy Wierch")], seed="hikes"),
-    Scene("hike-trim", "home", [("tap", "Hikes"), ("tap", "Kuźnice – Kasprowy Wierch"), ("tap", "Trim")], seed="hikes"),
+    Scene("hikes", "home", [("tap", "Outings")], seed="hikes"),
+    Scene("hike-sheet", "home", [("tap", "Outings"), ("tap", "Kuźnice – Kasprowy Wierch")], seed="hikes"),
+    Scene("hike-trim", "home", [("tap", "Outings"), ("tap", "Kuźnice – Kasprowy Wierch"), ("tap", "Trim")], seed="hikes"),
     Scene(
         "recording",
         "home",
         [("grant", "ACCESS_FINE_LOCATION"), ("grant", "ACCESS_COARSE_LOCATION"), ("grant", "POST_NOTIFICATIONS"),
-         ("tap", "Record hike")],
+         ("tap", "Record a hike")],
         dirties=True,
     ),
+
+    # The Mode is stored, so each reseeds the scene after it rather than leave it in Cycling.
+    Scene("cycling", "home", [("tap", "Cycling")], dirties=True),
+    Scene("cycling-filter", "home", [("tap", "Cycling"), ("tap", "All")], dirties=True),
 
     # --- over the map, from the Trail network and the name index -----------------------------------
     Scene("search", "home", [("tap_field", "0"), ("type", "Szlak%sBeskidzki")], needs_network=True),
