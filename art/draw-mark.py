@@ -98,6 +98,18 @@ NEAR = (
 )
 
 
+WHEEL_RADIUS = 16
+WHEELS = ((-40, 76), (26, 76))
+
+# The slab's underside, right to left: a tyre round each wheel, the gap between them cut up to y=70.
+TYRES = [
+    (50.6, 71.7, 's'), (49.2, 85.2, 's'), (40.9, 96.1, 's'), (28.2, 100.9, 's'),
+    (14.8, 98.3, 's'), (4.7, 89.1, 's'),
+    (1, 70, 'c'), (-15, 70, 'c'),
+    (-18.7, 89.1, 's'), (-28.8, 98.3, 's'), (-42.2, 100.9, 's'), (-54.9, 96.1, 's'),
+    (-63.2, 85.2, 's'), (-64.6, 71.7, 's'),
+]
+
 OUTER = [
     (-66, -30, 's'),
     (-69, -40, 's'),
@@ -127,8 +139,7 @@ OUTER = [
     (57, 36, 'c'),
     (51, 46, 'c'),
     (60, 70, 'c'),
-    (57, 88, 'c'),     # bottom right
-    (-70, 88, 'c'),    # bottom left
+] + TYRES + [
     (-66, 64, 'c'),
     (-74, 54, 'c'),
     (-60, 44, 'c'),    # ledge
@@ -137,21 +148,6 @@ OUTER = [
     (-62, 8, 's'),     # hock
     (-66, -12, 's'),   # thigh
 ]
-
-WHEEL_RADIUS = 16
-WHEELS = ((-40, 76), (26, 76))
-
-# The slab's underside, right to left: a tyre round each wheel, the gap between them cut up to y=70.
-TYRES = [
-    (50.6, 71.7, 's'), (49.2, 85.2, 's'), (40.9, 96.1, 's'), (28.2, 100.9, 's'),
-    (14.8, 98.3, 's'), (4.7, 89.1, 's'),
-    (1, 70, 'c'), (-15, 70, 'c'),
-    (-18.7, 89.1, 's'), (-28.8, 98.3, 's'), (-42.2, 100.9, 's'), (-54.9, 96.1, 's'),
-    (-63.2, 85.2, 's'), (-64.6, 71.7, 's'),
-]
-_BOTTOM = OUTER.index((57, 88, 'c'))
-assert OUTER[_BOTTOM + 1] == (-70, 88, 'c')
-CYCLING_OUTER = OUTER[:_BOTTOM] + TYRES + OUTER[_BOTTOM + 2:]
 
 HOLE = [
     (-32, -16, 's'),   # belly rear
@@ -241,7 +237,6 @@ def write_mark(path):
     literals = (
         ("MARK", path_data(OUTER)),
         ("HOLE", path_data(HOLE)),
-        ("CYCLING_MARK", path_data(CYCLING_OUTER)),
         ("REAR_WHEEL", circle(WHEELS[0], WHEEL_RADIUS)),
         ("FRONT_WHEEL", circle(WHEELS[1], WHEEL_RADIUS)),
     )
