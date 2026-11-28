@@ -50,8 +50,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.kozica.R
 import app.kozica.data.Mode
+import app.kozica.data.hikes.BikePace
 import app.kozica.data.hikes.Pace
 import app.kozica.data.hikes.ProfilePoint
+import app.kozica.data.hikes.RidePace
 import app.kozica.data.hikes.minutes
 import app.kozica.data.routes.Approach
 import app.kozica.data.routes.PlannedRoute
@@ -59,6 +61,8 @@ import app.kozica.data.routes.RideGrade
 import app.kozica.data.routes.RoutePoint
 import app.kozica.data.routes.ridingMinutes
 import app.kozica.theme.Spacing
+import app.kozica.ui.bikes.BikeChip
+import app.kozica.ui.bikes.BikeRow
 import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -68,6 +72,10 @@ import kotlin.time.Duration.Companion.milliseconds
 internal fun RouteSheet(
     route: RouteUiState,
     pace: Pace?,
+    bikePace: BikePace,
+    bikes: List<BikeRow>,
+    onPickBike: (bikeId: String?) -> Unit,
+    onOpenBikes: () -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
     onReverse: () -> Unit,
@@ -132,10 +140,13 @@ internal fun RouteSheet(
                 route.unavailable -> Text(stringResource(R.string.map_planning_missing))
                 route.points.size < 2 -> Unit
                 planned == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                route.following != null -> Following(route, route.following, pace, planned.mode, locale)
+                route.following != null -> Following(route, route.following, pace, bikePace, planned, locale)
                 else -> {
-                    Totals(planned, pace, locale)
+                    Totals(planned, pace, bikePace.of(planned.kind), locale)
                     if (figures?.paceLine == true) PaceLine(pace, locale)
+                    if (CYCLING_OPEN && figures?.ridePaceLine == true) {
+                        RidePaceLine(bikePace, bikePace.of(planned.kind), bikes, onPickBike, onOpenBikes, locale)
+                    }
                 }
             }
             route.followingNote?.let { note ->
@@ -184,7 +195,7 @@ internal fun RouteSheet(
                                 ?.secondsToPoint
                                 ?.get(i)
                                 ?.takeIf { i > 0 }
-                                ?.let { shownTime(it, planned.mode, pace) },
+                                ?.let { shownTime(it, planned.mode, pace, bikePace.of(planned.kind)) },
                         offTrailMetres = planned?.offTrailMetres(i),
                         cycling = planned?.mode == Mode.CYCLING,
                         locale = locale,
@@ -242,6 +253,7 @@ internal fun RouteNameDialog(
 internal data class SheetFigures(
     val paceLine: Boolean,
     val warnings: List<RouteWarning>,
+    val ridePaceLine: Boolean = false,
 )
 
 internal sealed interface RouteWarning {
@@ -260,7 +272,7 @@ internal sealed interface RouteWarning {
     ) : RouteWarning
 }
 
-/** docs/phase-7b.md § 3: a ride shows no Pace line, since the walking Pace never touches it, and its warning is the MTB scale's. */
+/** docs/phase-7b.md § 3: a ride shows the Ride Pace's line, never the walking Pace's (docs/phase-7c.md § 6), and its warning is the MTB scale's. */
 internal fun sheetFigures(
     planned: PlannedRoute,
     stretches: List<NamedStretch>,
@@ -274,10 +286,13 @@ internal fun sheetFigures(
         } else {
             stretches.map(RouteWarning::Demanding)
         }
-    return SheetFigures(paceLine = !cycling, warnings = noWay + demanding)
+    return SheetFigures(paceLine = !cycling, warnings = noWay + demanding, ridePaceLine = cycling)
 }
 
-/** A time as shown: a walk's at the Pace and rounded up as a signpost's, a ride's by the riding rule alone, "≈", or "< 5 min" under 5 (docs/phase-7b.md § 3). */
+/**
+ * A time as shown: a walk's at the Pace and rounded up as a signpost's, a ride's at the [ridePace] of the
+ * current Bike and the Route's kind, "≈", or "< 5 min" under 5 (docs/phase-7b.md § 3, docs/phase-7c.md § 6).
+ */
 internal data class ShownTime(
     val minutes: Int,
     val approximate: Boolean,
@@ -287,9 +302,10 @@ internal fun shownTime(
     seconds: Double,
     mode: Mode,
     pace: Pace?,
+    ridePace: RidePace? = null,
 ): ShownTime =
     if (mode == Mode.CYCLING) {
-        ShownTime(ridingMinutes(seconds), approximate = true)
+        ShownTime(ridingMinutes(seconds * (ridePace?.factor ?: 1.0)), approximate = true)
     } else {
         ShownTime(pace.minutes(seconds), approximate = false)
     }
@@ -305,9 +321,10 @@ internal fun ShownTime.text(locale: Locale): String {
 private fun Totals(
     planned: PlannedRoute,
     pace: Pace?,
+    ridePace: RidePace?,
     locale: Locale,
 ) {
-    val time = shownTime(planned.seconds, planned.mode, pace)
+    val time = shownTime(planned.seconds, planned.mode, pace, ridePace)
     val signposts = planned.minutes
     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
         Total(stringResource(R.string.route_length), length(planned.metres, locale))
@@ -348,9 +365,12 @@ private fun Following(
     route: RouteUiState,
     following: FollowingUiState,
     pace: Pace?,
-    mode: Mode,
+    bikePace: BikePace,
+    planned: PlannedRoute,
     locale: Locale,
 ) {
+    val mode = planned.mode
+    val ridePace = bikePace.of(planned.kind)
     val left = following.left
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
         if (left.nextPoint < route.points.lastIndex) {
@@ -363,7 +383,7 @@ private fun Following(
                     name,
                     metres,
                     ascent,
-                    shownTime(left.toNext.seconds, mode, pace).text(locale),
+                    shownTime(left.toNext.seconds, mode, pace, ridePace).text(locale),
                 ),
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -375,11 +395,11 @@ private fun Following(
                 R.string.following_to_end,
                 metres,
                 ascent,
-                shownTime(left.toEnd.seconds, mode, pace).text(locale),
+                shownTime(left.toEnd.seconds, mode, pace, ridePace).text(locale),
             ),
             style = MaterialTheme.typography.titleMedium,
         )
-        following.back?.let { LegBackLines(it, pace, mode == Mode.CYCLING, locale) }
+        following.back?.let { LegBackLines(it, pace, bikePace, mode == Mode.CYCLING, locale) }
     }
 }
 
@@ -388,6 +408,7 @@ private fun Following(
 private fun LegBackLines(
     back: LegBack,
     pace: Pace?,
+    bikePace: BikePace,
     cycling: Boolean,
     locale: Locale,
 ) {
@@ -407,7 +428,12 @@ private fun LegBackLines(
                 stringResource(
                     R.string.following_back_leg,
                     metres,
-                    shownTime(back.planned.seconds, back.planned.mode, pace).text(locale),
+                    shownTime(
+                        back.planned.seconds,
+                        back.planned.mode,
+                        pace,
+                        bikePace.of(back.planned.kind),
+                    ).text(locale),
                 ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -449,7 +475,80 @@ private fun PaceLine(
 private fun factor(
     pace: Pace,
     locale: Locale,
-): String = String.format(locale, "%.2f", pace.factor)
+): String = factor(pace.factor, locale)
+
+private fun factor(
+    factor: Double,
+    locale: Locale,
+): String = String.format(locale, "%.2f", factor)
+
+/** docs/phase-7c.md § 6: where a ride's times come from, the current Bike's Rides or the riding rule, with the Bike chip once a Bike exists. */
+@Composable
+private fun RidePaceLine(
+    bikePace: BikePace,
+    ridePace: RidePace?,
+    bikes: List<BikeRow>,
+    onPickBike: (bikeId: String?) -> Unit,
+    onOpenBikes: () -> Unit,
+    locale: Locale,
+) {
+    val bike = bikePace.bikeName
+    val text =
+        when {
+            ridePace == null -> stringResource(R.string.ride_pace_none)
+            bike == null && ridePace.floored ->
+                pluralStringResource(
+                    R.plurals.ride_pace_floored,
+                    ridePace.rides,
+                    factor(ridePace.factor, locale),
+                    ridePace.rides,
+                )
+            bike == null ->
+                pluralStringResource(
+                    R.plurals.ride_pace_yours,
+                    ridePace.rides,
+                    factor(ridePace.factor, locale),
+                    ridePace.rides,
+                )
+            ridePace.floored ->
+                pluralStringResource(
+                    R.plurals.ride_pace_floored_bike,
+                    ridePace.rides,
+                    bike,
+                    factor(ridePace.factor, locale),
+                    ridePace.rides,
+                )
+            else ->
+                pluralStringResource(
+                    R.plurals.ride_pace_yours_bike,
+                    ridePace.rides,
+                    bike,
+                    factor(ridePace.factor, locale),
+                    ridePace.rides,
+                )
+        }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.hair),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        if (bikes.isNotEmpty()) {
+            BikeChip(
+                bikes = bikes,
+                bikeId = bikePace.bikeId,
+                onPick = onPickBike,
+                onOpenBikes = onOpenBikes,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
+    }
+}
 
 @Composable
 private fun Warnings(

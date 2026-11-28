@@ -3,6 +3,7 @@ package app.kozica.ui.map
 import android.util.Log
 import app.kozica.data.Mode
 import app.kozica.data.hikes.Pace
+import app.kozica.data.hikes.RidePace
 import app.kozica.data.routes.FIX_OLDEST_MILLIS
 import app.kozica.data.routes.FIX_WORST_ACCURACY_METRES
 import app.kozica.data.routes.FollowFix
@@ -13,7 +14,7 @@ import java.util.Locale
  * One line per fix while following, under `KozicaFollow`, for phase 6b's R3 to R5
  * (docs/phase-6b.md, Readings). `moved` is whether this fix moved Progress on from [before]; `why` names
  * a reason it could not, `-` when none applies. `_min` is the time left as the sheet shows it, `_s`
- * the seconds before rounding, at the Pace in Hiking.
+ * the seconds before rounding, at the Pace in Hiking and at the current Bike's Ride Pace in Cycling.
  */
 fun logFollow(
     fix: FollowFix,
@@ -23,6 +24,7 @@ fun logFollow(
     following: FollowingUiState?,
     note: FollowingNote?,
     pace: Pace?,
+    ridePace: RidePace?,
     mode: Mode,
 ) {
     val why =
@@ -50,18 +52,24 @@ fun logFollow(
             leaving?.let { ((it.lastMillis - it.sinceMillis) / 1000).toString() } ?: "-",
             leaving?.shown == true,
             left?.nextPoint ?: "-",
-            left?.let { shownTime(it.toNext.seconds, mode, pace).minutes } ?: "-",
-            left?.let { atPace(pace.takeIf { mode == Mode.HIKING }, it.toNext.seconds) } ?: "-",
+            left?.let { shownTime(it.toNext.seconds, mode, pace, ridePace).minutes } ?: "-",
+            left?.let { atPace(factorIn(mode, pace, ridePace), it.toNext.seconds) } ?: "-",
             left?.let { String.format(Locale.ROOT, "%.0f", it.toEnd.metres) } ?: "-",
-            left?.let { shownTime(it.toEnd.seconds, mode, pace).minutes } ?: "-",
-            left?.let { atPace(pace.takeIf { mode == Mode.HIKING }, it.toEnd.seconds) } ?: "-",
+            left?.let { shownTime(it.toEnd.seconds, mode, pace, ridePace).minutes } ?: "-",
+            left?.let { atPace(factorIn(mode, pace, ridePace), it.toEnd.seconds) } ?: "-",
             note ?: "-",
         )
     // JVM unit tests run the debug source set, where android.util.Log is a stub that throws.
     runCatching { Log.i("KozicaFollow", line) }
 }
 
-private fun atPace(
+private fun factorIn(
+    mode: Mode,
     pace: Pace?,
+    ridePace: RidePace?,
+): Double = (if (mode == Mode.HIKING) pace?.factor else ridePace?.factor) ?: 1.0
+
+private fun atPace(
+    factor: Double,
     seconds: Double,
-) = String.format(Locale.ROOT, "%.0f", seconds * (pace?.factor ?: 1.0))
+) = String.format(Locale.ROOT, "%.0f", seconds * factor)

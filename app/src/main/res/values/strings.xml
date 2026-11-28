@@ -145,6 +145,28 @@
     </plurals>
     <!-- Under a Route's totals until the user has recorded enough Hikes for a pace of their own. -->
     <string name="pace_none">Signposts\' times. Your own pace starts after 3 recorded hikes of 3 km and an hour or more.</string>
+    <!-- Under a ride's totals, where the current bike's Rides set its times (docs/phase-7c.md § 6). %1$s is the bike's name as the user typed it; %2$s the factor, such as "0.80", against Kozica's own riding-time estimate; %3$d how many recorded Rides of this kind it comes from. -->
+    <plurals name="ride_pace_yours_bike">
+        <item quantity="one">Your pace on %1$s: %2$s× the rule, from %3$d ride</item>
+        <item quantity="other">Your pace on %1$s: %2$s× the rule, from %3$d rides</item>
+    </plurals>
+    <!-- As ride_pace_yours_bike, with no bike chosen: the Rides recorded on no bike set it. %1$s is the factor; %2$d how many Rides. -->
+    <plurals name="ride_pace_yours">
+        <item quantity="one">Your pace: %1$s× the rule, from %2$d ride</item>
+        <item quantity="other">Your pace: %1$s× the rule, from %2$d rides</item>
+    </plurals>
+    <!-- As ride_pace_yours_bike, where the Rides say faster than Kozica ever shows: its riding times are never under half its estimate. -->
+    <plurals name="ride_pace_floored_bike">
+        <item quantity="one">Your pace on %1$s: %2$s× the rule, the fastest Kozica shows, from %3$d ride</item>
+        <item quantity="other">Your pace on %1$s: %2$s× the rule, the fastest Kozica shows, from %3$d rides</item>
+    </plurals>
+    <!-- As ride_pace_yours, floored as ride_pace_floored_bike is. -->
+    <plurals name="ride_pace_floored">
+        <item quantity="one">Your pace: %1$s× the rule, the fastest Kozica shows, from %2$d ride</item>
+        <item quantity="other">Your pace: %1$s× the rule, the fastest Kozica shows, from %2$d rides</item>
+    </plurals>
+    <!-- Under a ride's totals until the current bike has enough Rides of the Route's kind for a pace of its own. -->
+    <string name="ride_pace_none">Kozica\'s estimate. Your own pace starts after 3 rides of 5 km and 20 minutes or more.</string>
 
     <!-- The tab bar and the Routes tab (docs/phase-5.md § 5). "Map" names the tab, not the map data. -->
     <string name="nav_map">Map</string>

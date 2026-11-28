@@ -877,6 +877,10 @@ fun MapScreen(
                 RouteSheet(
                     route = state.route,
                     pace = state.pace,
+                    bikePace = state.bikePace,
+                    bikes = state.bikes,
+                    onPickBike = viewModel::setCurrentBike,
+                    onOpenBikes = onOpenBikes,
                     onRemove = viewModel::removePoint,
                     onMove = viewModel::movePoint,
                     onReverse = viewModel::reverse,

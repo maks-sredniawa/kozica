@@ -5,6 +5,8 @@ import app.kozica.data.Mode
 import app.kozica.data.SavedRoute
 import app.kozica.data.gpx.Gpx
 import app.kozica.data.gpx.routeGpx
+import app.kozica.data.hikes.BikePace
+import app.kozica.data.hikes.RidePace
 import app.kozica.data.routes.PlanKey
 import app.kozica.data.routes.RoutePlanner
 import app.kozica.data.routes.RoutePoint
@@ -136,6 +138,36 @@ class RoutesViewModelTest {
             assertEquals(ridingMinutes(ridden.seconds), ride.minutes)
             assertTrue(ride.approximate)
             assertNull("no signposts' time on a ride", ride.signpostMinutes)
+        }
+
+    @Test
+    fun `a ride's row is timed at the current Bike's Ride Pace for its kind, and a walk's is not`() =
+        runTest {
+            val saved =
+                listOf(
+                    SavedRoute("w", "A walk", pq),
+                    SavedRoute("r", "B ride", pq, Mode.CYCLING, BikeRouteFilter.TOURING),
+                    SavedRoute("m", "C ride", ig.reversed(), Mode.CYCLING, BikeRouteFilter.MTB),
+                )
+            val bikePace = BikePace("gravel", "Gravel", touring = RidePace(0.5, rides = 3, floored = true))
+            val viewModel =
+                RoutesViewModel(
+                    flowOf(saved),
+                    RouteTotals(planner::plan),
+                    { _, _ -> },
+                    {},
+                    MutableStateFlow(null),
+                    Dispatchers.Main,
+                    bikePace = flowOf(bikePace),
+                )
+
+            val (walk, touring, mtb) = every(viewModel)
+
+            assertEquals(planner.plan(pq).minutes, walk.minutes)
+            val ridden = planner.plan(pq, Mode.CYCLING, BikeRouteFilter.TOURING)
+            assertEquals(ridingMinutes(ridden.seconds * 0.5), touring.minutes)
+            val mtbRidden = planner.plan(ig.reversed(), Mode.CYCLING, BikeRouteFilter.MTB)
+            assertEquals("no MTB Pace yet, so the rule's", ridingMinutes(mtbRidden.seconds), mtb.minutes)
         }
 
     @Test
