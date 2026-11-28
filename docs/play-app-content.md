@@ -278,7 +278,8 @@ The first application came back on 2026-11-14 with the stock *"requires more tes
 Dashboard then asked for 12 testers opted in for 14 more days from the review date; on 2026-11-28 it
 ticks all three criteria and *Apply for production* opens the form with the first answers pre-filled
 and a fourth step, *Additional testing*. These are the answers typed into it. The owner pressed
-*Apply* at 22:53, and the Dashboard then read "We have your application for production access". The character count is beside each.
+*Apply* at 22:53, and the Dashboard then read "We have your application for production access".
+The character count is beside each.
 
 **About your closed test**
 
@@ -311,11 +312,14 @@ and a fourth step, *Additional testing*. These are the answers typed into it. Th
   (393) 30 Oct, 0.20.0 (574) 15 Nov 09:44, the latest. 0.21.0 was tagged on 2026-11-28 and never
   reached Play. Testers tab: `maks-forge-testers`, `gloam-testers` and `testers-community` Google
   Groups; *Feedback URL or email address* `kozica.support@maksforge.com`. Dashboard: all three
-  closed-test criteria ticked.
-- **Installed audience**, daily: 13 to 17 from 28 Oct to 13 Nov, 21 on 14 Nov, 28 on 15 Nov, then 26,
-  26, 25, 22, 22, 25, 21, 23, 19, 18, 20 to 26 Nov. On 0.20.0: 17 on 15 Nov, 20 of 26 on 17 Nov, 25 of
-  26 on 18 Nov, all from 20 Nov. Poland: 1 to 3 a day; on 26 Nov India 5, United States 3, Brazil 2,
-  Türkiye 2, Poland 1 of 20.
+  closed-test criteria ticked. The recruit answer's "the first build reaching the track on 27 Oct"
+  is 0.10.0's date; the history lists 0.1.0 on the track on 20 Oct.
+- **Installed audience**, daily: 13 to 17 from 28 Oct to 13 Nov, 21 on 14 Nov, 28 on 15 Nov, then
+  25, 26, 26, 22, 22, 25, 21, 23, 19, 18, 20 to 26 Nov. On 0.20.0: 17 on 15 Nov, 20 of 26 on 17 Nov,
+  25 of 26 on 18 Nov, all from 20 Nov. Poland: 1 to 3 a day; on 26 Nov India 5, United States 3,
+  Brazil 2, Türkiye 2, Poland 1 of 20. 0.20.0's peak is 25 devices (18 and 21 Nov), 26 across all
+  versions; the readiness answer's "up to 28 testers' devices" is 15 Nov's total, when 17 had
+  0.20.0.
 - **Activity:** DAU 11 to 16 and MAU 36 to 39 from 16 to 22 Nov, the last day with data; *Compare to
   peers* DAU/MAU 28.95% to 41.03% over those days against a Maps & navigation median of 8.95% to
   10.13%. Vitals overview: DAU/MAU 56.65% (28-day rolling), user loss rate 3.63%. These are Play's
@@ -326,8 +330,10 @@ and a fourth step, *Additional testing*. These are the answers typed into it. Th
 - **Stability:** *Crashes and ANRs*, all types, 31 Oct to 28 Nov: no results. Crash and ANR rates:
   *Data unavailable*, too few users. No pre-launch report has ever been generated.
 - **Changes:** the release notes of 0.14.0 to 0.20.0 in [`store-listing.md`](store-listing.md) (0.20.0's
-  stand under 0.22.0's heading); no commit from `v0.13.0` to `origin/main` names a tester. The Cycling
-  work in the same span is behind the developer-only seam and absent from the release build.
+  stand under 0.22.0's heading); no commit from `v0.13.0` to `origin/main` names a tester. The Mode
+  switch and the rest of Cycling stay behind the developer-only seam, but 0.16.0's Bike and MTB
+  routes on the map and 0.19.0's new Help and feedback layout reached testers in 0.20.0, and the
+  changes answer's "everything since 0.13.0" names neither.
 - **Readiness:** as in the first application's *Rests on*.
 
 ## A tip (Payments policy — not a question Play asks, but one a reviewer answers)
