@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.22.0](https://github.com/maks-sredniawa/kozica/compare/v0.21.0...v0.22.0) (2026-11-29)
+
+
+### Features
+
+* cut the owner's downhill bike into a taller crag as every build's mark ([f058794](https://github.com/maks-sredniawa/kozica/commit/f0587941a81975b8ec94162603b230debd9c4395))
+* draw the current Mode's Bike routes or Trails above the other's ([6e4001c](https://github.com/maks-sredniawa/kozica/commit/6e4001cfeecb7292c15d03012466e036b2d404bc))
+* make the chamois on the bike every build's mark ([541438d](https://github.com/maks-sredniawa/kozica/commit/541438de869c0b780c1816966dbe3cadaba56f22))
+* open Cycling to every build, with one filter chip and Outing-named asks ([cd1ed62](https://github.com/maks-sredniawa/kozica/commit/cd1ed6278dd0d4b6812f660d1dbe4ff53fed3f9b))
+* show riding times at the current Bike's Pace, with its line and Bike chip on the Route sheet ([0904bff](https://github.com/maks-sredniawa/kozica/commit/0904bffa86da7f98f3dbbe5ba05133818cbdecb2))
+* time a Ride by the Bike routes it rode and learn a Pace per Bike and kind ([cf60435](https://github.com/maks-sredniawa/kozica/commit/cf604355bfe5de59228e64a5d41d5978e8990a55))
+
+
+### Bug Fixes
+
+* frame camera fits in the map actually left on a short screen ([c202ece](https://github.com/maks-sredniawa/kozica/commit/c202ece59bd07b4a214f588ec07f86730c13fe8b))
+* give the other Mode's search row a button role for TalkBack ([f583199](https://github.com/maks-sredniawa/kozica/commit/f58319930b79cb75794116467a5935b42123cc5c))
+* read a chip's or Record's name once to TalkBack, not its label after it ([f80e390](https://github.com/maks-sredniawa/kozica/commit/f80e3906e5da29f7ce57d871958192b053a4faf9))
+
 ## [0.21.0](https://github.com/maks-sredniawa/kozica/compare/v0.20.0...v0.21.0) (2026-11-28)
 
 
