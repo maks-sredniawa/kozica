@@ -166,6 +166,31 @@ the warning banners, the off-Route banner and the © OpenStreetMap credit stay. 
 screen; the system bars stay. The flag is hoisted to `Navigation.kt`, which owns the recording bar and
 the navigation bar, and is not saved across process death.
 
+Copy (content descriptions): "Show the map full screen" and "Leave full screen"; the latter is also the
+one line's tap label.
+
+Decided while building it (2026-11-29), where the above is silent:
+
+- **The Safety button stays alone at the top end**; Settings goes with the search row, and so do the
+  search's results. A searched place already offered, the download progress and the location banners
+  stay.
+- **The Record button stays** beside the position button, so a recording starts without leaving
+  full screen.
+- **Only the Route sheet folds.** A Trail, a Bike route, a chooser or a Hike opened by a tap on the
+  map opens its sheet as usual: the tap asked for it.
+- **The one line, in order:** the Route cannot be planned → that line; one point → its name; being
+  planned → the progress bar; Following → `following_next`, or `following_to_end` once the next point
+  is the end; a note after following ended → the note; otherwise the totals as
+  "length · ↑ ascent · ↓ descent · time" (the walking time at the Pace, without the signposts' time).
+  `routeLineShows` in `RouteSheet.kt`, `RouteLineTest`. An expanded sheet folds too and stops holding
+  the camera; it opens expanded again on leaving.
+- **The one-row recording bar keeps its warnings** (location off, notifications off) above the row,
+  and the photos-left-out banner stays: they are warnings. A Ride's Bike chip goes with the title.
+- **Full screen belongs to Home.** Over Safety, the recording bar is whole again; Back to Home
+  returns to full screen. The flag lives in a `ViewModel`, so a rotation keeps it and process death
+  does not.
+- **Entering full screen closes the keyboard**, since the search field it belonged to is gone.
+
 ---
 
 ## Tests
@@ -187,8 +212,8 @@ the navigation bar, and is not saved across process death.
 - [`phase-2.md`](phase-2.md): the dot's `RenderMode.COMPASS` line, with a dated pointer here.
 - [`PLAN.md`](PLAN.md): the status line and a section after phase 6c.
 - [`CONTEXT.md`](../CONTEXT.md): **Course**.
-- [`store-listing.md`](store-listing.md): 0.23.0's notes (A); B adds to them if it lands in the same
-  release.
+- [`store-listing.md`](store-listing.md): 0.23.0's notes (A); B releases on its own, as 0.24.0, with
+  its own notes.
 - No permission, no stored data beyond one preference: the privacy policy and
   [`play-app-content.md`](play-app-content.md) are unchanged.
 
@@ -209,7 +234,7 @@ provider the map and the recorder both read. A real walk decides the thresholds 
 | R2 | A pan lets go; the camera comes back 15 s after it once the user has walked 25 m, and not before | the same, a pan by `adb shell input swipe` | |
 | R3 | Back to the foreground while Recording, the camera jumps to the user | `adb shell input keyevent KEYCODE_HOME`, then the app's launcher intent | |
 | R4 | On a real hike: course-up turns at corners and not on a straight path; the pocket case | the owner's phone, a recorded Hike | |
-| R5 | Full screen (B) | screenshots in Hiking, Following and Recording | |
+| R5 | Full screen (B) | screenshots in Hiking, Following and Recording | 2026-11-29, `pixel-api37` (API 37, headless), Hiking. Home loses the tabs, the search row, Settings and the Mode switch; Safety stays alone at the top end, the full-screen button above the position button, the credit and the download banner stay. A planned Route folds to "0.9 km · ↑ 65 m · ↓ 1 m · 25 min"; Followed, to "Next: Boczań · 0.9 km · ↑ 63 m · 25 min"; Recording over it, one row "0 m · 4 sec" with pause, photo and stop. The line, the button and Back each leave it; Back from Safety returns to full screen, where Safety showed the whole recording bar. At 360 dp and font scale 1.3 the line ellipsises. That reading found the recording bar under the gesture handle wherever no tab bar is below it, Safety included before this phase: it now pads for the navigation bar there |
 
 R1–R3 were not taken with checkpoint A's pull request (2026-11-29): the owner's phone joined adb over
 wireless debugging while `pixel-api37` was booting, and device work stopped there by rule. They stay

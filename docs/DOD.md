@@ -138,7 +138,8 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [ ] **Read course-up and the pocket on a real hike** (R4): the map turns at corners and not on a
       straight path, and taking the phone out of the pocket shows the user. If it turns on wobble or
       too late at switchbacks, move the 20 m or the 15° in `ui/map/Course.kt`, nothing else.
-- [ ] **Read full screen** (R5, checkpoint B) in Hiking, Following and Recording, with Back leaving it.
+- [x] **Read full screen** (R5, checkpoint B) in Hiking, Following and Recording, with Back leaving it.
+      2026-11-29 on `pixel-api37`: [`phase-6d.md`](phase-6d.md) R5.
 
 ## Standing checks that never close
 

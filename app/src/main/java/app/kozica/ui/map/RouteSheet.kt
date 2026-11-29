@@ -5,6 +5,7 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS
 import android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.kozica.R
 import app.kozica.data.Mode
@@ -89,15 +91,22 @@ internal fun RouteSheet(
     onDismissNote: () -> Unit,
     modifier: Modifier = Modifier,
     onExpanded: (Boolean) -> Unit = {},
+    fullScreen: Boolean = false,
+    onLeaveFullScreen: () -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
     var expanded by rememberSaveable { mutableStateOf(false) }
     val currentOnExpanded by rememberUpdatedState(onExpanded)
-    DisposableEffect(expanded) {
-        currentOnExpanded(expanded)
+    val shownExpanded = expanded && !fullScreen
+    DisposableEffect(shownExpanded) {
+        currentOnExpanded(shownExpanded)
         onDispose { currentOnExpanded(false) }
     }
-    BackHandler(enabled = expanded && route.points.size >= 2) { expanded = false }
+    BackHandler(enabled = shownExpanded && route.points.size >= 2) { expanded = false }
+    if (fullScreen) {
+        RouteLine(route, pace, bikePace, onLeaveFullScreen, locale, modifier)
+        return
+    }
     // Set as the dialog opens, so a draft restored after the Route itself was lost is never shown.
     var draft by rememberSaveable { mutableStateOf("") }
     val saveLabel = stringResource(if (route.changed) R.string.route_save_changes else R.string.route_save)
@@ -160,13 +169,7 @@ internal fun RouteSheet(
             route.followingNote?.let { note ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        stringResource(
-                            when (note) {
-                                FollowingNote.ENDED -> R.string.following_ended
-                                FollowingNote.ROUTE_CHANGED -> R.string.following_route_changed
-                                FollowingNote.NOT_FOUND -> R.string.following_not_found
-                            },
-                        ),
+                        stringResource(note.text),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
@@ -228,6 +231,98 @@ internal fun RouteSheet(
         )
     }
 }
+
+/** docs/phase-6d.md § 5: what the Route sheet's one line says in full screen. */
+internal enum class RouteLineShows { NEXT, TO_END, NOTE, TOTALS, PLANNING, UNAVAILABLE, FIRST_POINT }
+
+internal fun routeLineShows(route: RouteUiState): RouteLineShows {
+    val following = route.following
+    return when {
+        route.unavailable -> RouteLineShows.UNAVAILABLE
+        route.points.size < 2 -> RouteLineShows.FIRST_POINT
+        route.planned == null || route.planning -> RouteLineShows.PLANNING
+        following != null ->
+            if (following.left.nextPoint < route.points.lastIndex) RouteLineShows.NEXT else RouteLineShows.TO_END
+        route.followingNote != null -> RouteLineShows.NOTE
+        else -> RouteLineShows.TOTALS
+    }
+}
+
+@Composable
+private fun RouteLine(
+    route: RouteUiState,
+    pace: Pace?,
+    bikePace: BikePace,
+    onTap: () -> Unit,
+    locale: Locale,
+    modifier: Modifier = Modifier,
+) {
+    val planned = route.planned
+    val text =
+        when (routeLineShows(route)) {
+            RouteLineShows.UNAVAILABLE -> stringResource(R.string.map_planning_missing)
+            RouteLineShows.FIRST_POINT -> route.points.firstOrNull()?.name()
+            RouteLineShows.PLANNING -> null
+            RouteLineShows.NEXT -> {
+                val left = route.following!!.left
+                stringResource(
+                    R.string.following_next,
+                    route.points[left.nextPoint].name(),
+                    length(left.toNext.metres, locale),
+                    wholeMetres(left.toNext.ascent, locale),
+                    shownTime(left.toNext.seconds, planned!!.mode, pace, bikePace.of(planned.kind)).text(locale),
+                )
+            }
+            RouteLineShows.TO_END -> {
+                val left = route.following!!.left
+                stringResource(
+                    R.string.following_to_end,
+                    length(left.toEnd.metres, locale),
+                    wholeMetres(left.toEnd.ascent, locale),
+                    shownTime(left.toEnd.seconds, planned!!.mode, pace, bikePace.of(planned.kind)).text(locale),
+                )
+            }
+            RouteLineShows.NOTE -> stringResource(route.followingNote!!.text)
+            RouteLineShows.TOTALS -> {
+                val time = shownTime(planned!!.seconds, planned.mode, pace, bikePace.of(planned.kind)).text(locale)
+                listOf(
+                    length(planned.metres, locale),
+                    "↑ ${wholeMetres(planned.ascent, locale)}",
+                    "↓ ${wholeMetres(planned.descent, locale)}",
+                    time,
+                ).joinToString(" · ")
+            }
+        }
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0)),
+        tonalElevation = 1.dp,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(
+                    onClickLabel = stringResource(R.string.map_full_screen_leave),
+                    role = Role.Button,
+                    onClick = onTap,
+                ),
+    ) {
+        Box(Modifier.padding(horizontal = Spacing.base, vertical = Spacing.snug)) {
+            if (text == null) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@get:StringRes
+private val FollowingNote.text: Int
+    get() =
+        when (this) {
+            FollowingNote.ENDED -> R.string.following_ended
+            FollowingNote.ROUTE_CHANGED -> R.string.following_route_changed
+            FollowingNote.NOT_FOUND -> R.string.following_not_found
+        }
 
 /** Asks for a Route's name, for Save and for Rename; a blank name cannot be confirmed. */
 @Composable

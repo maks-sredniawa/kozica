@@ -154,6 +154,8 @@ fun MapScreen(
     onOpenSafety: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenBikes: () -> Unit = {},
+    fullScreen: Boolean = false,
+    onFullScreen: (Boolean) -> Unit = {},
     viewModel: MapViewModel = viewModel(factory = MapViewModel.Factory, extras = appViewModelExtras()),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -633,6 +635,11 @@ fun MapScreen(
         map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.latitude, place.longitude), zoom))
     }
     BackHandler(enabled = offered != null, onBack = viewModel::dismissOffer)
+    // Last, so Back leaves full screen before it closes anything on the map.
+    BackHandler(enabled = fullScreen) { onFullScreen(false) }
+    LaunchedEffect(fullScreen) {
+        if (fullScreen) focus.clearFocus()
+    }
 
     LaunchedEffect(state.fix, regions) {
         val fix = state.fix ?: return@LaunchedEffect
@@ -770,35 +777,37 @@ fun MapScreen(
                         .zIndex(1f)
                         .onSizeChanged { overlayHeight = it.height },
                 ) {
-                    Column(Modifier.onSizeChanged { rowsHeight = it.height }) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(Spacing.tight),
-                        ) {
-                            SearchField(
-                                text = searchText,
-                                available = state.search.available,
-                                onText = {
-                                    searchText = it
-                                    viewModel.search(it)
-                                },
-                                modifier = Modifier.weight(1f),
+                    Column(Modifier.fillMaxWidth().onSizeChanged { rowsHeight = it.height }) {
+                        if (fullScreen) {
+                            SafetyButton(
+                                onOpenSafety,
+                                Modifier.align(Alignment.End).padding(Spacing.tight),
                             )
-                            FilledTonalIconButton(onClick = onOpenSafety) {
-                                Icon(
-                                    painterResource(R.drawable.ic_emergency),
-                                    contentDescription = stringResource(R.string.safety_title),
+                        } else {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(Spacing.tight),
+                            ) {
+                                SearchField(
+                                    text = searchText,
+                                    available = state.search.available,
+                                    onText = {
+                                        searchText = it
+                                        viewModel.search(it)
+                                    },
+                                    modifier = Modifier.weight(1f),
                                 )
-                            }
-                            FilledTonalIconButton(onClick = onOpenSettings) {
-                                Icon(
-                                    Icons.Filled.Settings,
-                                    contentDescription = stringResource(R.string.settings_title),
-                                )
+                                SafetyButton(onOpenSafety)
+                                FilledTonalIconButton(onClick = onOpenSettings) {
+                                    Icon(
+                                        Icons.Filled.Settings,
+                                        contentDescription = stringResource(R.string.settings_title),
+                                    )
+                                }
                             }
                         }
-                        if (searchText.isBlank() && state.route.following == null) {
+                        if (!fullScreen && searchText.isBlank() && state.route.following == null) {
                             ModeSwitch(
                                 mode = state.mode,
                                 filter = state.bikeRouteFilter,
@@ -809,7 +818,7 @@ fun MapScreen(
                         }
                     }
                     val searchFoundAny = state.search.results.isNotEmpty() || state.search.otherModeMatches > 0
-                    if (searchText.isNotBlank() && searchFoundAny) {
+                    if (!fullScreen && searchText.isNotBlank() && searchFoundAny) {
                         // A new Mode's results start at their best match, not at the old list's scroll.
                         key(state.mode) {
                             SearchResults(
@@ -894,6 +903,7 @@ fun MapScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.tight),
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(Spacing.tight),
                 ) {
+                    FullScreenButton(fullScreen, onClick = { onFullScreen(!fullScreen) })
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         if (state.recording == null) {
                             val recordDescription = stringResource(state.mode.recordName)
@@ -1010,6 +1020,8 @@ fun MapScreen(
                     onDismissNote = viewModel::dismissFollowingNote,
                     modifier = Modifier.heightIn(max = sheetHeight),
                     onExpanded = { routeSheetExpanded = it },
+                    fullScreen = fullScreen,
+                    onLeaveFullScreen = { onFullScreen(false) },
                 )
             } else if (state.route.undoable != null) {
                 ClosedRouteBar(onUndo = viewModel::undoCloseRoute)
@@ -1451,6 +1463,32 @@ private fun PositionButton(
         }
     FilledTonalIconButton(onClick = onClick) {
         Icon(painterResource(icon), contentDescription = stringResource(description))
+    }
+}
+
+@Composable
+private fun SafetyButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FilledTonalIconButton(onClick = onClick, modifier = modifier) {
+        Icon(painterResource(R.drawable.ic_emergency), contentDescription = stringResource(R.string.safety_title))
+    }
+}
+
+@Composable
+private fun FullScreenButton(
+    fullScreen: Boolean,
+    onClick: () -> Unit,
+) {
+    FilledTonalIconButton(onClick = onClick) {
+        Icon(
+            painterResource(if (fullScreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen),
+            contentDescription =
+                stringResource(
+                    if (fullScreen) R.string.map_full_screen_leave else R.string.map_full_screen,
+                ),
+        )
     }
 }
 

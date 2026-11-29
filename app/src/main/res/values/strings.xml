@@ -39,6 +39,8 @@
     <string name="map_position_course_up">Turn the map to my direction of travel</string>
     <string name="map_position_north_up">Keep north up</string>
     <string name="map_compass">Turn the map north</string>
+    <string name="map_full_screen">Show the map full screen</string>
+    <string name="map_full_screen_leave">Leave full screen</string>
     <string name="map_location_approximate">Approximate location only.</string>
     <string name="map_location_approximate_body">Allow precise location to see where you are on a Trail.</string>
     <string name="map_location_allow">Allow</string>

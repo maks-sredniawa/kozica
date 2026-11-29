@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -97,6 +98,7 @@ fun MainNavigation(
         }
     }
     val recording by recordingViewModel.state.collectAsStateWithLifecycle()
+    val fullScreen = viewModel<FullScreen>()
     val takePhoto = rememberTakePhoto(onTaken = recordingViewModel::addPhoto, onDiscard = recordingViewModel::discard)
     val record =
         rememberRecordStart(
@@ -134,6 +136,8 @@ fun MainNavigation(
         modifier = modifier,
         bottomBar = {
             val top = backStack.lastOrNull()
+            val mapFullScreen = fullScreen.on && top == Home
+            val tabs = !mapFullScreen && (top == Home || top == Routes || top == Outings)
             Column {
                 if (recording.photosLeftOut > 0) {
                     WarningBanner(
@@ -160,9 +164,11 @@ fun MainNavigation(
                         bikeId = recording.bikeId,
                         onPickBike = recordingViewModel::chooseBike,
                         onOpenBikes = { backStack.add(Bikes) },
+                        oneRow = mapFullScreen,
+                        lowest = !tabs,
                     )
                 }
-                if (top == Home || top == Routes || top == Outings) {
+                if (tabs) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = top == Home,
@@ -217,6 +223,8 @@ fun MainNavigation(
                             onOpenSettings = { backStack.add(Settings) },
                             onOpenSafety = { backStack.add(Safety) },
                             onOpenBikes = { backStack.add(Bikes) },
+                            fullScreen = fullScreen.on,
+                            onFullScreen = { fullScreen.on = it },
                         )
                     }
                     entry<Routes> {
@@ -265,4 +273,9 @@ fun MainNavigation(
                 },
         )
     }
+}
+
+/** docs/phase-6d.md § 5: Home's full screen, kept across a rotation but not across process death. */
+internal class FullScreen : ViewModel() {
+    var on by mutableStateOf(false)
 }

@@ -537,3 +537,17 @@ The map now keeps up with you. While you record or follow a Route, it keeps you 
 ```
 Mapa nadąża teraz za tobą. Gdy nagrywasz wycieczkę albo prowadzi cię trasa, mapa trzyma cię w widoku, a po wyjęciu telefonu z kieszeni od razu pokazuje, gdzie jesteś. Przybliżaj palcami bez gubienia pozycji; po przesunięciu mapy wróci do ciebie sama, gdy ruszysz dalej. Dotknij przycisku pozycji drugi raz, by obrócić mapę w kierunku ruchu, i jeszcze raz, by wrócić do północy u góry. Strzałka przy kropce pokazuje teraz kierunek ruchu, a nie kompas.
 ```
+
+### 0.24.0 — a full-screen map
+
+**English** — 446/500:
+
+```
+The map can now take the whole screen. Tap the new button above the position button: the tabs, the search and the Hiking and Cycling switch step aside, a Route folds to one line (while you follow it, what is left to the next point), and the recording bar shrinks to one row with the distance, the time and its buttons. The Safety button and the map's warnings stay, and so do the clock and the battery. Tap the line, the button or Back to return.
+```
+
+**Polish** — 437/500:
+
+```
+Mapa może teraz zająć cały ekran. Dotknij nowego przycisku nad przyciskiem pozycji: karty, wyszukiwarka i przełącznik Pieszo/Rowerem znikają, trasa zwija się do jednej linii (gdy cię prowadzi, z tym, co zostało do następnego punktu), a pasek nagrywania do jednego wiersza z dystansem, czasem i przyciskami. Przycisk Bezpieczeństwo i ostrzeżenia mapy zostają, podobnie jak zegar i bateria. Dotknij linii, przycisku albo Wstecz, by wrócić.
+```
