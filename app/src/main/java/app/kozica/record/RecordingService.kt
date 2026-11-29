@@ -26,6 +26,7 @@ import app.kozica.MainActivity
 import app.kozica.MainApplication
 import app.kozica.R
 import app.kozica.data.Mode
+import app.kozica.data.hikes.TRACK_WORST_ACCURACY_METRES
 import app.kozica.data.hikes.TrackPoint
 import app.kozica.data.hikes.metres
 import app.kozica.data.routes.Router
@@ -193,7 +194,7 @@ class RecordingService : Service() {
 
     private suspend fun store(fix: Location) {
         val recording = state ?: return
-        if (recording.paused || !fix.hasAccuracy() || fix.accuracy > MAX_ACCURACY_METRES) return
+        if (recording.paused || !fix.hasAccuracy() || fix.accuracy > TRACK_WORST_ACCURACY_METRES) return
         val point = TrackPoint(fix.time, fix.latitude, fix.longitude, if (fix.hasAltitude()) fix.altitude else null)
         app.container.outings.addPoint(recording.outingId, stretch, point)
         val step = last?.let { Router.metres(it.latitude, it.longitude, point.latitude, point.longitude) } ?: 0.0
@@ -374,7 +375,6 @@ class RecordingService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val INTERVAL_MS = 5_000L
         private const val MIN_METRES = 5f
-        private const val MAX_ACCURACY_METRES = 30f
         private const val NOTIFY_EVERY_MS = 30_000L
 
         internal fun start(

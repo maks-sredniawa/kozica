@@ -523,3 +523,17 @@ When you pause a recording, the bar now says to tap Resume when you set off agai
 ```
 Gdy wstrzymasz nagrywanie, pasek podpowiada teraz, by dotknąć Wznów, gdy znów ruszysz, bo samo wznawianie jest wyłączone, dopóki nie włączysz go w Ustawienia → Wznawiaj, gdy ruszę.
 ```
+
+### 0.23.0 — the map keeps up
+
+**English** — 457/500:
+
+```
+The map now keeps up with you. While you record or follow a Route, it keeps you in view, and when you take the phone out of your pocket it shows where you are at once. Pinch to zoom without losing your place; after you move the map, it comes back to you by itself once you have walked on. Tap the position button again to turn the map the way you are going, and once more for north up. The arrow on your dot now shows the way you are going, not the compass.
+```
+
+**Polish** — 450/500:
+
+```
+Mapa nadąża teraz za tobą. Gdy nagrywasz wycieczkę albo prowadzi cię trasa, mapa trzyma cię w widoku, a po wyjęciu telefonu z kieszeni od razu pokazuje, gdzie jesteś. Przybliżaj palcami bez gubienia pozycji; po przesunięciu mapy wróci do ciebie sama, gdy ruszysz dalej. Dotknij przycisku pozycji drugi raz, by obrócić mapę w kierunku ruchu, i jeszcze raz, by wrócić do północy u góry. Strzałka przy kropce pokazuje teraz kierunek ruchu, a nie kompas.
+```

@@ -200,3 +200,7 @@ provider the map and the recorder both read. A real walk decides the thresholds 
 | R3 | Back to the foreground while Recording, the camera jumps to the user | `adb shell input keyevent KEYCODE_HOME`, then the app's launcher intent | |
 | R4 | On a real hike: course-up turns at corners and not on a straight path; the pocket case | the owner's phone, a recorded Hike | |
 | R5 | Full screen (B) | screenshots in Hiking, Following and Recording | |
+
+R1–R3 were not taken with checkpoint A's pull request (2026-11-29): the owner's phone joined adb over
+wireless debugging while `pixel-api37` was booting, and device work stopped there by rule. They stay
+open in [`DOD.md`](DOD.md); the unit tests cover the Course, the turn and the come-back rules.

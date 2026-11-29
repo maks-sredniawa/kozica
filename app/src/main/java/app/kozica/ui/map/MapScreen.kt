@@ -21,6 +21,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,8 +34,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -50,6 +55,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -60,6 +66,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -68,6 +78,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -76,6 +87,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
@@ -91,6 +103,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.kozica.R
 import app.kozica.data.MapCamera
+import app.kozica.data.MapOrientation
 import app.kozica.data.Mode
 import app.kozica.data.routes.FollowFix
 import app.kozica.theme.LocalDarkTheme
@@ -112,6 +125,8 @@ import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.gestures.MoveGestureDetector
+import org.maplibre.android.gestures.RotateGestureDetector
 import org.maplibre.android.location.LocationComponent
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.LocationComponentOptions
@@ -127,6 +142,7 @@ import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import java.time.Instant
+import kotlin.math.abs
 import kotlin.math.min
 import kotlin.time.Duration.Companion.seconds
 
@@ -161,6 +177,7 @@ fun MapScreen(
         mapView.getMapAsync { map ->
             map.uiSettings.isAttributionEnabled = false
             map.uiSettings.isLogoEnabled = false
+            map.uiSettings.isCompassEnabled = false
             value = map
         }
     }
@@ -169,12 +186,29 @@ fun MapScreen(
     var denied by rememberSaveable { mutableStateOf(false) }
     var preciseRefused by rememberSaveable { mutableStateOf(false) }
     var askingForPrecise by remember { mutableStateOf(false) }
-    var centreWanted by remember { mutableStateOf(false) }
-    // docs/phase-6b.md § 3: while following, each fix recentres the map until the user pans it.
-    var keepInView by remember { mutableStateOf(false) }
+    var camera by rememberSaveable(stateSaver = FollowCameraSaver) { mutableStateOf(FollowCamera()) }
+    // Read only by the camera's effect, so the effect takes each ask once whatever reruns it.
+    var snapsAsked by remember { mutableIntStateOf(0) }
+    var snapsTaken by remember { mutableIntStateOf(0) }
+    var snapJumps by remember { mutableStateOf(false) }
+    var snapForced by remember { mutableStateOf(false) }
+    var aimedBearing by remember { mutableStateOf<Double?>(null) }
+
+    fun turnOn(
+        to: CameraMode,
+        forced: Boolean = false,
+        jump: Boolean = false,
+    ) {
+        camera = camera.turnedOn(to)
+        aimedBearing = null
+        snapForced = forced
+        snapJumps = jump
+        snapsAsked++
+    }
     var followWanted by rememberSaveable { mutableStateOf(false) }
     var needsPrecise by rememberSaveable { mutableStateOf(false) }
     var positionOutside by remember { mutableStateOf(false) }
+    var routeSheetExpanded by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) {
         viewModel.locationRead(context.readLocation())
         onPauseOrDispose {}
@@ -214,15 +248,17 @@ fun MapScreen(
             read == null -> Unit
             read.grant == LocationGrant.NONE ->
                 if (!denied || activity.mayAskAgain()) {
-                    centreWanted = true
+                    turnOn(state.orientation.turnOnTo(approximateOnly = false), forced = true)
                     ask.launch(LOCATION_PERMISSIONS)
                 } else {
                     context.startActivitySafely(context.appSettings())
                 }
             !read.on -> context.startActivitySafely(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             else -> {
-                centreWanted = true
-                if (state.route.following != null) keepInView = true
+                val approximate = read.grant == LocationGrant.APPROXIMATE
+                val next = camera.mode.next(state.orientation, approximate)
+                if (camera.mode != CameraMode.FREE && !approximate) next.orientation?.let(viewModel::setOrientation)
+                turnOn(next, forced = true)
             }
         }
     }
@@ -269,22 +305,13 @@ fun MapScreen(
         map.zoomOutNoFurtherThan(regions ?: return@LaunchedEffect)
     }
     var searchText by rememberSaveable { mutableStateOf("") }
-    // MapLibre's compass shows once the map is turned, top-end by default: under the Safety and
-    // Settings buttons and the banners below them unless it is moved below that whole overlay.
+    // The compass goes below the whole overlay, under the Safety and Settings buttons and the banners.
     var overlayHeight by remember { mutableIntStateOf(0) }
     var mapHeight by remember { mutableIntStateOf(0) }
     var rowsHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val compassRim = with(density) { CompassDrawable.RIM.roundToPx() }
-    val compassEnd = with(density) { Spacing.tight.roundToPx() }
-    LaunchedEffect(map, overlayHeight) {
-        val map = map ?: return@LaunchedEffect
-        map.uiSettings.setCompassMargins(0, (overlayHeight - compassRim).coerceAtLeast(0), compassEnd, 0)
-    }
-    LaunchedEffect(map, colors) {
-        val map = map ?: return@LaunchedEffect
-        map.uiSettings.setCompassImage(CompassDrawable(colors, density))
-    }
+    var mapBearing by remember { mutableDoubleStateOf(0.0) }
     val focus = LocalFocusManager.current
     val trailTouchPx = with(density) { TRAIL_TOUCH_RADIUS.toPx() }
     var viewingPhoto by rememberSaveable { mutableStateOf<String?>(null) }
@@ -327,13 +354,22 @@ fun MapScreen(
         val start = shown ?: viewModel.state.mapNotNull { it.camera }.first()
         map.moveCamera(start.toCameraUpdate())
         placed = true
-        map.addOnCameraMoveStartedListener { reason ->
-            positionOutside = false
-            if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
-                centreWanted = false
-                keepInView = false
-            }
+        map.addOnCameraMoveStartedListener { positionOutside = false }
+        map.addOnCameraMoveListener { mapBearing = map.cameraPosition.bearing }
+        val pan = {
+            val fix = state.fix
+            camera = camera.panned(SystemClock.elapsedRealtime(), fix?.latitude, fix?.longitude)
         }
+        map.addOnMoveListener(PanListener(map, pan))
+        map.addOnRotateListener(
+            object : MapLibreMap.OnRotateListener {
+                override fun onRotateBegin(detector: RotateGestureDetector) = pan()
+
+                override fun onRotate(detector: RotateGestureDetector) = Unit
+
+                override fun onRotateEnd(detector: RotateGestureDetector) = Unit
+            },
+        )
         map.addOnCameraIdleListener {
             map.cameraPosition.toMapCamera()?.let { camera ->
                 shown = camera
@@ -378,17 +414,21 @@ fun MapScreen(
 
     val stale = age is PositionAge.Stale
     val hasFix = state.fix != null
-    LaunchedEffect(map, dotActivated, hasFix, approximateOnly, stale, colors) {
+    // docs/phase-6d.md § 3: the arrow is the Course, never the magnetometer.
+    val arrow = state.course?.takeIf { it.moving && !approximateOnly }
+    val arrowShown = arrow != null
+    LaunchedEffect(map, dotActivated, hasFix, stale, colors, arrowShown) {
         val component = map?.locationComponent?.takeIf { dotActivated } ?: return@LaunchedEffect
         component.show(hasFix)
         if (!hasFix) return@LaunchedEffect
         component.applyStyle(dotOptions(context, colors, stale))
-        component.renderMode = if (approximateOnly) RenderMode.NORMAL else RenderMode.COMPASS
+        component.renderMode = if (arrowShown) RenderMode.GPS else RenderMode.NORMAL
     }
 
     LaunchedEffect(map, dotActivated, state.fix) {
         val component = map?.locationComponent?.takeIf { dotActivated } ?: return@LaunchedEffect
-        state.fix?.let(component::forceLocationUpdate)
+        val fix = state.fix ?: return@LaunchedEffect
+        component.forceLocationUpdate(arrow?.let { Location(fix).apply { bearing = it.bearing.toFloat() } } ?: fix)
     }
 
     val drawnTrack = state.drawnTrack
@@ -600,29 +640,87 @@ fun MapScreen(
         viewModel.follow()
     }
     val following = state.route.following != null
-    // A Follow tap and a Route resumed on reopening alike (docs/phase-6b.md § 3).
+    val recordingId = state.recording?.outingId
+    // docs/phase-6d.md § 1: Follow, a Route resumed on reopening, Record, and every return to the foreground.
     LaunchedEffect(following) {
-        if (following) keepInView = true
+        if (following) turnOn(state.orientation.turnOnTo(approximateOnly))
+    }
+    LaunchedEffect(recordingId) {
+        if (recordingId != null) turnOn(state.orientation.turnOnTo(approximateOnly))
+    }
+    LifecycleStartEffect(Unit) {
+        if (state.recording != null || state.route.following != null) {
+            turnOn(state.orientation.turnOnTo(approximateOnly), jump = true)
+        }
+        onStopOrDispose {}
     }
     LaunchedEffect(following, state.fix) {
         if (following) state.fix?.let { viewModel.followFix(it.toFollowFix()) }
     }
-    // The top padding puts the user in the part of the map the search row and the banners leave open.
-    LaunchedEffect(map, following, keepInView, state.fix, overlayHeight, mapHeight) {
+    val keepingUp = state.recording?.paused == false || following
+    val held =
+        routeSheetExpanded ||
+            (state.route.points.isNotEmpty() && !following) ||
+            state.selection ||
+            state.trail.choices.isNotEmpty() ||
+            state.bikeRoute.choices.isNotEmpty() ||
+            outing != null ||
+            offered != null
+    val padded = keepingUp && camera.mode != CameraMode.FREE
+    // Centred puts the user in the part of the map the search row and the banners leave open; course-up at its lower third.
+    val topPadding =
+        when {
+            !padded -> 0
+            camera.mode == CameraMode.COURSE_UP -> mapHeight / 3
+            else -> min(overlayHeight, mapHeight / 2)
+        }
+    LaunchedEffect(map, state.fix, camera.mode, snapsAsked, keepingUp, held, topPadding) {
         val map = map ?: return@LaunchedEffect
         val fix = state.fix ?: return@LaunchedEffect
-        if (!following || !keepInView) return@LaunchedEffect
-        val northUp =
+        val asked = snapsAsked != snapsTaken
+        val snapping = asked && (snapForced || !held)
+        snapsTaken = snapsAsked
+        if (camera.mode == CameraMode.FREE || !(snapping || (keepingUp && !held))) return@LaunchedEffect
+        val jump = snapping && snapJumps
+        // The camera cannot leave the Regions, so it would stop short on a shaded spot with the dot off-screen.
+        val outside = regions?.contains(fix.latitude, fix.longitude) == false
+        if (snapping) positionOutside = outside
+        if (outside) return@LaunchedEffect
+        val from = aimedBearing ?: map.cameraPosition.bearing
+        val turn =
+            state.course?.takeIf { camera.mode == CameraMode.COURSE_UP }?.let { turnFor(from, it.bearing) }
+        val aimed = if (camera.mode == CameraMode.CENTRED) 0.0 else turn ?: from
+        aimedBearing = aimed
+        val position =
             CameraPosition
-                .Builder(
-                    map.cameraPosition,
-                ).target(LatLng(fix.latitude, fix.longitude))
-                .bearing(0.0)
-                .padding(0.0, min(overlayHeight, mapHeight / 2).toDouble(), 0.0, 0.0)
-        map.animateCamera(CameraUpdateFactory.newCameraPosition(northUp.build()))
+                .Builder(map.cameraPosition)
+                .target(LatLng(fix.latitude, fix.longitude))
+                .bearing(aimed)
+                .padding(0.0, topPadding.toDouble(), 0.0, 0.0)
+                .build()
+        val update = CameraUpdateFactory.newCameraPosition(position)
+        when {
+            jump -> map.moveCamera(update)
+            turn != null -> map.easeCamera(update, TURN_MILLIS)
+            else -> map.animateCamera(update)
+        }
     }
-    LaunchedEffect(map, following) {
-        if (!following) map?.clearPadding()
+    LaunchedEffect(state.fix) {
+        val fix = state.fix ?: return@LaunchedEffect
+        camera = camera.placed(fix.latitude, fix.longitude)
+        if (camera.comesBack(SystemClock.elapsedRealtime(), fix.latitude, fix.longitude, keepingUp, held)) {
+            turnOn(state.orientation.turnOnTo(approximateOnly))
+        }
+    }
+    LaunchedEffect(map, padded) {
+        if (!padded) map?.clearPadding()
+    }
+    // A pinch zooms about the user while the camera keeps up, so it lets the dot stay where it is.
+    LaunchedEffect(map, padded, held, topPadding, mapSize) {
+        val map = map ?: return@LaunchedEffect
+        val (width, height) = mapSize
+        map.uiSettings.focalPoint =
+            if (padded && !held) PointF(width / 2f, topPadding + (height - topPadding) / 2f) else null
     }
     if (needsPrecise) {
         AlertDialog(
@@ -638,15 +736,6 @@ fun MapScreen(
                 TextButton(onClick = { needsPrecise = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
-    }
-    LaunchedEffect(map, centreWanted, state.fix) {
-        val map = map ?: return@LaunchedEffect
-        val fix = state.fix ?: return@LaunchedEffect
-        if (!centreWanted) return@LaunchedEffect
-        centreWanted = false
-        // The camera cannot leave the Regions, so it would stop short on a shaded spot with the dot off-screen.
-        positionOutside = regions?.contains(fix.latitude, fix.longitude) == false
-        if (!positionOutside) map.animateCamera(CameraUpdateFactory.newLatLng(LatLng(fix.latitude, fix.longitude)))
     }
 
     val viewing = viewingPhoto?.let { id -> photos.indexOfFirst { it.id == id } }?.takeIf { it >= 0 }
@@ -778,6 +867,23 @@ fun MapScreen(
                             )
                         }
                 }
+                if (!mapBearing.isNorth()) {
+                    Compass(
+                        bearing = mapBearing,
+                        onClick = {
+                            if (camera.mode == CameraMode.COURSE_UP) {
+                                turnOn(CameraMode.CENTRED)
+                                viewModel.setOrientation(MapOrientation.NORTH_UP)
+                            }
+                            map?.animateCamera(CameraUpdateFactory.bearingTo(0.0))
+                        },
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .offset { IntOffset(0, (overlayHeight - compassRim).coerceAtLeast(0)) }
+                                .padding(end = Spacing.tight),
+                    )
+                }
                 // The credit takes a row of its own: a long translation reaches across the whole width.
                 Column(
                     horizontalAlignment = Alignment.End,
@@ -800,12 +906,11 @@ fun MapScreen(
                             }
                         }
                         Spacer(Modifier.weight(1f))
-                        FilledTonalIconButton(onClick = showPosition) {
-                            Icon(
-                                painterResource(R.drawable.ic_my_location),
-                                contentDescription = stringResource(R.string.map_position_show),
-                            )
-                        }
+                        PositionButton(
+                            mode = camera.mode,
+                            approximateOnly = approximateOnly,
+                            onClick = showPosition,
+                        )
                     }
                     OsmCredit(state.osmDate, relief = state.reliefShown)
                 }
@@ -900,6 +1005,7 @@ fun MapScreen(
                     onFindMe = { viewModel.findMeOnRoute(state.fix?.toFollowFix()) },
                     onDismissNote = viewModel::dismissFollowingNote,
                     modifier = Modifier.heightIn(max = sheetHeight),
+                    onExpanded = { routeSheetExpanded = it },
                 )
             } else if (state.route.undoable != null) {
                 ClosedRouteBar(onUndo = viewModel::undoCloseRoute)
@@ -1287,3 +1393,105 @@ private fun bikeRouteFilter(
 
 @get:StringRes
 private val Mode.recordName: Int get() = if (this == Mode.HIKING) R.string.record_a_hike else R.string.record_a_ride
+
+/** docs/phase-6d.md § 1: a one-finger move is a pan at once; a two-finger one only if it did not zoom, since a pinch is not a pan. */
+private class PanListener(
+    private val map: MapLibreMap,
+    private val onPan: () -> Unit,
+) : MapLibreMap.OnMoveListener {
+    private var fingers = 0
+    private var zoom = 0.0
+
+    override fun onMoveBegin(detector: MoveGestureDetector) {
+        fingers = detector.pointersCount
+        zoom = map.cameraPosition.zoom
+        if (fingers == 1) onPan()
+    }
+
+    override fun onMove(detector: MoveGestureDetector) {
+        fingers = maxOf(fingers, detector.pointersCount)
+    }
+
+    override fun onMoveEnd(detector: MoveGestureDetector) {
+        if (fingers > 1 && abs(map.cameraPosition.zoom - zoom) < PINCH_ZOOM) onPan()
+    }
+}
+
+// A two-finger pan leaves the zoom where it was; any pinch moves it by more.
+private const val PINCH_ZOOM = 0.05
+
+private const val TURN_MILLIS = 1_000
+
+private fun Double.isNorth(): Boolean = abs((this % 360 + 540) % 360 - 180) < NORTH_DEGREES
+
+private const val NORTH_DEGREES = 0.1
+
+@Composable
+private fun PositionButton(
+    mode: CameraMode,
+    approximateOnly: Boolean,
+    onClick: () -> Unit,
+) {
+    val icon =
+        when (mode) {
+            CameraMode.FREE -> R.drawable.ic_location_searching
+            CameraMode.CENTRED -> R.drawable.ic_my_location
+            CameraMode.COURSE_UP -> R.drawable.ic_navigation
+        }
+    val description =
+        when {
+            mode == CameraMode.FREE -> R.string.map_position_show
+            mode == CameraMode.CENTRED && !approximateOnly -> R.string.map_position_course_up
+            mode == CameraMode.COURSE_UP -> R.string.map_position_north_up
+            else -> R.string.map_position_show
+        }
+    FilledTonalIconButton(onClick = onClick) {
+        Icon(painterResource(icon), contentDescription = stringResource(description))
+    }
+}
+
+/** Drawn here rather than by MapLibre, whose compass turns the map north without telling anyone (docs/phase-6d.md § 4). */
+@Composable
+private fun Compass(
+    bearing: Double,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    val drawable = remember(colors, density) { CompassDrawable(colors, density) }
+    val description = stringResource(R.string.map_compass)
+    Canvas(
+        modifier
+            .size(CompassDrawable.SIZE)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .rotate(-bearing.toFloat()),
+    ) {
+        drawIntoCanvas { canvas ->
+            drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+            drawable.draw(canvas.nativeCanvas)
+        }
+    }
+}
+
+private val FollowCameraSaver =
+    Saver<FollowCamera, DoubleArray>(
+        save = { camera ->
+            doubleArrayOf(
+                camera.mode.ordinal.toDouble(),
+                camera.pan?.atMillis?.toDouble() ?: Double.NaN,
+                camera.pan?.latitude ?: Double.NaN,
+                camera.pan?.longitude ?: Double.NaN,
+            )
+        },
+        restore = { (mode, at, latitude, longitude) ->
+            FollowCamera(
+                CameraMode.entries[mode.toInt()],
+                at.takeUnless { it.isNaN() }?.let {
+                    Pan(it.toLong(), latitude.takeUnless(Double::isNaN), longitude.takeUnless(Double::isNaN))
+                },
+            )
+        },
+    )
