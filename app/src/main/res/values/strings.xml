@@ -436,6 +436,8 @@
     <string name="record_no_notifications">Notifications are off, so there\'s no Stop button outside the app</string>
     <string name="record_location_off">Location is off — nothing is being recorded</string>
     <string name="record_by_hand">Resume by hand on this phone</string>
+    <!-- Under "Paused" on the recording bar when the phone could resume by itself but record_auto_resume is switched off. -->
+    <string name="record_by_hand_switch_off">Tap Resume when you set off again</string>
     <string name="record_unfinished_title">A hike didn\'t finish recording</string>
     <string name="record_unfinished_title_ride">A ride didn\'t finish recording</string>
     <string name="record_unfinished_resume">Resume recording</string>

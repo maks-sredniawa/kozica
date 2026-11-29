@@ -334,6 +334,7 @@
     <string name="record_no_notifications">Powiadomienia są wyłączone, więc poza aplikacją nie ma przycisku Zakończ</string>
     <string name="record_location_off">Lokalizacja jest wyłączona — nic nie jest nagrywane</string>
     <string name="record_by_hand">Na tym telefonie wznów ręcznie</string>
+    <string name="record_by_hand_switch_off">Dotknij Wznów, gdy znów ruszysz</string>
     <string name="record_unfinished_title">Nagrywanie wycieczki pieszej nie zostało zakończone</string>
     <string name="record_unfinished_title_ride">Nagrywanie wycieczki rowerowej nie zostało zakończone</string>
     <string name="record_unfinished_resume">Wznów nagrywanie</string>

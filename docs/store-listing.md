@@ -509,3 +509,17 @@ A paused recording now stays paused until you tap Resume. Resuming by itself whe
 ```
 Wstrzymane nagrywanie czeka teraz, aż dotkniesz Wznów. Samo wznawianie, gdy telefon wyczuje, że idziesz, jest teraz domyślnie wyłączone, bo mogło się włączyć podczas odpoczynku i zapisać go jako marsz. Aby je przywrócić, włącz Ustawienia → Wznawiaj, gdy ruszę.
 ```
+
+### 0.22.2 — a paused recording says how to carry on
+
+**English** — 178/500:
+
+```
+When you pause a recording, the bar now says to tap Resume when you set off again, since resuming by itself is off unless you turn it on in Settings → Resume when I start moving.
+```
+
+**Polish** — 180/500:
+
+```
+Gdy wstrzymasz nagrywanie, pasek podpowiada teraz, by dotknąć Wznów, gdy znów ruszysz, bo samo wznawianie jest wyłączone, dopóki nie włączysz go w Ustawienia → Wznawiaj, gdy ruszę.
+```
