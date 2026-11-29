@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.kozica.R
@@ -156,7 +157,7 @@ internal fun RouteSheet(
             when {
                 route.unavailable -> Text(stringResource(R.string.map_planning_missing))
                 route.points.size < 2 -> Unit
-                planned == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                planned == null -> PlanningIndicator(Modifier.fillMaxWidth())
                 route.following != null -> Following(route, route.following, pace, bikePace, planned, locale)
                 else -> {
                     Totals(planned, pace, bikePace.of(planned.kind), locale)
@@ -233,7 +234,7 @@ internal fun RouteSheet(
 }
 
 /** docs/phase-6d.md § 5: what the Route sheet's one line says in full screen. */
-internal enum class RouteLineShows { NEXT, TO_END, NOTE, TOTALS, PLANNING, UNAVAILABLE, FIRST_POINT }
+internal enum class RouteLineShows { BACK, NEXT, TO_END, NOTE, TOTALS, PLANNING, UNAVAILABLE, FIRST_POINT }
 
 internal fun routeLineShows(route: RouteUiState): RouteLineShows {
     val following = route.following
@@ -241,6 +242,7 @@ internal fun routeLineShows(route: RouteUiState): RouteLineShows {
         route.unavailable -> RouteLineShows.UNAVAILABLE
         route.points.size < 2 -> RouteLineShows.FIRST_POINT
         route.planned == null || route.planning -> RouteLineShows.PLANNING
+        following?.back != null -> RouteLineShows.BACK
         following != null ->
             if (following.left.nextPoint < route.points.lastIndex) RouteLineShows.NEXT else RouteLineShows.TO_END
         route.followingNote != null -> RouteLineShows.NOTE
@@ -263,6 +265,18 @@ private fun RouteLine(
             RouteLineShows.UNAVAILABLE -> stringResource(R.string.map_planning_missing)
             RouteLineShows.FIRST_POINT -> route.points.firstOrNull()?.name()
             RouteLineShows.PLANNING -> null
+            RouteLineShows.BACK -> {
+                val cycling = planned!!.mode == Mode.CYCLING
+                when (val back = route.following!!.back!!) {
+                    LegBack.Planning -> null
+                    LegBack.NoWay -> stringResource(noWayBack(cycling))
+                    is LegBack.Found ->
+                        listOfNotNull(
+                            legBackText(back, pace, bikePace, locale),
+                            offRouteNetworkText(back, cycling, locale),
+                        ).joinToString(" · ")
+                }
+            }
             RouteLineShows.NEXT -> {
                 val left = route.following!!.left
                 stringResource(
@@ -307,7 +321,7 @@ private fun RouteLine(
     ) {
         Box(Modifier.padding(horizontal = Spacing.base, vertical = Spacing.snug)) {
             if (text == null) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
+                PlanningIndicator(Modifier.fillMaxWidth())
             } else {
                 Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -516,43 +530,61 @@ private fun LegBackLines(
     locale: Locale,
 ) {
     when (back) {
-        LegBack.Planning -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = Spacing.tight))
+        LegBack.Planning -> PlanningIndicator(Modifier.fillMaxWidth().padding(vertical = Spacing.tight))
         LegBack.NoWay ->
             Text(
-                stringResource(
-                    if (cycling) R.string.following_back_no_way_bike_routes else R.string.following_back_no_way,
-                ),
+                stringResource(noWayBack(cycling)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
         is LegBack.Found -> {
-            val metres = distance(back.planned.metres, locale)
             Text(
-                stringResource(
-                    R.string.following_back_leg,
-                    metres,
-                    shownTime(
-                        back.planned.seconds,
-                        back.planned.mode,
-                        pace,
-                        bikePace.of(back.planned.kind),
-                    ).text(locale),
-                ),
+                legBackText(back, pace, bikePace, locale),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            back.planned.offTrailMetres(0)?.takeIf { it > OFF_TRAIL_SHOWN_METRES }?.let {
-                Text(
-                    stringResource(
-                        if (cycling) R.string.following_back_off_bike_route else R.string.following_back_off_trail,
-                        distance(it, locale),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            offRouteNetworkText(back, cycling, locale)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
+}
+
+@StringRes
+private fun noWayBack(cycling: Boolean): Int =
+    if (cycling) R.string.following_back_no_way_bike_routes else R.string.following_back_no_way
+
+@Composable
+private fun legBackText(
+    back: LegBack.Found,
+    pace: Pace?,
+    bikePace: BikePace,
+    locale: Locale,
+): String =
+    stringResource(
+        R.string.following_back_leg,
+        distance(back.planned.metres, locale),
+        shownTime(back.planned.seconds, back.planned.mode, pace, bikePace.of(back.planned.kind)).text(locale),
+    )
+
+@Composable
+private fun offRouteNetworkText(
+    back: LegBack.Found,
+    cycling: Boolean,
+    locale: Locale,
+): String? =
+    back.planned.offTrailMetres(0)?.takeIf { it > OFF_TRAIL_SHOWN_METRES }?.let {
+        stringResource(
+            if (cycling) R.string.following_back_off_bike_route else R.string.following_back_off_trail,
+            distance(it, locale),
+        )
+    }
+
+/** An indeterminate bar TalkBack reads as planning, since it carries no text of its own. */
+@Composable
+private fun PlanningIndicator(modifier: Modifier = Modifier) {
+    val planning = stringResource(R.string.route_planning)
+    LinearProgressIndicator(modifier.semantics { stateDescription = planning })
 }
 
 /** docs/phase-6b.md § 2: where the times come from, the user's own or the signposts'. */
