@@ -155,6 +155,7 @@ fun MainNavigation(
                         onResume = recordingViewModel::resume,
                         onTakePhoto = { takePhoto(it.outingId) },
                         onStop = { stopping = true },
+                        autoResume = recording.autoResume,
                         bikes = recording.bikes,
                         bikeId = recording.bikeId,
                         onPickBike = recordingViewModel::chooseBike,

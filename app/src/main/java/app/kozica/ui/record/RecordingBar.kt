@@ -1,5 +1,6 @@
 package app.kozica.ui.record
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,6 +61,7 @@ fun RecordingBar(
     onTakePhoto: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    autoResume: Boolean = false,
     bikes: List<BikeRow> = emptyList(),
     bikeId: String? = null,
     onPickBike: (bikeId: String?) -> Unit = {},
@@ -80,6 +82,7 @@ fun RecordingBar(
         onPauseOrDispose {}
     }
     val sensor = remember { context.hasMotionSensor() }
+    val byHand = byHandHint(recording.paused, sensor, autoResume)
     val title =
         when {
             recording.paused -> R.string.record_paused
@@ -112,9 +115,9 @@ fun RecordingBar(
                         "${distance(recording.metres, locale)} · ${elapsed.inWholeSeconds.seconds.short(locale)}",
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    if (recording.paused && !sensor) {
+                    if (byHand != null) {
                         Text(
-                            stringResource(R.string.record_by_hand),
+                            stringResource(byHand),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -148,6 +151,19 @@ fun RecordingBar(
         }
     }
 }
+
+@StringRes
+internal fun byHandHint(
+    paused: Boolean,
+    sensor: Boolean,
+    autoResume: Boolean,
+): Int? =
+    when {
+        !paused -> null
+        !sensor -> R.string.record_by_hand
+        !autoResume -> R.string.record_by_hand_switch_off
+        else -> null
+    }
 
 @Composable
 fun StopDialog(
