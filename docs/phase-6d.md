@@ -124,9 +124,11 @@ Copy (content descriptions, saying what a tap does):
 
 The Course is the bearing from the fix about 20 m back to the newest, over the fixes the Track
 would keep (accuracy 30 m or better): `courseOf` in `ui/map/Course.kt`, a pure function. The fixes it
-keeps go back to the newest one at least 20 m away, so a user standing still keeps their last Course:
-it holds, it never drifts back to north. With no fix 20 m back there is no Course yet, and the camera
-keeps the bearing it has.
+keeps are the newest one at least 20 m away and those of the last 60 s, so a user standing still keeps
+their last Course: it holds, it never drifts back to north, and an hour of standing keeps the list as
+short as a minute. A gap of more than 60 s between fixes starts the list over, so the last known fix
+the map is handed first, however old, never anchors a Course. With no fix 20 m back there is no Course
+yet, and the camera keeps the bearing it has.
 
 In course-up the camera turns only when the Course differs from the map's bearing by 15° or more,
 along the shorter arc, in a 1 s ease, at most once per fix: GPS wobble on a straight path stays
@@ -170,7 +172,8 @@ the navigation bar, and is not saved across process death.
 
 - `CourseTest`: no Course under 20 m; the bearing from the fix 20 m back, north, east, south and
   west; a fix worse than 30 m is not counted; standing still holds the last Course; moving against
-  stopped by the 60 s rule. Fails towards a map that turns on noise, or never turns.
+  stopped by the 60 s rule; an old last-known fix is not counted; an hour standing still keeps the
+  list bounded; walking on after a stop counts from where the user stood. Fails towards a map that turns on noise, or never turns.
 - `CourseTest`'s turn rule: under 15° no turn, at 15° a turn, across north (350° → 10°) by the
   shorter arc's size.
 - `FollowCameraTest`: the come-back rule (15 s and 25 m both needed; never Free with neither

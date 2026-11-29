@@ -21,13 +21,22 @@ data class Course(
 )
 
 /**
- * The fixes with [fix] added, back to the newest one at least [COURSE_METRES] from it: what [courseOf] needs, and
- * no more, so standing still keeps the last Course (docs/phase-6d.md § 2).
+ * The fixes with [fix] added that [courseOf] needs, now and at the next fix: the newest one at least [COURSE_METRES]
+ * from it and those of the last [MOVING_MILLIS], so standing still keeps the last Course (docs/phase-6d.md § 2) and
+ * the list stays bounded. A gap longer than [MOVING_MILLIS] starts it over, so an old last-known fix never counts.
  */
 fun List<CourseFix>.withFix(fix: CourseFix): List<CourseFix> {
+    val previous = lastOrNull()
+    if (previous != null && fix.atMillis - previous.atMillis > MOVING_MILLIS) return listOf(fix)
     val fixes = this + fix
     val anchor = anchorIndex(fixes)
-    return if (anchor >= 0) fixes.subList(anchor, fixes.size).toList() else fixes.takeLast(MAX_COURSE_FIXES)
+    if (anchor < 0) return fixes.takeLast(MAX_COURSE_FIXES)
+    val recent = fixes.indexOfFirst { fix.atMillis - it.atMillis <= MOVING_MILLIS }
+    return if (recent <= anchor) {
+        fixes.subList(anchor, fixes.size).toList()
+    } else {
+        listOf(fixes[anchor]) + fixes.subList(recent, fixes.size)
+    }
 }
 
 /** The bearing from the newest fix at least [COURSE_METRES] back to the newest, or null before the user has gone that far. */

@@ -62,6 +62,32 @@ class CourseTest {
     }
 
     @Test
+    fun `an old last-known fix is not counted once a live one comes more than 60 s later`() {
+        val lastKnown = CourseFix(start.latitude, start.longitude, 0)
+        val live = listOf(walk(30.0, 0.0, 3_600), walk(31.0, 0.0, 3_601))
+        assertNull((listOf(lastKnown) + live).course())
+    }
+
+    @Test
+    fun `an hour standing still at one fix a second keeps the list bounded and the Course held`() {
+        val walked = (0..30 step 5).map { walk(it.toDouble(), 0.0, it.toLong()) }
+        val stood = (31L..3_631L).map { walk(30.0 + (it % 3), (it % 2).toDouble(), it) }
+        val kept = (walked + stood).fold(emptyList<CourseFix>()) { kept, fix -> kept.withFix(fix) }
+        assertTrue(kept.size <= 62)
+        assertEquals(0.0, courseOf(kept)!!.bearing, 10.0)
+    }
+
+    @Test
+    fun `walking on after standing still counts from where the user stood`() {
+        val walked = (0..30 step 5).map { walk(it.toDouble(), 0.0, it.toLong()) }
+        val stood = (31L..600L).map { walk(30.0, 0.0, it) }
+        val east = (1..21).map { walk(30.0, it.toDouble(), 600L + it) }
+        val course = (walked + stood + east).course()!!
+        assertEquals(90.0, course.bearing, 0.5)
+        assertTrue(course.moving)
+    }
+
+    @Test
     fun `the map turns only for a difference of 15 degrees or more`() {
         assertNull(turnFor(0.0, 14.9))
         assertEquals(15.0, turnFor(0.0, 15.0)!!, 1e-9)
