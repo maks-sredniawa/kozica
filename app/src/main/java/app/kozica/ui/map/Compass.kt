@@ -18,12 +18,12 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * MapLibre's compass image in the app's colours: a bezel compass on a tonal disc like the Safety and
+ * The map's compass in the app's colours: a bezel compass on a tonal disc like the Safety and
  * Settings buttons beside it, a graduated ring with a gap for the N, cardinal ticks and a diamond
- * needle. MapLibre turns the whole image with the map's bearing, so north is drawn at the top.
+ * needle. Home turns the whole image with the map's bearing, so north is drawn at the top.
  *
- * The disc sits in a 48dp image, a transparent rim of [RIM] around it, because MapLibre sizes the
- * compass to its image and the reset-to-north tap needs the same 48dp target as the buttons.
+ * The disc sits in a 48dp image, a transparent rim of [RIM] around it, so the reset-to-north tap has
+ * the same 48dp target as the buttons.
  */
 class CompassDrawable(
     colors: ColorScheme,
@@ -136,7 +136,7 @@ class CompassDrawable(
     override fun getOpacity() = PixelFormat.TRANSLUCENT
 
     companion object {
-        private val SIZE = 48.dp
+        val SIZE = 48.dp
         private val DISC_RADIUS = 20.dp
         val RIM = SIZE / 2 - DISC_RADIUS
     }

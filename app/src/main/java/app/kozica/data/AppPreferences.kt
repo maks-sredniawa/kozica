@@ -21,6 +21,12 @@ enum class ThemeMode {
     DARK,
 }
 
+/** Which way the map turns while its camera keeps up with the user (docs/phase-6d.md § 1). */
+enum class MapOrientation {
+    NORTH_UP,
+    COURSE_UP,
+}
+
 data class MapCamera(
     val latitude: Double,
     val longitude: Double,
@@ -63,6 +69,7 @@ class AppPreferences(
         val LAST_EVERYTHING_EXPORT = longPreferencesKey("last_everything_export")
         val FOLLOWED_ROUTE = stringPreferencesKey("followed_route")
         val CURRENT_BIKE = stringPreferencesKey("current_bike")
+        val MAP_ORIENTATION = stringPreferencesKey("map_orientation")
     }
 
     /**
@@ -130,6 +137,16 @@ class AppPreferences(
     /** Stored by name; Hiking on a first launch or for a name this build does not know. */
     val mapMode: Flow<Mode> =
         store.data.map { stored -> Mode.entries.firstOrNull { it.name == stored[Keys.MAP_MODE] } ?: Mode.HIKING }
+
+    /** The last orientation the position button or the compass chose; north up until one did. */
+    val mapOrientation: Flow<MapOrientation> =
+        store.data.map { stored ->
+            MapOrientation.entries.firstOrNull { it.name == stored[Keys.MAP_ORIENTATION] } ?: MapOrientation.NORTH_UP
+        }
+
+    suspend fun setMapOrientation(orientation: MapOrientation) {
+        store.edit { it[Keys.MAP_ORIENTATION] = orientation.name }
+    }
 
     suspend fun setMapMode(mode: Mode) {
         store.edit { it[Keys.MAP_MODE] = mode.name }

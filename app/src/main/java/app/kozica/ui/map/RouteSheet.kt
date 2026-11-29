@@ -33,8 +33,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -86,9 +88,15 @@ internal fun RouteSheet(
     onFindMe: () -> Unit,
     onDismissNote: () -> Unit,
     modifier: Modifier = Modifier,
+    onExpanded: (Boolean) -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val currentOnExpanded by rememberUpdatedState(onExpanded)
+    DisposableEffect(expanded) {
+        currentOnExpanded(expanded)
+        onDispose { currentOnExpanded(false) }
+    }
     BackHandler(enabled = expanded && route.points.size >= 2) { expanded = false }
     // Set as the dialog opens, so a draft restored after the Route itself was lost is never shown.
     var draft by rememberSaveable { mutableStateOf("") }

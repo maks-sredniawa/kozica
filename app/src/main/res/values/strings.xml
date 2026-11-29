@@ -36,6 +36,9 @@
     <!-- %1$s is a date, formatted for the locale -->
     <string name="map_osm_date">OSM data: %1$s</string>
     <string name="map_position_show">Show my position</string>
+    <string name="map_position_course_up">Turn the map to my direction of travel</string>
+    <string name="map_position_north_up">Keep north up</string>
+    <string name="map_compass">Turn the map north</string>
     <string name="map_location_approximate">Approximate location only.</string>
     <string name="map_location_approximate_body">Allow precise location to see where you are on a Trail.</string>
     <string name="map_location_allow">Allow</string>

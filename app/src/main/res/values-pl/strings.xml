@@ -20,6 +20,9 @@
     <string name="map_relief_credit">Rzeźba terenu: %1$s</string>
     <string name="map_osm_date">Dane OSM: %1$s</string>
     <string name="map_position_show">Pokaż moją pozycję</string>
+    <string name="map_position_course_up">Obracaj mapę w kierunku ruchu</string>
+    <string name="map_position_north_up">Trzymaj północ u góry</string>
+    <string name="map_compass">Obróć mapę na północ</string>
     <string name="map_location_approximate">Tylko przybliżona lokalizacja.</string>
     <string name="map_location_approximate_body">Zezwól na dokładną lokalizację, aby widzieć, gdzie jesteś na szlaku.</string>
     <string name="map_location_allow">Zezwól</string>

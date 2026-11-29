@@ -150,6 +150,9 @@ fun Track.pinAt(timeMillis: Long): Pin? {
 fun Track.lastFixAt(timeMillis: Long): Pin? =
     flatten().lastOrNull { it.timeMillis <= timeMillis }?.let { Pin(it.latitude, it.longitude) }
 
+/** The worst accuracy a fix may have and still be kept on a Track (docs/phase-6.md § 2). */
+const val TRACK_WORST_ACCURACY_METRES = 30f
+
 /** About 0.7 km/h, below the slowest climb on a steep Trail. */
 const val MOVING_METRES_PER_SECOND = 0.2
 

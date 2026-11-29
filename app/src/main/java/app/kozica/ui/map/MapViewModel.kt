@@ -15,6 +15,7 @@ import app.kozica.MainApplication
 import app.kozica.data.AppPreferences
 import app.kozica.data.BikeRouteFilter
 import app.kozica.data.MapCamera
+import app.kozica.data.MapOrientation
 import app.kozica.data.Mode
 import app.kozica.data.OutingEntity
 import app.kozica.data.OutingPhotoEntity
@@ -28,6 +29,7 @@ import app.kozica.data.hikes.Height
 import app.kozica.data.hikes.Pace
 import app.kozica.data.hikes.Pin
 import app.kozica.data.hikes.ProfilePoint
+import app.kozica.data.hikes.TRACK_WORST_ACCURACY_METRES
 import app.kozica.data.hikes.Track
 import app.kozica.data.hikes.along
 import app.kozica.data.hikes.climb
@@ -84,6 +86,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
@@ -102,6 +105,8 @@ import kotlin.time.Duration
  * @param camera where a new map view opens, null until the stored camera is read.
  * @param location null until the first resume reads it.
  * @param fix the newest position, null until the first arrives or while location cannot be read.
+ * @param course the user's Course as of [fix], null until they have gone far enough (docs/phase-6d.md § 2).
+ * @param orientation the last way the position button or the compass chose to turn the map (docs/phase-6d.md § 1).
  * @param recording the Outing being recorded, null when none is.
  * @param track the recording Outing's Track so far, drawn live (docs/phase-6.md § 2).
  * @param outing the Outing the Outings tab asked the map to show, null when none is (docs/phase-6.md § 4).
@@ -117,6 +122,8 @@ data class MapUiState(
     val camera: MapCamera? = null,
     val location: LocationRead? = null,
     val fix: Location? = null,
+    val course: Course? = null,
+    val orientation: MapOrientation = MapOrientation.NORTH_UP,
     val mode: Mode = Mode.HIKING,
     val bikeRouteFilter: BikeRouteFilter = BikeRouteFilter.ALL,
     val search: SearchUiState = SearchUiState(),
@@ -438,6 +445,20 @@ class MapViewModel(
                 }
             }.onStart { emit(null) }
 
+    private val fixAndCourse: Flow<Pair<Location?, List<CourseFix>>> =
+        fix.scan(null as Location? to emptyList()) { (_, fixes), fix ->
+            val counted = fix?.takeIf { it.hasAccuracy() && it.accuracy <= TRACK_WORST_ACCURACY_METRES }
+            fix to
+                (
+                    counted?.let {
+                        fixes.withFix(
+                            CourseFix(it.latitude, it.longitude, it.elapsedRealtimeNanos / 1_000_000),
+                        )
+                    }
+                        ?: fixes
+                )
+        }
+
     private val search = MutableStateFlow(SearchUiState())
 
     private val route = MutableStateFlow(RouteUiState())
@@ -516,12 +537,12 @@ class MapViewModel(
 
     val state: StateFlow<MapUiState> =
         combine(
-            combine(packs, style, camera, location, fix) { packs, style, camera, location, fix ->
-                MapUiState(packs?.first, packs?.second, style, camera, location, fix)
+            combine(packs, style, camera, location, fixAndCourse) { packs, style, camera, location, (fix, fixes) ->
+                MapUiState(packs?.first, packs?.second, style, camera, location, fix, courseOf(fixes))
             },
             combine(
                 combine(search, pace, combine(bikePace, bikes, ::Pair), ::Triple),
-                combine(mode, bikeRouteFilter, ::Pair),
+                combine(mode, bikeRouteFilter, preferences.mapOrientation, ::Triple),
                 ::Pair,
             ),
             combine(route, outing.onStart { emit(null) }, combine(trail, bikeRoute, ::Pair), ::Triple),
@@ -531,8 +552,9 @@ class MapViewModel(
             val (search, pace, riding) = found
             val (bikePace, bikes) = riding
             val (trail, bikeRoute) = selection
-            val (mode, bikeRouteFilter) = chosen
+            val (mode, bikeRouteFilter, orientation) = chosen
             map.copy(
+                orientation = orientation,
                 mode = mode,
                 bikeRouteFilter = bikeRouteFilter,
                 search = if (route.following != null) search.copy(otherModeMatches = 0) else search,
@@ -569,6 +591,10 @@ class MapViewModel(
     ) {
         chooseChip(filter)
         switchMode(mode)
+    }
+
+    fun setOrientation(orientation: MapOrientation) {
+        applicationScope.launch { preferences.setMapOrientation(orientation) }
     }
 
     private fun switchMode(mode: Mode) {
