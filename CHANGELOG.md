@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.24.0](https://github.com/maks-sredniawa/kozica/compare/v0.23.0...v0.24.0) (2026-11-29)
+
+
+### Features
+
+* let the map take the whole screen ([29678db](https://github.com/maks-sredniawa/kozica/commit/29678dbcf37470169905f377cf603e165fa72c8b))
+
+
+### Bug Fixes
+
+* show the leg back on the full-screen line and keep the photos banner clear of the navigation bar ([153dbfb](https://github.com/maks-sredniawa/kozica/commit/153dbfb5d55a4a7b50a35e8c12f1b12d963a0ab5))
+
 ## [0.23.0](https://github.com/maks-sredniawa/kozica/compare/v0.22.2...v0.23.0) (2026-11-29)
 
 
