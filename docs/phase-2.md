@@ -380,7 +380,8 @@ The ask, and every answer to it, in one table (`PLAN.md` rule 4):
   `elapsedRealtimeNanos` stamped at the moment it is set, so going stale is also testable. It
   carries no bearing: in `RenderMode.COMPASS` the heading cone follows MapLibre's `CompassEngine`,
   the phone's real compass, and the debug half does not fake it, so the cone is read by turning
-  the phone. The chosen position lives in memory
+  the phone. **Amended 2026-11-29 by [`phase-6d.md`](phase-6d.md) § 3:** the cone now follows the
+  Course, so it is read by walking a few fixes rather than by turning the phone. The chosen position lives in memory
   only, so process death or the debug row clears it; backing out and reopening the app usually
   keeps the process, and the chosen fix with it. It replaces only the fix, and only in the
   states that draw one, precise and approximate only: "not asked", "denied" and "location off"
@@ -448,7 +449,8 @@ profile reading OSM, and a reading on the phone and in the tile catches it, not 
 - **No feature can be tapped.** A Hut's name is on the map; its opening times, phone number and
   everything else in its tags are not reachable until a details sheet exists.
 - **The compass is the phone's.** A heading cone from an uncalibrated magnetometer points wrong, and
-  the app cannot tell. Android's own calibration prompt is the remedy.
+  the app cannot tell. Android's own calibration prompt is the remedy. **Amended 2026-11-29 by
+  [`phase-6d.md`](phase-6d.md) § 3:** the cone is the Course, from the fixes, so this gap is closed.
 
 ## Readings
 
