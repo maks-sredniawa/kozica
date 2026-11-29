@@ -132,9 +132,10 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 
 ## Phase 6d — the map keeps up
 
-- [ ] **Read the camera on the emulator** ([`phase-6d.md`](phase-6d.md) R1–R3): while Recording it
+- [x] **Read the camera on the emulator** ([`phase-6d.md`](phase-6d.md) R1–R3): while Recording it
       keeps up north up; course-up turns at a 90° corner and holds at a stop; a pan lets go and the
       camera comes back after 15 s and 25 m, not before; back from the home screen it jumps to the user.
+      2026-11-29 on `pixel-api37` and `pixel-api36`: [`phase-6d.md`](phase-6d.md) R1–R3.
 - [ ] **Read course-up and the pocket on a real hike** (R4): the map turns at corners and not on a
       straight path, and taking the phone out of the pocket shows the user. If it turns on wobble or
       too late at switchbacks, move the 20 m or the 15° in `ui/map/Course.kt`, nothing else.

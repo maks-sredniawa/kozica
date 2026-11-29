@@ -31,7 +31,7 @@ was extracted from and the first app built from it settled on exactly this split
 - [ ] **Phase 6d** — The map keeps up: the camera follows while recording, course-up, a full-screen map
 - [x] **Phase 7a** — Cycling on the map: Bike routes, the Hiking/Cycling switch, search, the mark
 - [x] **Phase 7b** — Planning a ride: along Bike routes, one-way lines, riding times
-- [ ] **Phase 7c** — Recording Rides: Rides in the log, My bikes, a Pace per Bike
+- [x] **Phase 7c** — Recording Rides: Rides in the log, My bikes, a Pace per Bike
 - [ ] **Phase 7d** — Following a ride: the screen kept on, voice directions
 - [ ] **Phase N** — Ship shape: screenshots, production access, **1.0**
 
