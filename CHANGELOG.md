@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.1](https://github.com/maks-sredniawa/kozica/compare/v0.24.0...v0.24.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* label the Trail and Bike route sheets' planning bar for TalkBack ([8a4ed53](https://github.com/maks-sredniawa/kozica/commit/8a4ed53f167d4ef3090f8db7dfb03d477200eed6))
+
 ## [0.24.0](https://github.com/maks-sredniawa/kozica/compare/v0.23.0...v0.24.0) (2026-11-29)
 
 
