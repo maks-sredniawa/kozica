@@ -284,7 +284,11 @@ every build in its last checkpoint, as 7a promised.
 Following in Cycling, on screen since 7b, gains the screen kept on in a look for a handlebar mount, and
 spoken junction directions through the phone's own speech engine in an on-device voice, checked to speak with no
 network connection, with experimental sharp-bend warnings off by default and the voice able to be
-turned off. Hiking stays silent.
+turned off. Hiking stays silent. Planned with the owner on 2026-11-29 in [`phase-7d.md`](phase-7d.md): the screen kept on while
+Following or Recording in Cycling, a switch away; a card with the next Junction, in Hiking too, on screen only; the voice at about
+150 m and 30 m with the colour of the Bike route turned onto, on leaving and rejoining the Route, along
+a leg back, at via points and at the end, with a mute button until Stop; offline voices only; with the
+screen off it keeps speaking while Recording, riding on the recording's service.
 
 ## Phase N — Ship shape
 
