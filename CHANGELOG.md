@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/maks-sredniawa/kozica/compare/v0.22.0...v0.22.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* leave auto-resume off until the user turns it on ([f64ae09](https://github.com/maks-sredniawa/kozica/commit/f64ae093deb7d9097bfb5e18fd528d73b575a9c6))
+
 ## [0.22.0](https://github.com/maks-sredniawa/kozica/compare/v0.21.0...v0.22.0) (2026-11-29)
 
 
