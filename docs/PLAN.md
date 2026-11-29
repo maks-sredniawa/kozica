@@ -28,6 +28,7 @@ was extracted from and the first app built from it settled on exactly this split
 - [ ] **Phase 6** — The hike log: record a hike, its photos and a note, look back, back it up, export GPX
 - [ ] **Phase 6b** — Walking a Route: following it on the way, and times from the user's own pace
 - [x] **Phase 6c** — Named Trails: a whole Trail highlighted, the rest of the map fainter
+- [ ] **Phase 6d** — The map keeps up: the camera follows while recording, course-up, a full-screen map
 - [x] **Phase 7a** — Cycling on the map: Bike routes, the Hiking/Cycling switch, search, the mark
 - [x] **Phase 7b** — Planning a ride: along Bike routes, one-way lines, riding times
 - [ ] **Phase 7c** — Recording Rides: Rides in the log, My bikes, a Pace per Bike
@@ -235,6 +236,13 @@ name or relation id in the tiles, which `KozicaProfile` does not write today: a 
 rebuild and every Region's pack delivered again, needing nothing from 6 or 6b, so it can run beside
 either. Moved here from phase 5 with the owner on 2026-10-25. Planned with the owner on 2026-10-27 in
 [`phase-6c.md`](phase-6c.md): tap or search a Trail, see it whole, and make it a Route or a GPX file.
+
+## Phase 6d — The map keeps up
+
+The camera keeps the user in view while Recording as well as Following and comes back by itself
+after a pan; course-up, opt-in, from the user's own displacement; and a full-screen map. Opened from
+the owner's first real hike on 2026-11-29 and planned with them the same day in
+[`phase-6d.md`](phase-6d.md), which overturns phase 6b's north-up-only rule.
 
 ## Phase 7a — Cycling on the map
 
