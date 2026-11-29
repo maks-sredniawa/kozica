@@ -130,6 +130,16 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       edge-to-edge runs only from the Run workflow button. GitHub's schedule is best-effort, so a
       week with no run is not a green week: read the run list.
 
+## Phase 6d — the map keeps up
+
+- [ ] **Read the camera on the emulator** ([`phase-6d.md`](phase-6d.md) R1–R3): while Recording it
+      keeps up north up; course-up turns at a 90° corner and holds at a stop; a pan lets go and the
+      camera comes back after 15 s and 25 m, not before; back from the home screen it jumps to the user.
+- [ ] **Read course-up and the pocket on a real hike** (R4): the map turns at corners and not on a
+      straight path, and taking the phone out of the pocket shows the user. If it turns on wobble or
+      too late at switchbacks, move the 20 m or the 15° in `ui/map/Course.kt`, nothing else.
+- [ ] **Read full screen** (R5, checkpoint B) in Hiking, Following and Recording, with Back leaving it.
+
 ## Standing checks that never close
 
 - [ ] **Every release: run the artifact checks on the built AAB**, not on the source.

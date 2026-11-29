@@ -1,0 +1,202 @@
+# Phase 6d — The map keeps up
+
+Sequence lives in [`PLAN.md`](PLAN.md); the live worklist lives in [`DOD.md`](DOD.md). This phase
+relies on ADR-0008 (nothing reaches the network: the camera reads only the phone's own fixes) and
+reopens two decisions of [`phase-6b.md`](phase-6b.md), below. [`CONTEXT.md`](../CONTEXT.md) gains
+**Course**. No ADR: every decision here is cheap to reverse. Planned with the owner on 2026-11-29,
+after their first real hike.
+
+**What closing this phase means.** Today the camera keeps the user in view only while Following, a
+pinch-zoom lets go of them, the map stays north up, and the dot's arrow is the magnetometer's. After
+this phase the camera keeps the user in view while Recording too, comes back by itself after a pan
+once they have walked on, turns the map to the way they are walking when they ask for it, and the map
+can take the whole screen. The difference a device can be asked about: during a recording, a pan
+followed by 15 s and 25 m of walking brings the camera back to the user with no tap, and with
+course-up on, a 90° turn on the walk turns the map within one fix of the user's 20 m past the corner.
+
+**Why** (the owner's first real hike, 2026-11-29): they pocketed the phone, took it out, and the map
+was where they had left it with their pin off-screen; walking south on a north-up map "looks like
+I'm walking backwards"; with a Route chosen they could not get the map full screen.
+
+## What this overturns
+
+- **Phase 6b's "Not in: Heading-up".** The compass heading stays out, for 6b's reason: near rock and
+  steel it is off by tens of degrees. Course-up comes in, opt-in, from the Track's own displacement
+  rather than the magnetometer (§ 2), so it is as right as the fixes are. North up stays the default.
+- **Phase 6b § 3's camera paragraph.** "While following the camera centres on the user at each fix,
+  north up, until the user pans or zooms; the position button resumes it." The camera now keeps up
+  while Recording as well, a zoom no longer lets go, and it comes back by itself (§ 1).
+- **The dot's arrow.** Phase 2 drew it from the magnetometer (`RenderMode.COMPASS`); it is now the
+  Course, and no arrow at all when the user stands still (§ 3).
+
+---
+
+## 0. What this phase inherits
+
+- **The camera** is `MapScreen`'s: `animateCamera` to each fix while Following, padded so the user
+  sits in the part of the map the search row and the banners leave open (phase 6b § 3). Any camera
+  move with `REASON_API_GESTURE`, a pinch included, ends it.
+- **The fixes.** The map reads the phone's own fixes once a second (`positionFixes`); the recorder
+  reads its own every 5 s and keeps only those with an accuracy of 30 m or better.
+- **The compass** is MapLibre's widget with our `CompassDrawable`; its tap turns the map north and
+  offers no hook to learn that it did.
+
+## What is in, and what is deliberately not
+
+**In:** the camera keeping up while Recording (not paused) or Following, coming back by itself, and
+letting a zoom through (§ 1); course-up, opt-in, on the position button (§ 2); the dot's arrow from
+the Course (§ 3); the compass drawn by us so its tap can end course-up (§ 4); a full-screen map (§ 5).
+
+**Not in, and each with a reason rather than a phase:**
+
+- **The magnetometer, for the map or the dot.** Phase 6b's reason holds, and a Course needs no
+  calibration figure-eight.
+- **MapLibre's own camera tracking** (`CameraMode.TRACKING_GPS`). It drives the camera from the
+  location component and lets go on any gesture of its own accord; our rules (§ 1) would be spent
+  fighting it. The camera stays `animateCamera`/`easeCamera`, as in phase 6b.
+- **A course-up arrow drawn on the map's edge, or a tilted 3D view.** A flat map turned to the Course
+  is what the owner asked for; tilt hides what is ahead behind the relief.
+- **Hiding the system bars in full screen.** The clock and the battery matter on a long day, and an
+  immersive mode costs a swipe to reach the notification's Stop.
+
+**The tempting one: the camera keeping up whenever the dot is shown.** It looks like one rule instead
+of two, but someone browsing the map at home with location on would have it pulled back at every
+fix. With neither Recording nor Following, only the position button moves the camera to the user.
+
+---
+
+## Checkpoints
+
+| | Checkpoint | Merges | Depends on |
+| --- | --- | --- | --- |
+| **A** | **The camera keeps up**, course-up, the dot and the compass (§ 1–4) | `feat:` | — |
+| **B** | **Full screen** (§ 5) | `feat:` | A |
+
+Two pull requests because they touch different files: A is `MapScreen`'s camera, B is the layout of
+Home, the Route sheet, the recording bar and the navigation bar, which `Navigation.kt` owns. No gate:
+nothing here depends on a platform behaviour nobody has measured.
+
+---
+
+## 1. The camera
+
+`MapScreen`'s camera has three states, replacing phase 6b's `keepInView` and `centreWanted`:
+
+| State | The camera, at each fix while Recording (not paused) or Following | Position button icon |
+| --- | --- | --- |
+| **Free** | stays where the user left it | the outline target |
+| **Centred** | centres on the user, north up | the filled target |
+| **Course-up** | puts the user at the lower third, the map turned to the Course | the navigation arrow |
+
+With neither Recording nor Following (or while paused), a state other than Free moves the camera
+once, when it is chosen, and not at each fix. Beside the state the camera keeps when it was last
+made Free by a touch and where the user was then.
+
+**It turns on** (to the last state the user chose, stored in `AppPreferences`, Centred until they
+choose course-up; Centred whatever was stored when location is approximate only) at: a position button
+tap; Record; Follow; and every return of the app to the foreground while Recording, paused or not, or
+Following, which jumps the camera at once. That last one alone fixes the pocket.
+
+**It turns off** (Free) at a pan or a rotate gesture only, read from MapLibre's
+`addOnMoveListener` and `addOnRotateListener`. A pinch is not a pan: a one-finger move lets go at
+once, a two-finger one only if the zoom did not change over it. While the camera keeps up, a pinch
+zooms about the user (`UiSettings.setFocalPoint`), so the dot stays where it is.
+
+**It comes back by itself** only while Recording (not paused) or Following: 15 s after the last
+touch **and** once the user has moved 25 m from where they were at the pan. With neither, only the
+position button brings it back.
+
+**It holds** — no move at a fix, no coming back — while a sheet is expanded, a Route is being edited
+(points on the map, not Following), a Trail or Bike route is selected or offered, a Hike is shown or a
+searched place is offered. Each of those moves the camera itself, and a fix must not undo it.
+
+**The position button** cycles: Free → the last state chosen; Centred → Course-up; Course-up →
+Centred. With approximate location only, it is Centred from Free and Centred again from Centred.
+
+Copy (content descriptions, saying what a tap does):
+
+- Free: "Show my position" (unchanged)
+- Centred: "Turn the map to my direction of travel"
+- Course-up: "Keep north up"
+
+## 2. The Course
+
+The Course is the bearing from the fix about 20 m back to the newest, over the fixes the Track
+would keep (accuracy 30 m or better): `courseOf` in `ui/map/Course.kt`, a pure function. The fixes it
+keeps go back to the newest one at least 20 m away, so a user standing still keeps their last Course:
+it holds, it never drifts back to north. With no fix 20 m back there is no Course yet, and the camera
+keeps the bearing it has.
+
+In course-up the camera turns only when the Course differs from the map's bearing by 15° or more,
+along the shorter arc, in a 1 s ease, at most once per fix: GPS wobble on a straight path stays
+under 15° at 20 m. The user sits at the lower third of the map (a top padding of a third of its
+height), so what is ahead gets two thirds of the screen. Centred keeps phase 6b's padding below the
+search row and the banners.
+
+## 3. The dot
+
+`RenderMode.GPS`, fed the Course as the fix's bearing, while the user is moving: their last 20 m took
+under 60 s. Standing still, or with no Course yet, `RenderMode.NORMAL`: the dot and no arrow. With
+approximate location only, `NORMAL` as before.
+
+## 4. The compass
+
+Shown whenever the map's bearing is not 0, under the overlay at the top end as before. MapLibre's
+widget turns the map north on a tap but tells nobody, so the next fix in course-up would turn it back:
+the compass is now drawn in Compose from `CompassDrawable`, turned with the map. Its tap turns the
+map north and, from Course-up, makes the state Centred (stored as the last state chosen).
+
+Copy: "Turn the map north" (content description).
+
+## 5. Full screen (checkpoint B, the next pull request)
+
+A full-screen button above the position button on Home, always shown. In full screen the
+`NavigationBar`, the search row and the Mode switch hide; the Route sheet becomes one ellipsised line
+(Following: the existing `following_next` line; otherwise the Route's totals) that leaves full screen
+on a tap; the recording bar becomes one row (distance · time, pause, photo, stop). The Safety button,
+the warning banners, the off-Route banner and the © OpenStreetMap credit stay. System Back leaves full
+screen; the system bars stay. The flag is hoisted to `Navigation.kt`, which owns the recording bar and
+the navigation bar, and is not saved across process death.
+
+---
+
+## Tests
+
+- `CourseTest`: no Course under 20 m; the bearing from the fix 20 m back, north, east, south and
+  west; a fix worse than 30 m is not counted; standing still holds the last Course; moving against
+  stopped by the 60 s rule. Fails towards a map that turns on noise, or never turns.
+- `CourseTest`'s turn rule: under 15° no turn, at 15° a turn, across north (350° → 10°) by the
+  shorter arc's size.
+- `FollowCameraTest`: the come-back rule (15 s and 25 m both needed; never Free with neither
+  Recording nor Following; never while held), the button's cycle, approximate only, and a second pan
+  keeping the first pan's place and the newest time.
+- `MapOrientationPreferenceTest`: Centred (north up) on a phone that never chose; a choice sticks.
+
+## Documents this phase amends
+
+- [`phase-6b.md`](phase-6b.md): *Not in* and § 3's camera paragraph, each with a dated pointer here.
+- [`PLAN.md`](PLAN.md): the status line and a section after phase 6c.
+- [`CONTEXT.md`](../CONTEXT.md): **Course**.
+- [`store-listing.md`](store-listing.md): 0.23.0's notes (A); B adds to them if it lands in the same
+  release.
+- No permission, no stored data beyond one preference: the privacy policy and
+  [`play-app-content.md`](play-app-content.md) are unchanged.
+
+## Known gaps, deliberately
+
+- **A switchback steeper than 20 m** turns the map late, after the next 20 m. Shortening the
+  baseline turns it on GPS wobble instead; the reading on a real hike decides.
+- **The first 20 m of a walk** have no Course, so course-up holds whatever bearing the map had.
+
+## Readings
+
+`PLAN.md` rule 3. The emulator is enough for the camera's rules: `adb emu geo fix` feeds the GPS
+provider the map and the recorder both read. A real walk decides the thresholds (DOD).
+
+| # | Reading | Command | Result |
+| --- | --- | --- | --- |
+| R1 | While Recording, the camera keeps up north up; with course-up chosen, a 90° turn turns the map; a stop holds the bearing | `adb emu geo fix` steps, ≥ 10 fixes, a 90° turn and a stop; `adb exec-out screencap -p` | |
+| R2 | A pan lets go; the camera comes back 15 s after it once the user has walked 25 m, and not before | the same, a pan by `adb shell input swipe` | |
+| R3 | Back to the foreground while Recording, the camera jumps to the user | `adb shell input keyevent KEYCODE_HOME`, then the app's launcher intent | |
+| R4 | On a real hike: course-up turns at corners and not on a straight path; the pocket case | the owner's phone, a recorded Hike | |
+| R5 | Full screen (B) | screenshots in Hiking, Following and Recording | |

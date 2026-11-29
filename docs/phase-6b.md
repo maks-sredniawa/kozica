@@ -145,6 +145,8 @@ following ending by itself at the end.
   user who checks the map at junctions anyway.
 - **Heading-up.** The compass near rock and steel is off by tens of degrees, and the map stays north up
   like the paper one and the signposts' sketches.
+  **Amended 2026-11-29 by [`phase-6d.md`](phase-6d.md):** the compass heading stays out, but
+  course-up from the Track's own displacement comes in, opt-in; north up stays the default.
 - **The time taken since Follow.** It would be confused with a Hike's moving time; the Hike is the
   measurement, and it is what feeds the pace.
 - **A pace for climbs and one for descents.** Three factors need many more Hikes before they are
@@ -300,7 +302,9 @@ asks as phase 6's Record (phase 6 § 2), the first time it is tapped without it 
 | Location off in the system | The map's "Location is off" banner; following starts once a fix arrives |
 
 **While following** the camera centres on the user at each fix, north up, until the user pans or
-zooms; the position button resumes it. The screen keeps its own timeout. The sheet shows, from the
+zooms; the position button resumes it. **Amended 2026-11-29 by [`phase-6d.md`](phase-6d.md) § 1:** the camera
+keeps up while Recording too, a zoom no longer lets go, it comes back by itself after a pan, and
+course-up is an option. The screen keeps its own timeout. The sheet shows, from the
 user's Progress: distance, climb and time to the next point by name, and to the end. "Stop" ends
 following and leaves the Route drawn; closing the Route ends it too. Editing the Route while
 following, by adding, moving or removing a point or reversing it, stops following, and the sheet
