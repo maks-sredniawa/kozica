@@ -215,6 +215,35 @@ stopping at the edge's end.
 The thresholds (20 m, 20°, 45°, 120°) are provisional; the replayed rides (R2) and a real one (R6) set
 them.
 
+Decided while building checkpoint A (2026-11-29), where the above is silent:
+
+- **The screen is kept on by the map's Mode, and only while the map is on screen.** Settings, Routes and
+  Outings keep the phone's timeout, as Following itself stops feeding there (§ 0). The switch sits in
+  the *Cycling* section, after *Appearance* and before *Outing recording*.
+- **A Junction is a node between two steps of one leg.** A via point is none: its own call (§ 4) covers
+  it. The bearings reach as far as the leg does, so at a leg's first or last 20 m they are shorter.
+- **Every node between two steps is matched to the line in turn**, a Junction or not, so on an
+  out-and-back a first pass that is no Junction still moves the match past itself. `JunctionsTest` holds
+  it; the planner keeps no line indices.
+- **The other Mode's routes on a shared edge are left out of leaving**: `colourOf` is null for an id that
+  is not the Route's Mode's. An edge before that carries none of the Mode's routes is never left.
+- **`junctionsOf` also takes `isMtb: (Long) -> Boolean`**, so the sentence says "MTB route" for one.
+- **The class boundaries are inclusive at the top**: 45° is slight, 120° a turn.
+- **Straight on and leaving** says "go straight on, leaving the Bike route" (or Trail), as § 4's table
+  does, while the card shows the plate or stripe it goes onto. The straight arrow has no side branch:
+  which side the old route turns off to is not kept.
+- **The card's distance is rounded to 10 m**, the voice's rounding, and from 1 km on is kilometres to one
+  decimal, as elsewhere. Before the first fix that counts it counts from the Route's start, as the
+  Following line does.
+- **A leg back's Progress** is matched along it by Following's own rule, for its card only.
+- **The live region is polite only for 3 s after the next Junction changes**, saying the sentence as it
+  was then. A Compose live region announces every change to its node, so one kept live would announce
+  the countdown; TalkBack's own read of the card always has the current distance.
+- **The map's height for the compact rule** is the map less the search row in the normal view, and the
+  whole map in full screen, where the card shares the Safety button's row.
+- **One with no marking colour** reads "Another Bike route", "Another MTB route" or "Another Trail" beside
+  its plate or stripe.
+
 ## 4. The voice
 
 **The engine.** `android.speech.tts.TextToSpeech` with the default engine, which runs in its own app.
