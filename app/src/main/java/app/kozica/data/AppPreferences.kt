@@ -105,7 +105,7 @@ class AppPreferences(
         }
 
     /** Whether the motion sensor resumes a paused recording (docs/phase-6.md § 3). On by default. */
-    val autoResume: Flow<Boolean> = store.data.map { it[Keys.AUTO_RESUME] ?: true }
+    val autoResume: Flow<Boolean> = store.data.map { it[Keys.AUTO_RESUME] ?: false }
 
     /** Whether Record has asked for notifications, which it does once (docs/phase-6.md § 2). */
     val notificationsAsked: Flow<Boolean> = store.data.map { it[Keys.NOTIFICATIONS_ASKED] ?: false }
