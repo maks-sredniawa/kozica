@@ -378,6 +378,7 @@ fun MapScreen(
         }
     }
 
+    val courseCompass = remember { CourseCompassEngine() }
     LaunchedEffect(map, state.style) {
         val map = map ?: return@LaunchedEffect
         val style = state.style ?: return@LaunchedEffect
@@ -393,6 +394,7 @@ fun MapScreen(
                         .locationComponentOptions(dotOptions(context, colors, stale = false))
                         .build(),
                 )
+                map.locationComponent.compassEngine = courseCompass
                 // A fix fed before the component's first frame is dropped, and approximate only
                 // sends the next one ten minutes later.
                 mapView.addOnDidFinishRenderingFrameListener(
@@ -417,18 +419,20 @@ fun MapScreen(
     // docs/phase-6d.md § 3: the arrow is the Course, never the magnetometer.
     val arrow = state.course?.takeIf { it.moving && !approximateOnly }
     val arrowShown = arrow != null
+    LaunchedEffect(arrow?.bearing) {
+        arrow?.let { courseCompass.report(it.bearing.toFloat()) }
+    }
     LaunchedEffect(map, dotActivated, hasFix, stale, colors, arrowShown) {
         val component = map?.locationComponent?.takeIf { dotActivated } ?: return@LaunchedEffect
         component.show(hasFix)
         if (!hasFix) return@LaunchedEffect
         component.applyStyle(dotOptions(context, colors, stale))
-        component.renderMode = if (arrowShown) RenderMode.GPS else RenderMode.NORMAL
+        component.renderMode = if (arrowShown) RenderMode.COMPASS else RenderMode.NORMAL
     }
 
     LaunchedEffect(map, dotActivated, state.fix) {
         val component = map?.locationComponent?.takeIf { dotActivated } ?: return@LaunchedEffect
-        val fix = state.fix ?: return@LaunchedEffect
-        component.forceLocationUpdate(arrow?.let { Location(fix).apply { bearing = it.bearing.toFloat() } } ?: fix)
+        state.fix?.let(component::forceLocationUpdate)
     }
 
     val drawnTrack = state.drawnTrack
