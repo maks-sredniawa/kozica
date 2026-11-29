@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -311,6 +312,7 @@ fun MapScreen(
     var overlayHeight by remember { mutableIntStateOf(0) }
     var mapHeight by remember { mutableIntStateOf(0) }
     var rowsHeight by remember { mutableIntStateOf(0) }
+    var searchRowHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val compassRim = with(density) { CompassDrawable.RIM.roundToPx() }
     var mapBearing by remember { mutableDoubleStateOf(0.0) }
@@ -668,6 +670,13 @@ fun MapScreen(
     LaunchedEffect(following, state.fix) {
         if (following) state.fix?.let { viewModel.followFix(it.toFollowFix()) }
     }
+    // docs/phase-7d.md § 1: on the window, so it goes with the screen; the power button still turns it off.
+    val view = LocalView.current
+    val screenKeptOn = state.keepScreenOn && state.mode == Mode.CYCLING && (following || state.recording != null)
+    DisposableEffect(view, screenKeptOn) {
+        view.keepScreenOn = screenKeptOn
+        onDispose { view.keepScreenOn = false }
+    }
     val keepingUp = state.recording?.paused == false || following
     val held =
         routeSheetExpanded ||
@@ -778,16 +787,23 @@ fun MapScreen(
                         .onSizeChanged { overlayHeight = it.height },
                 ) {
                     Column(Modifier.fillMaxWidth().onSizeChanged { rowsHeight = it.height }) {
+                        val nextJunction = state.route.following?.nextJunction
                         if (fullScreen) {
-                            SafetyButton(
-                                onOpenSafety,
-                                Modifier.align(Alignment.End).padding(Spacing.tight),
-                            )
+                            Row(Modifier.padding(Spacing.tight)) {
+                                Box(Modifier.weight(1f)) {
+                                    nextJunction?.let { JunctionCard(it, state.route.mode, mapHeight) }
+                                }
+                                SafetyButton(onOpenSafety)
+                            }
                         } else {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(Spacing.tight),
+                                modifier =
+                                    Modifier
+                                        .padding(
+                                            Spacing.tight,
+                                        ).onSizeChanged { searchRowHeight = it.height },
                             ) {
                                 SearchField(
                                     text = searchText,
@@ -806,6 +822,14 @@ fun MapScreen(
                                     )
                                 }
                             }
+                        }
+                        if (!fullScreen && nextJunction != null) {
+                            JunctionCard(
+                                nextJunction,
+                                state.route.mode,
+                                mapHeight - searchRowHeight,
+                                Modifier.padding(horizontal = Spacing.tight),
+                            )
                         }
                         if (!fullScreen && searchText.isBlank() && state.route.following == null) {
                             ModeSwitch(

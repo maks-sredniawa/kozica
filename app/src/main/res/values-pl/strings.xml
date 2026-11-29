@@ -107,6 +107,25 @@
     <string name="following_back_no_way">Brak przejścia szlakami z powrotem na trasę</string>
     <string name="following_back_off_bike_route">Powrót na trasę od najbliższego szlaku rowerowego, %1$s stąd</string>
     <string name="following_back_no_way_bike_routes">Brak przejazdu szlakami rowerowymi z powrotem na trasę</string>
+    <string name="junction_in">Za %1$s %2$s</string>
+    <string name="junction_straight">dalej prosto</string>
+    <string name="junction_slight_left">odbij w lewo</string>
+    <string name="junction_slight_right">odbij w prawo</string>
+    <string name="junction_left">skręć w lewo</string>
+    <string name="junction_right">skręć w prawo</string>
+    <string name="junction_sharp_left">skręć ostro w lewo</string>
+    <string name="junction_sharp_right">skręć ostro w prawo</string>
+    <string name="junction_onto_bike_route">%1$s na %2$s szlak rowerowy</string>
+    <string name="junction_onto_mtb_route">%1$s na %2$s szlak MTB</string>
+    <string name="junction_onto_trail">%1$s na %2$s szlak</string>
+    <string name="junction_onto_another_bike_route">%1$s na inny szlak rowerowy</string>
+    <string name="junction_onto_another_mtb_route">%1$s na inny szlak MTB</string>
+    <string name="junction_onto_another_trail">%1$s na inny szlak</string>
+    <string name="junction_leaving_bike_route">%1$s, opuszczając szlak rowerowy</string>
+    <string name="junction_leaving_trail">%1$s, opuszczając szlak</string>
+    <string name="junction_another_bike_route">Inny szlak rowerowy</string>
+    <string name="junction_another_mtb_route">Inny szlak MTB</string>
+    <string name="junction_another_trail">Inny szlak</string>
     <string name="route_time_signposts">wg drogowskazów %1$s</string>
     <plurals name="pace_yours">
         <item quantity="one">Twoje tempo: %1$s× czasu z drogowskazów, z %2$d wycieczki pieszej</item>
@@ -347,6 +366,8 @@
     <string name="record_unfinished_finish">Zakończ na tym</string>
     <string name="record_auto_resume">Wznawiaj, gdy ruszę</string>
     <string name="record_auto_resume_hint">Wznawia się samo, gdy telefon wyczuje, że idziesz. Czasem może się wznowić, gdy siedzisz.</string>
+    <string name="settings_keep_screen_on">Nie wygaszaj ekranu podczas jazdy</string>
+    <string name="settings_keep_screen_on_hint">Podczas prowadzenia po trasie lub nagrywania wycieczki rowerowej w trybie Rowerem. Zużywa więcej baterii.</string>
 
     <string name="outings_title">Wycieczki</string>
     <string name="outings_empty">Nie masz jeszcze wycieczek. Nagraj pierwszą z mapy.</string>

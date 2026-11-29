@@ -19,4 +19,14 @@ object TrailNetworks {
         walks ?: synchronized(this) {
             walks ?: openTrailWalks(context)?.use { TrailWalks.read(it.readBytes()) }?.also { walks = it }
         }
+
+    @Volatile private var edgeRoutes: EdgeRoutes? = null
+
+    /** Null when this build carries no network or no walks; built once, on its first call (docs/phase-7d.md § 3). */
+    fun edgeRoutes(context: Context): EdgeRoutes? =
+        edgeRoutes ?: synchronized(this) {
+            edgeRoutes ?: load(context)
+                ?.let { network -> walks(context)?.routesByEdge(network.edgeCount) }
+                ?.also { edgeRoutes = it }
+        }
 }
