@@ -44,6 +44,7 @@
     <string name="map_search">Szukaj</string>
     <string name="map_search_clear">Wyczyść wyszukiwanie</string>
     <string name="map_planning_missing">Wyszukiwania i planowania nie ma w tej wersji</string>
+    <string name="route_planning">Planowanie…</string>
     <string name="mode_hiking">Pieszo</string>
     <string name="mode_cycling">Rowerem</string>
     <string name="filter_all">Wszystkie</string>

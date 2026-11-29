@@ -179,13 +179,16 @@ Decided while building it (2026-11-29), where the above is silent:
 - **Only the Route sheet folds.** A Trail, a Bike route, a chooser or a Hike opened by a tap on the
   map opens its sheet as usual: the tap asked for it.
 - **The one line, in order:** the Route cannot be planned → that line; one point → its name; being
-  planned → the progress bar; Following → `following_next`, or `following_to_end` once the next point
-  is the end; a note after following ended → the note; otherwise the totals as
-  "length · ↑ ascent · ↓ descent · time" (the walking time at the Pace, without the signposts' time).
+  planned → the progress bar; Following with a leg back asked for → what the sheet says of it (the
+  progress bar, `following_back_no_way`, or `following_back_leg` · the off-Trail distance); Following
+  → `following_next`, or `following_to_end` once the next point is the end; a note after following
+  ended → the note; otherwise the totals as "length · ↑ ascent · ↓ descent · time" (the walking time
+  at the Pace, without the signposts' time). Each progress bar tells TalkBack `route_planning`.
   `routeLineShows` in `RouteSheet.kt`, `RouteLineTest`. An expanded sheet folds too and stops holding
   the camera; it opens expanded again on leaving.
 - **The one-row recording bar keeps its warnings** (location off, notifications off) above the row,
-  and the photos-left-out banner stays: they are warnings. A Ride's Bike chip goes with the title.
+  and the photos-left-out banner stays: they are warnings. With no recording the banner is the
+  lowest thing, so it keeps clear of the system's navigation. A Ride's Bike chip goes with the title.
 - **Full screen belongs to Home.** Over Safety, the recording bar is whole again; Back to Home
   returns to full screen. The flag lives in a `ViewModel`, so a rotation keeps it and process death
   does not.

@@ -31,6 +31,22 @@ class RouteLineTest {
     }
 
     @Test
+    fun `the leg back, once asked for, outranks what is left in every state`() {
+        for (back in listOf(LegBack.Planning, LegBack.NoWay, LegBack.Found(planned))) {
+            for (nextPoint in 1..2) {
+                val following = followingTo(nextPoint).copy(back = back)
+                assertEquals(RouteLineShows.BACK, routeLineShows(route.copy(following = following)))
+            }
+        }
+    }
+
+    @Test
+    fun `a Route being planned again outranks the leg back`() {
+        val following = followingTo(1).copy(back = LegBack.NoWay)
+        assertEquals(RouteLineShows.PLANNING, routeLineShows(route.copy(following = following, planning = true)))
+    }
+
+    @Test
     fun `Following outranks its note, which shows once following has ended`() {
         val note = FollowingNote.NOT_FOUND
         assertEquals(RouteLineShows.NEXT, routeLineShows(route.copy(following = followingTo(1), followingNote = note)))

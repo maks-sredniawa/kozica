@@ -66,6 +66,8 @@
     <string name="map_search_clear">Clear search</string>
     <!-- Shown in place of the search field and the Route in a build without the Trail network, such as a developer's. -->
     <string name="map_planning_missing">Search and planning are not in this build</string>
+    <!-- Read by TalkBack over the progress bar while a Route, or the way back to it, is being planned. -->
+    <string name="route_planning">Planning…</string>
     <!-- The Mode switch's two buttons, read by a screen reader over their walker and bike icons. CONTEXT.md's Mode. -->
     <string name="mode_hiking">Hiking</string>
     <string name="mode_cycling">Cycling</string>

@@ -4,6 +4,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -138,6 +139,7 @@ fun MainNavigation(
             val top = backStack.lastOrNull()
             val mapFullScreen = fullScreen.on && top == Home
             val tabs = !mapFullScreen && (top == Home || top == Routes || top == Outings)
+            val bannerLowest = !tabs && recording.recording == null
             Column {
                 if (recording.photosLeftOut > 0) {
                     WarningBanner(
@@ -149,7 +151,10 @@ fun MainNavigation(
                             ),
                         actionLabel = stringResource(R.string.action_ok),
                         onAct = recordingViewModel::dismissPhotosLeftOut,
-                        modifier = Modifier.padding(Spacing.tight),
+                        modifier =
+                            Modifier
+                                .padding(Spacing.tight)
+                                .then(if (bannerLowest) Modifier.navigationBarsPadding() else Modifier),
                     )
                 }
                 recording.recording?.let {
