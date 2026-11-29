@@ -27,7 +27,8 @@ I'm walking backwards"; with a Route chosen they could not get the map full scre
   north up, until the user pans or zooms; the position button resumes it." The camera now keeps up
   while Recording as well, a zoom no longer lets go, and it comes back by itself (§ 1).
 - **The dot's arrow.** Phase 2 drew it from the magnetometer (`RenderMode.COMPASS`); it is now the
-  Course, and no arrow at all when the user stands still (§ 3).
+  Course, still in `RenderMode.COMPASS`, and no arrow at all when the user stands still (§ 3).
+  Phase 2's dot and accuracy circle are unchanged.
 
 ---
 
@@ -135,9 +136,14 @@ search row and the banners.
 
 ## 3. The dot
 
-`RenderMode.GPS`, fed the Course as the fix's bearing, while the user is moving: their last 20 m took
-under 60 s. Standing still, or with no Course yet, `RenderMode.NORMAL`: the dot and no arrow. With
-approximate location only, `NORMAL` as before.
+`RenderMode.COMPASS`, as in phase 2, while the user is moving: their last 20 m took under 60 s. The
+location component's `compassEngine` is `CourseCompassEngine` in `ui/map/`, which reports the Course
+instead of the magnetometer, so the dot, the accuracy circle and the cone stay in phase 2's tints and
+the cone points the way the user is going. Standing still, or with no Course yet, `RenderMode.NORMAL`:
+the dot and the circle, no cone. With approximate location only, `NORMAL` as before.
+
+Not `RenderMode.GPS`, which looks like the fit: in MapLibre 13.7.1 it hides the accuracy circle and
+swaps the dot for a navigation puck, which breaks phase 2 § 4's table.
 
 ## 4. The compass
 
@@ -175,6 +181,7 @@ the navigation bar, and is not saved across process death.
 ## Documents this phase amends
 
 - [`phase-6b.md`](phase-6b.md): *Not in* and § 3's camera paragraph, each with a dated pointer here.
+- [`phase-2.md`](phase-2.md): the dot's `RenderMode.COMPASS` line, with a dated pointer here.
 - [`PLAN.md`](PLAN.md): the status line and a section after phase 6c.
 - [`CONTEXT.md`](../CONTEXT.md): **Course**.
 - [`store-listing.md`](store-listing.md): 0.23.0's notes (A); B adds to them if it lands in the same

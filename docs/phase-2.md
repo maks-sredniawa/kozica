@@ -342,7 +342,9 @@ The ask, and every answer to it, in one table (`PLAN.md` rule 4):
   activated with `useDefaultLocationEngine(false)` and fed each fix with `forceLocationUpdate`, so
   there is one reader of location, not two. The assistance that speeds a first fix is Android's,
   not ours (ADR-0008).
-- **The dot is that `LocationComponent`**, in `RenderMode.COMPASS`. Its own stale state is off: its
+- **The dot is that `LocationComponent`**, in `RenderMode.COMPASS`. **Amended 2026-11-29 by
+  [`phase-6d.md`](phase-6d.md) § 3:** the cone is the Course rather than the magnetometer, and absent
+  while the user stands still. Its own stale state is off: its
   timer restarts when a fix is *received*, never reads the fix's age, and on activation an hour-old
   last-known fix would draw as fresh for 30 s. The grey look is applied from `PositionAge` instead.
 - **The position button centres the map once.** It does not follow, and a pan does not need to be
