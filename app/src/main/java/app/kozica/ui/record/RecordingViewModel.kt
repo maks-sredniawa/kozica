@@ -46,7 +46,7 @@ data class RecordingUiState(
     val loaded: Boolean = false,
     val recording: Recording? = null,
     val unfinished: OutingEntity? = null,
-    val autoResume: Boolean = true,
+    val autoResume: Boolean = false,
     val notificationsAsked: Boolean = false,
     val photosLeftOut: Int = 0,
     val bikes: List<BikeRow> = emptyList(),
