@@ -36,6 +36,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -96,6 +97,7 @@ class RecordingService : Service() {
         super.onCreate()
         locations = getSystemService(LocationManager::class.java)
         sensors = getSystemService(SensorManager::class.java)
+        followAutoResume()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -207,6 +209,20 @@ class RecordingService : Service() {
         if (app.preferences.autoResume.first()) motionSensor()?.let { sensors.requestTriggerSensor(motion, it) }
         recorder.report(recording.copy(paused = true, resumedByMotion = false))
         notifyState(force = true)
+    }
+
+    private fun followAutoResume() {
+        scope.launch {
+            app.preferences.autoResume
+                .distinctUntilChanged()
+                .collect { on -> serially { armMotion(on) } }
+        }
+    }
+
+    private fun armMotion(on: Boolean) {
+        if (state?.paused != true) return
+        val sensor = motionSensor() ?: return
+        if (on) sensors.requestTriggerSensor(motion, sensor) else sensors.cancelTriggerSensor(motion, sensor)
     }
 
     private suspend fun resume(byMotion: Boolean) {

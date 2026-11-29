@@ -276,8 +276,10 @@ nobody can get back, so it resumes rather than asks.
 
 **A Settings switch turns it on**, off by default since 2026-11-29: on the owner's first real hike
 it fired two minutes after a Pause at the summit, and the rest there recorded GPS jitter as walking.
-On a phone without the sensor the switch is not shown, and the pause screen says resuming is by
-hand.
+**The switch takes effect at once**, also during a pause: turned on while paused it arms the sensor,
+turned off it cancels it, so the pause screen's hint always tells the truth. On a phone without the
+sensor the switch is not shown, and the pause screen says resuming is by hand; on one with the
+sensor and the switch off, it says to tap Resume.
 
 **A forgotten pause** stays paused: nothing resumes on a timer and nothing reminds, since nothing is
 scheduled. The recording bar is the reminder, and the notification where it shows: from API 34 the
@@ -286,7 +288,7 @@ system's list of active apps.
 
 **Copy:** "Pause", "Resumed — you're moving", "Resume when I start moving", "Resumes by itself when
 the phone senses you walking. It can sometimes resume while you're sitting still.", "Resume by hand
-on this phone".
+on this phone", "Tap Resume when you set off again".
 
 ## 4. The Hikes tab
 
