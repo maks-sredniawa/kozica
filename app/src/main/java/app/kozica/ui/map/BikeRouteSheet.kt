@@ -226,23 +226,36 @@ internal fun BikeRoutePlate(
     facts: BikeRouteFacts,
     words: BikeRouteWords,
 ) {
-    val mtb = facts.kind == BikeRouteKind.MTB
-    val bar = BIKE_ROUTE_COLOURS.getValue(facts.colour)
+    val description = words.colourOnly(facts)
+    BikeRoutePlate(
+        facts.colour,
+        mtb = facts.kind == BikeRouteKind.MTB,
+        Modifier.semantics { contentDescription = description },
+    )
+}
+
+/** The same plate with no description of its own, for a node that says its colour another way. */
+@Composable
+internal fun BikeRoutePlate(
+    colour: TrailColour,
+    mtb: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val bar = BIKE_ROUTE_COLOURS.getValue(colour)
     val ground = MaterialTheme.colorScheme.surfaceBright
     val edge = MaterialTheme.colorScheme.outline
     val ink = MaterialTheme.colorScheme.onSurface
     val black = BIKE_ROUTE_COLOURS.getValue(TrailColour.BLACK)
     // Black on the bar for every colour but black, where the lighter of the theme's two holds in both themes.
     val roughGround =
-        if (facts.colour ==
+        if (colour ==
             TrailColour.BLACK
         ) {
             maxOf(ground, ink, compareBy(Color::luminance))
         } else {
             black
         }
-    val description = words.colourOnly(facts)
-    Canvas(Modifier.size(width = 40.dp, height = 24.dp).semantics { contentDescription = description }) {
+    Canvas(modifier.size(width = 40.dp, height = 24.dp)) {
         val unit = size.width / PLATE_WIDTH
         val border = 1.dp.toPx()
         drawRect(ground)

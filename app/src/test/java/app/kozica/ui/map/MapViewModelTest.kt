@@ -24,6 +24,7 @@ import app.kozica.data.routes.BikeRouteKind
 import app.kozica.data.routes.FOLLOWED_KEPT_MILLIS
 import app.kozica.data.routes.FollowFix
 import app.kozica.data.routes.FollowedRoute
+import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Place
 import app.kozica.data.routes.PlaceKind
 import app.kozica.data.routes.PlaceSearch
@@ -37,6 +38,7 @@ import app.kozica.data.routes.TrailDetail
 import app.kozica.data.routes.TrailFacts
 import app.kozica.data.routes.TrailNetwork
 import app.kozica.data.routes.TrailPoint
+import app.kozica.data.routes.Turn
 import app.kozica.data.routes.bikeRouteFacts
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -324,6 +326,39 @@ class MapViewModelTest {
         settled(viewModel) { it.route.following?.progress != null }
         return { north, at -> FollowFix(midway.latitude + north / 111_195.0, midway.longitude, 10.0, 0, at) }
     }
+
+    @Test
+    fun `following reads the Route's Junctions and a leg back its own, and the card shows the leg back's`() =
+        runTest {
+            val viewModel =
+                routingViewModel(
+                    junctionsOf = { planned, _ ->
+                        listOf(Junction(0, planned.metres / 2, Turn.LEFT, leaves = false, onto = null))
+                    },
+                )
+            val near = followedMidway(viewModel)
+            val route =
+                settled(viewModel) {
+                    it.route.following
+                        ?.junctions
+                        ?.isNotEmpty() == true
+                }.route
+            assertEquals(
+                route.planned!!.metres / 2,
+                route.following!!
+                    .junctions
+                    .single()
+                    .metres,
+                0.0,
+            )
+
+            for (at in 5_000L..35_000L step 5_000) viewModel.followFix(near(150.0, at))
+            viewModel.backToRoute(near(150.0, 35_000))
+            val back = settled(viewModel) { it.route.following?.back is LegBack.Found }.route.following!!
+            val found = back.back as LegBack.Found
+            assertEquals(found.planned.metres / 2, found.junctions.single().metres, 0.0)
+            assertEquals(found.planned.metres / 2, back.nextJunction!!.metres, 1.0)
+        }
 
     @Test
     fun `following keeps the Route and its Progress in the settings, and Stop clears them`() =
@@ -1936,6 +1971,7 @@ private fun routingViewModel(
     now: () -> Long = System::currentTimeMillis,
     outingToShow: MutableStateFlow<String?> = MutableStateFlow(null),
     observeOuting: (String) -> Flow<OutingEntity?> = { flowOf(null) },
+    junctionsOf: (PlannedRoute, BikeRouteFilter) -> List<Junction> = { _, _ -> emptyList() },
 ) = MapViewModel(
     regions = flowOf(emptyList()),
     preferences = preferences,
@@ -1946,6 +1982,7 @@ private fun routingViewModel(
     confirmFetch = { false },
     places = places,
     planRoute = planUnder ?: { points, _, _ -> planRoute(points) },
+    junctionsOf = junctionsOf,
     io = io,
     compute = Dispatchers.Main,
     routeToShow = routeToShow,

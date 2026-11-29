@@ -42,6 +42,8 @@ import app.kozica.data.regions.RegionState
 import app.kozica.data.regions.regionStates
 import app.kozica.data.regions.reliefState
 import app.kozica.data.routes.BikeRouteDetail
+import app.kozica.data.routes.BikeRouteKind
+import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Leg
 import app.kozica.data.routes.PlaceSearch
 import app.kozica.data.routes.PlannedRoute
@@ -53,6 +55,7 @@ import app.kozica.data.routes.TrailDetail
 import app.kozica.data.routes.TrailNetworks
 import app.kozica.data.routes.bikeRouteDifficulty
 import app.kozica.data.routes.gradedSpans
+import app.kozica.data.routes.junctionsOf
 import app.kozica.data.routes.openPlaces
 import app.kozica.data.routes.placesFile
 import app.kozica.data.routes.pointsAlong
@@ -296,6 +299,31 @@ class AppContainer(
     }
 
     fun bikeRouteWhole(parent: Long): List<Long> = placeIndex?.bikeRouteWhole(parent).orEmpty()
+
+    /**
+     * docs/phase-7d.md § 3: [planned]'s Junctions under the [filter] it was planned with; none in a build
+     * without the network, its walks or the name index. Reads all three, so off the main thread.
+     */
+    fun junctions(
+        planned: PlannedRoute,
+        filter: BikeRouteFilter,
+    ): List<Junction> {
+        val network = TrailNetworks.load(appContext) ?: return emptyList()
+        val edgeRoutes = TrailNetworks.edgeRoutes(appContext) ?: return emptyList()
+        val index = placeIndex ?: return emptyList()
+        return if (planned.mode == Mode.CYCLING) {
+            junctionsOf(
+                planned,
+                network,
+                filter,
+                edgeRoutes::get,
+                colourOf = { index.bikeRoute(it)?.colour },
+                isMtb = { index.bikeRoute(it)?.kind == BikeRouteKind.MTB },
+            )
+        } else {
+            junctionsOf(planned, network, filter, edgeRoutes::get, colourOf = { index.trail(it)?.colour })
+        }
+    }
 
     /** The points that hold a Route on the Trail's walk (docs/phase-6c.md § 5), null in a build without them. */
     suspend fun routeAlong(trail: TrailDetail): List<RoutePoint>? = pointsAlongWalk(trail.id, Mode.HIKING)

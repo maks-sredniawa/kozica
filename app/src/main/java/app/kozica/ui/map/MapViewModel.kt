@@ -44,6 +44,7 @@ import app.kozica.data.routes.FOLLOWED_KEPT_MILLIS
 import app.kozica.data.routes.FollowFix
 import app.kozica.data.routes.FollowedLine
 import app.kozica.data.routes.FollowedRoute
+import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Leaving
 import app.kozica.data.routes.Left
 import app.kozica.data.routes.Place
@@ -114,6 +115,7 @@ import kotlin.time.Duration
  * @param bikeRoute the same for Bike routes, in Cycling (docs/phase-7a.md § 4); at most one of the two is selected.
  * @param bikePace the current Bike's Ride Paces, which a ride's times are shown at (docs/phase-7c.md § 6).
  * @param bikes every Bike, for the Route sheet's Bike chip.
+ * @param keepScreenOn Settings' switch for the screen kept on while riding (docs/phase-7d.md § 1).
  */
 data class MapUiState(
     val regions: List<Region>? = null,
@@ -136,6 +138,7 @@ data class MapUiState(
     val pace: Pace? = null,
     val bikePace: BikePace = BikePace(),
     val bikes: List<BikeRow> = emptyList(),
+    val keepScreenOn: Boolean = true,
 ) {
     private val ready: List<RegionState.Ready> get() = regions.orEmpty().mapNotNull { it.state as? RegionState.Ready }
 
@@ -295,21 +298,51 @@ data class RouteUiState(
 
 /**
  * docs/phase-6b.md § 3: what is left from [progress], which is null until the first fix that counts;
- * § 4: whether the user is leaving the Route, and the leg back to it once asked for.
+ * § 4: whether the user is leaving the Route, and the leg back to it once asked for; docs/phase-7d.md
+ * § 3: the Route's Junctions, empty until read.
  */
 data class FollowingUiState(
     val progress: Progress? = null,
     val left: Left,
     val leaving: Leaving? = null,
     val back: LegBack? = null,
+    val junctions: List<Junction> = emptyList(),
+) {
+    /** docs/phase-7d.md § 2: the leg back's next Junction while one is followed, else the Route's; null past the last. */
+    val nextJunction: NextJunction?
+        get() {
+            val found = back as? LegBack.Found
+            return if (found != null) {
+                nextOf(found.junctions, found.progress)
+            } else {
+                nextOf(junctions, progress)
+            }
+        }
+
+    private fun nextOf(
+        junctions: List<Junction>,
+        progress: Progress?,
+    ): NextJunction? {
+        val at = progress?.metres ?: 0.0
+        return junctions.firstOrNull { it.metres > at }?.let { NextJunction(it, it.metres - at) }
+    }
+}
+
+/** The Junction the card shows, [metres] ahead along the line. */
+data class NextJunction(
+    val junction: Junction,
+    val metres: Double,
 )
 
 /** The leg back to the Route, planned by the router as it is and never part of the Route. */
 sealed interface LegBack {
     data object Planning : LegBack
 
+    /** [progress] is along the leg back, null until a fix that counts is matched to it. */
     data class Found(
         val planned: PlannedRoute,
+        val junctions: List<Junction> = emptyList(),
+        val progress: Progress? = null,
     ) : LegBack
 
     data object NoWay : LegBack
@@ -364,6 +397,7 @@ class MapViewModel(
     relief: Flow<Region?> = flowOf(null),
     private val places: suspend () -> PlaceSearch? = { null },
     private val planRoute: suspend (List<RoutePoint>, Mode, BikeRouteFilter) -> PlannedRoute? = { _, _, _ -> null },
+    private val junctionsOf: (PlannedRoute, BikeRouteFilter) -> List<Junction> = { _, _ -> emptyList() },
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val compute: CoroutineDispatcher = Dispatchers.Default,
     private val routeToShow: MutableStateFlow<String?> = MutableStateFlow(null),
@@ -471,6 +505,10 @@ class MapViewModel(
 
     private var followed: FollowedLine? = null
 
+    private var followedBack: Pair<PlannedRoute, FollowedLine>? = null
+
+    private var readingJunctions: Job? = null
+
     private var planningBack: Job? = null
 
     private var resuming: Job? = null
@@ -542,7 +580,12 @@ class MapViewModel(
             },
             combine(
                 combine(search, pace, combine(bikePace, bikes, ::Pair), ::Triple),
-                combine(mode, bikeRouteFilter, preferences.mapOrientation, ::Triple),
+                combine(
+                    mode,
+                    bikeRouteFilter,
+                    combine(preferences.mapOrientation, preferences.keepScreenOn, ::Pair),
+                    ::Triple,
+                ),
                 ::Pair,
             ),
             combine(route, outing.onStart { emit(null) }, combine(trail, bikeRoute, ::Pair), ::Triple),
@@ -552,9 +595,11 @@ class MapViewModel(
             val (search, pace, riding) = found
             val (bikePace, bikes) = riding
             val (trail, bikeRoute) = selection
-            val (mode, bikeRouteFilter, orientation) = chosen
+            val (mode, bikeRouteFilter, shown) = chosen
+            val (orientation, keepScreenOn) = shown
             map.copy(
                 orientation = orientation,
+                keepScreenOn = keepScreenOn,
                 mode = mode,
                 bikeRouteFilter = bikeRouteFilter,
                 search = if (route.following != null) search.copy(otherModeMatches = 0) else search,
@@ -1312,6 +1357,14 @@ class MapViewModel(
                 followingNote = null,
             )
         }
+        val filter = current.bikeRouteFilter
+        readingJunctions?.cancel()
+        readingJunctions =
+            viewModelScope.launch {
+                val junctions = withContext(compute) { junctionsOf(planned, filter) }
+                if (followed !== line) return@launch
+                route.update { state -> state.copy(following = state.following?.copy(junctions = junctions)) }
+            }
     }
 
     /**
@@ -1379,6 +1432,8 @@ class MapViewModel(
 
     private fun unfollow() {
         followed = null
+        followedBack = null
+        readingJunctions?.cancel()
         planningBack?.cancel()
         resuming?.cancel()
     }
@@ -1402,6 +1457,7 @@ class MapViewModel(
                 )
             }
         }
+        followBack(fix)
         line.follow(current.progress, fix)?.let { moveTo(line, it, fix) }
         logFollow(
             fix,
@@ -1416,6 +1472,21 @@ class MapViewModel(
         )
     }
 
+    /** Progress along a found leg back, which only its Junctions read. */
+    private fun followBack(fix: FollowFix) {
+        val found = route.value.following?.back as? LegBack.Found ?: return
+        val line =
+            followedBack?.takeIf { it.first === found.planned }?.second
+                ?: FollowedLine(found.planned).also { followedBack = found.planned to it }
+        val progress = line.follow(found.progress, fix)
+        if (progress == found.progress) return
+        route.update { state ->
+            val following = state.following ?: return@update state
+            val now = (following.back as? LegBack.Found)?.takeIf { it.planned === found.planned } ?: return@update state
+            state.copy(following = following.copy(back = now.copy(progress = progress)))
+        }
+    }
+
     /** "Back to the Route": a leg from [fix] to where § 4's rule rejoins the line, planned again on each ask. */
     fun backToRoute(fix: FollowFix?) {
         val line = followed ?: return
@@ -1428,8 +1499,12 @@ class MapViewModel(
         planningBack =
             viewModelScope.launch {
                 val ends = listOf(RoutePoint(fix.latitude, fix.longitude), rejoin)
-                val planned = withContext(compute) { planRoute(ends, planMode, planFilter) }
-                val back = planned?.takeIf { it.complete }?.let(LegBack::Found) ?: LegBack.NoWay
+                val back =
+                    withContext(compute) {
+                        planRoute(ends, planMode, planFilter)
+                            ?.takeIf { it.complete }
+                            ?.let { LegBack.Found(it, junctionsOf(it, planFilter)) }
+                    } ?: LegBack.NoWay
                 route.update { state ->
                     val now = state.following?.takeIf { it.back == LegBack.Planning } ?: return@update state
                     state.copy(following = now.copy(back = back))
@@ -1573,6 +1648,7 @@ class MapViewModel(
                         app.container.relief,
                         app.container::places,
                         app.container::planRoute,
+                        junctionsOf = app.container::junctions,
                         routeToShow = app.container.routeToShow,
                         loadRoute = app.container.routes::get,
                         saveRoute = app.container.routes::save,

@@ -110,6 +110,37 @@ class TrailWalks private constructor(
         return steps.copyOfRange(backFirstStep[at], backFirstStep[at] + backStepCount[at])
     }
 
+    /** Every route on each of [edgeCount] edges, by its walk or its back walk, each once. */
+    fun routesByEdge(edgeCount: Int): EdgeRoutes {
+        val counts = IntArray(edgeCount + 1)
+        val seenBy = IntArray(edgeCount) { -1 }
+
+        fun eachEdge(
+            route: Int,
+            visit: (Int) -> Unit,
+        ) {
+            for ((first, count) in listOf(
+                firstStep[route] to stepCount[route],
+                backFirstStep[route] to backStepCount[route],
+            )) {
+                for (i in first until first + count) {
+                    val edge = edge(steps[i])
+                    if (seenBy[edge] != route) {
+                        seenBy[edge] = route
+                        visit(edge)
+                    }
+                }
+            }
+        }
+        for (route in ids.indices) eachEdge(route) { counts[it + 1]++ }
+        for (edge in 0 until edgeCount) counts[edge + 1] += counts[edge]
+        val filled = counts.copyOf()
+        val routes = LongArray(counts[edgeCount])
+        seenBy.fill(-1)
+        for (route in ids.indices) eachEdge(route) { routes[filled[it]++] = ids[route] }
+        return EdgeRoutes(counts, routes)
+    }
+
     companion object {
         const val FORMAT_VERSION = 2
         private val MAGIC = "KZTE".toByteArray(Charsets.US_ASCII)
@@ -155,6 +186,14 @@ class TrailWalks private constructor(
             return TrailWalks(ids, first, count, backFirst, backCount, steps)
         }
     }
+}
+
+/** The routes on edge e are `routes[start[e] until start[e + 1]]`, the inverse of `trails.edges` that no edge holds. */
+class EdgeRoutes(
+    private val start: IntArray,
+    private val routes: LongArray,
+) {
+    operator fun get(edge: Int): LongArray = routes.copyOfRange(start[edge], start[edge + 1])
 }
 
 /** The walk's points in order, every point of every edge, its first point dropped where it joins the edge before. */

@@ -65,6 +65,7 @@ class AppPreferences(
         val MAP_LONGITUDE = doublePreferencesKey("map_longitude")
         val MAP_ZOOM = doublePreferencesKey("map_zoom")
         val AUTO_RESUME = booleanPreferencesKey("auto_resume")
+        val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val LAST_EVERYTHING_EXPORT = longPreferencesKey("last_everything_export")
         val FOLLOWED_ROUTE = stringPreferencesKey("followed_route")
@@ -113,6 +114,9 @@ class AppPreferences(
 
     /** Whether the motion sensor resumes a paused recording (docs/phase-6.md § 3). */
     val autoResume: Flow<Boolean> = store.data.map { it[Keys.AUTO_RESUME] ?: false }
+
+    /** docs/phase-7d.md § 1: on until switched off. */
+    val keepScreenOn: Flow<Boolean> = store.data.map { it[Keys.KEEP_SCREEN_ON] ?: true }
 
     /** Whether Record has asked for notifications, which it does once (docs/phase-6.md § 2). */
     val notificationsAsked: Flow<Boolean> = store.data.map { it[Keys.NOTIFICATIONS_ASKED] ?: false }
@@ -208,6 +212,10 @@ class AppPreferences(
 
     suspend fun setAutoResume(enabled: Boolean) {
         store.edit { it[Keys.AUTO_RESUME] = enabled }
+    }
+
+    suspend fun setKeepScreenOn(enabled: Boolean) {
+        store.edit { it[Keys.KEEP_SCREEN_ON] = enabled }
     }
 
     suspend fun setNotificationsAsked() {

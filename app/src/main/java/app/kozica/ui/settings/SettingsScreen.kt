@@ -68,6 +68,14 @@ fun SettingsScreen(
                 onChange = viewModel::setMaterialYou,
             )
 
+            SectionHeader(stringResource(R.string.mode_cycling))
+            SwitchRow(
+                title = stringResource(R.string.settings_keep_screen_on),
+                subtitle = stringResource(R.string.settings_keep_screen_on_hint),
+                checked = state.keepScreenOn,
+                onChange = viewModel::setKeepScreenOn,
+            )
+
             // Only where the sensor exists: elsewhere a paused recording resumes by hand (docs/phase-6.md § 3).
             if (remember { context.hasMotionSensor() }) {
                 SectionHeader(stringResource(R.string.record_channel))
