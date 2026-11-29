@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -51,7 +53,8 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Under every tab while an Outing records: what it has so far, and Pause, Resume, the camera and Stop; on a Ride,
- * once a Bike exists, its Bike chip (docs/phase-7c.md § 4).
+ * once a Bike exists, its Bike chip (docs/phase-7c.md § 4). In full screen, [oneRow]: the distance and time beside the
+ * buttons (docs/phase-6d.md § 5). [lowest] when nothing is below it, so it keeps clear of the system's navigation.
  */
 @Composable
 fun RecordingBar(
@@ -66,6 +69,8 @@ fun RecordingBar(
     bikeId: String? = null,
     onPickBike: (bikeId: String?) -> Unit = {},
     onOpenBikes: () -> Unit = {},
+    oneRow: Boolean = false,
+    lowest: Boolean = false,
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -91,39 +96,54 @@ fun RecordingBar(
             else -> R.string.record_recording
         }
     val elapsed = (now - recording.startedAt.toEpochMilli()).coerceAtLeast(0).milliseconds
+    val measures = "${distance(recording.metres, locale)} · ${elapsed.inWholeSeconds.seconds.short(locale)}"
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = Spacing.base, vertical = Spacing.tight)) {
+        Column(
+            Modifier
+                .then(if (lowest) Modifier.navigationBarsPadding() else Modifier)
+                .padding(horizontal = Spacing.base, vertical = Spacing.tight),
+        ) {
             if (recording.locationOff) WarningBanner(title = stringResource(R.string.record_location_off))
             if (!notificationsOn) WarningBanner(title = stringResource(R.string.record_no_notifications))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
             ) {
-                Column(Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                    ) {
-                        Icon(
-                            painterResource(recording.mode.icon),
-                            contentDescription = null,
-                            modifier = Modifier.size(TITLE_ICON_SIZE),
-                        )
-                        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                    }
+                if (oneRow) {
                     Text(
-                        "${distance(recording.metres, locale)} · ${elapsed.inWholeSeconds.seconds.short(locale)}",
+                        measures,
                         style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
-                    if (byHand != null) {
+                } else {
+                    Column(Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                        ) {
+                            Icon(
+                                painterResource(recording.mode.icon),
+                                contentDescription = null,
+                                modifier = Modifier.size(TITLE_ICON_SIZE),
+                            )
+                            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                        }
                         Text(
-                            stringResource(byHand),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            measures,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
-                    }
-                    if (recording.mode == Mode.CYCLING && bikes.isNotEmpty()) {
-                        BikeChip(bikes = bikes, bikeId = bikeId, onPick = onPickBike, onOpenBikes = onOpenBikes)
+                        if (byHand != null) {
+                            Text(
+                                stringResource(byHand),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (recording.mode == Mode.CYCLING && bikes.isNotEmpty()) {
+                            BikeChip(bikes = bikes, bikeId = bikeId, onPick = onPickBike, onOpenBikes = onOpenBikes)
+                        }
                     }
                 }
                 if (recording.paused) {
