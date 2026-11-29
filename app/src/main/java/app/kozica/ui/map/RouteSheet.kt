@@ -580,9 +580,8 @@ private fun offRouteNetworkText(
         )
     }
 
-/** An indeterminate bar TalkBack reads as planning, since it carries no text of its own. */
 @Composable
-private fun PlanningIndicator(modifier: Modifier = Modifier) {
+internal fun PlanningIndicator(modifier: Modifier = Modifier) {
     val planning = stringResource(R.string.route_planning)
     LinearProgressIndicator(modifier.semantics { stateDescription = planning })
 }

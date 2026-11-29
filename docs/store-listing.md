@@ -551,3 +551,17 @@ The map can now take the whole screen. Tap the new button above the position but
 ```
 Mapa może teraz zająć cały ekran. Dotknij nowego przycisku nad przyciskiem pozycji: karty, wyszukiwarka i przełącznik Pieszo/Rowerem znikają, trasa zwija się do jednej linii (gdy cię prowadzi, z tym, co zostało do następnego punktu), a pasek nagrywania do jednego wiersza z dystansem, czasem i przyciskami. Przycisk Bezpieczeństwo i ostrzeżenia mapy zostają, podobnie jak zegar i bateria. Dotknij linii, przycisku albo Wstecz, by wrócić.
 ```
+
+### 0.24.1 — TalkBack hears a Route being planned from a Trail
+
+**English** — 143/500:
+
+```
+With TalkBack on, planning a Route from a Trail's or a Bike route's sheet now says "Planning…" while it works, as the Route sheet already does.
+```
+
+**Polish** — 124/500:
+
+```
+Przy włączonym TalkBack planowanie trasy z karty szlaku lub szlaku rowerowego mówi teraz „Planowanie…”, tak jak karta trasy.
+```
