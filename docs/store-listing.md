@@ -565,3 +565,17 @@ With TalkBack on, planning a Route from a Trail's or a Bike route's sheet now sa
 ```
 Przy włączonym TalkBack planowanie trasy z karty szlaku lub szlaku rowerowego mówi teraz „Planowanie…”, tak jak karta trasy.
 ```
+
+### 0.25.0 — the next junction on the map
+
+**English** — 381/500:
+
+```
+While you follow a Route, a card at the top of the map now shows the next junction: which way to turn, how far it is and, where the Route turns onto another trail or bike route, its colour. It works in Hiking and Cycling, in full screen too, and TalkBack reads it. In Cycling the screen now stays on while you follow a Route or record a ride; turn it off in Settings under Cycling.
+```
+
+**Polish** — 391/500:
+
+```
+Gdy prowadzi cię trasa, karta u góry mapy pokazuje teraz następne skrzyżowanie: w którą stronę skręcić, jak daleko do niego i, gdy trasa wchodzi na inny szlak lub szlak rowerowy, jego kolor. Działa pieszo i rowerem, także na pełnym ekranie, a TalkBack ją odczytuje. Rowerem ekran nie gaśnie teraz, gdy prowadzi cię trasa lub nagrywasz wycieczkę; wyłączysz to w Ustawieniach w sekcji Rowerem.
+```
