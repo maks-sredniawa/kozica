@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.23.0](https://github.com/maks-sredniawa/kozica/compare/v0.22.2...v0.23.0) (2026-11-29)
+
+
+### Features
+
+* keep the map on the user while recording, with course-up on the position button ([e21c73e](https://github.com/maks-sredniawa/kozica/commit/e21c73e50525f3205fdefb65e1f91c1bae77d439))
+
+
+### Bug Fixes
+
+* draw the Course arrow in the compass render mode so the accuracy circle stays ([3209eee](https://github.com/maks-sredniawa/kozica/commit/3209eeea8e6266460874320efbe9e20656e0eaf4))
+* start the Course over after a gap and keep its fixes bounded ([ac40fb0](https://github.com/maks-sredniawa/kozica/commit/ac40fb045ae4255d93ca8e84c3cf6027e4142e54))
+
 ## [0.22.2](https://github.com/maks-sredniawa/kozica/compare/v0.22.1...v0.22.2) (2026-11-29)
 
 
