@@ -495,3 +495,17 @@ Kozica now does Cycling. The walker and bike buttons at the top of the map switc
 ```
 Kozica jeździ teraz na rowerze. Przyciski z piechurem i rowerem u góry mapy przełączają tryb Pieszo i Rowerem: w trybie Rowerem na wierzch wychodzą szlaki rowerowe i MTB, dotknięcie pokazuje szlak, a trasa zaplanowana po nich ma czas przejazdu. Nagrywaj wycieczki rowerowe tak jak piesze, w zakładce Wycieczki są obie. Dodaj rowery w Ustawienia → Moje rowery, a każdy nauczy się twojego tempa z wycieczek na nim. W skale na ikonie aplikacji jest teraz rower.
 ```
+
+### 0.22.1 — a paused recording stays paused
+
+**English** — 268/500:
+
+```
+A paused recording now stays paused until you tap Resume. Resuming by itself when the phone senses you walking is now off by default, because it could fire while you rested and record the rest as walking. To have it back, turn on Settings → Resume when I start moving.
+```
+
+**Polish** — 260/500:
+
+```
+Wstrzymane nagrywanie czeka teraz, aż dotkniesz Wznów. Samo wznawianie, gdy telefon wyczuje, że idziesz, jest teraz domyślnie wyłączone, bo mogło się włączyć podczas odpoczynku i zapisać go jako marsz. Aby je przywrócić, włącz Ustawienia → Wznawiaj, gdy ruszę.
+```
