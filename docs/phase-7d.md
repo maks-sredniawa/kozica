@@ -1,0 +1,310 @@
+# Phase 7d — Following a ride: the screen kept on and a voice at the junctions
+
+Sequence lives in [`PLAN.md`](PLAN.md); the live worklist lives in [`DOD.md`](DOD.md). This phase
+relies on ADR-0010 (the router and its network, unchanged: a junction is read from what a planned Route
+already keeps) and [ADR-0011](adr/0011-cycling-follows-marked-bike-routes-and-its-times-are-our-own-estimate.md)
+(Cycling follows marked Bike routes), and amends
+[ADR-0008](adr/0008-kozica-never-opens-a-network-connection.md) once: the voice is another app's, and
+Kozica asks it only for a voice that runs on the phone (§ 4). It reopens three decisions of
+[`phase-6b.md`](phase-6b.md), below. [`CONTEXT.md`](../CONTEXT.md) gains **Junction**. Planned with the
+owner on 2026-11-29.
+
+**What closing this phase means.** Today Following in Cycling is 6b's on-screen Following over a ride's
+line: the screen dims on the phone's own timeout, nothing is spoken, and with the screen off Following
+knows nothing until the user looks. After this phase, in Cycling, the screen stays on while Following
+or Recording; a card shows the next Junction as an arrow, a distance and the colour of the Bike route the
+Route turns onto; and a voice, the phone's own and offline, says the same at about 150 m and again at
+about 30 m, says when the user has left the Route and when they are back on it, guides them along a leg
+back, names each via point as they pass it and says when they have arrived. While Recording it goes on
+speaking with the screen off. Sharp-bend warnings come in, experimental and off by default. Hiking stays
+silent and keeps the phone's timeout, but Following there shows the same card for the next Junction over
+the Trails, with the Trail's colour. The difference a device can be asked about: on the test phone in
+airplane mode, a ride replayed along a Route with a left turn onto a red Bike route speaks "In 150
+metres, turn left onto the red Bike route" and then "Turn left now", with the screen locked and a recording
+running.
+
+**`PLAN.md`'s paragraph holds**, and gains what this planning added: the voice also covers leaving the
+Route, the leg back, via points and arrival, and keeps speaking with the screen off while Recording.
+
+## What this overturns
+
+- **Phase 6b's "Not in: Turn-by-turn announcements"**, for Cycling. 6b's reason, a user who checks
+  the map at junctions anyway, is a walker's; a rider with both hands on the bar does not. Hiking keeps
+  6b's refusal of anything spoken, but gains the junction card on screen (§ 2): a walker who looks at
+  junctions anyway gets the answer at a glance, from the same Junctions over the Trails.
+- **Phase 6b's "Nothing of ours runs with the screen off except a recording … Following does not start
+  one".** Following still starts nothing, but while a recording runs in Cycling, Following rides on it
+  (§ 5) and speaks with the screen off. 6b's "A warning with the screen off" comes in on that condition.
+- **Phase 6b § 3's "Following keeps the screen's own timeout"**, for Cycling while Following or
+  Recording (§ 1). The battery cost 6b's paragraph worried about is the rider's to choose: the switch
+  turns it off.
+
+---
+
+## 0. What this phase inherits
+
+- **A planned Route** (`data/routes/RoutePlanner.kt`) keeps `legs`, each a `Leg` of `Step(edge, from,
+  to)` in order (`Router.kt`), and a `line` of samples with position, metres, height, `Approach` and, in
+  Cycling, a `RideWay` (surface, MTB). A sample names no edge, node or Bike route, and the line drops
+  vertices under 0.5 m apart, so where two edges meet is not marked on it.
+- **The network** (`TrailNetwork.kt`, ADR-0010) knows each node's position and height, each edge's
+  geometry, its nodes and its sets (Trail, Touring, MTB bits), and every node's edges
+  (`adjacencyStart`/`adjacentEdges`). It cuts an edge where the Trails or the surface class change, so a
+  node is not always a junction. A Bike route's edges are in `trails.edges` (`TrailWalks`); no edge names
+  its Bike routes, but the inverse is a pass over that map.
+- **Following** (`data/routes/Following.kt`, `ui/map/MapViewModel.kt`) matches Progress forward along the
+  line, in Cycling over a window of the fastest riding speed; leaves at 40 m (or the fix's accuracy) for
+  30 s; plans a leg back on request; and ends at the end. It is fed only by the map's fixes, from a
+  `LaunchedEffect` in `MapScreen`, so it stops when the screen does. Its Route and Progress survive a
+  closed app through `AppPreferences.followedRoute`.
+- **The recorder** is phase 6's `location` foreground service (`record/RecordingService.kt`), the only
+  thing of ours that runs with the screen off. It takes a fix every 5 s in both Modes: 7c's gate kept
+  the walker's interval for Rides (verdict 1).
+- **Nothing keeps the screen on and nothing speaks**: no `FLAG_KEEP_SCREEN_ON`, wake lock,
+  `TextToSpeech` or audio focus anywhere in `app/src/main`.
+- **The leaving rule was set on foot.** Phase 7b left it to 7d to read on a ride and change only by that
+  reading ([`phase-7b.md`](phase-7b.md), *Known gaps*): 30 s at 20 km/h is about 170 m.
+
+## What is in, and what is deliberately not
+
+**In**, in Hiking: the junction card while Following, on screen only (§ 2). **In**, in Cycling: the screen kept on while Following or Recording, with a Settings switch, on by
+default (§ 1); the junction card while Following (§ 2); Junctions read from the planned Route (§ 3); the
+voice, offline, at Junctions, on leaving and rejoining the Route, along a leg back, at via points and at
+the end, with a Settings switch, on by default, and a mute segment on the card until Stop (§ 4); Following
+with the screen off while Recording (§ 5); sharp-bend warnings from the Route's own shape, experimental,
+off by default (§ 6).
+
+**Not in, and each with a reason rather than a phase:**
+
+- **The voice and the screen kept on in Hiking.** The phone is in a pocket and the signposts stand at
+  every junction; 6b's refusals hold there for anything spoken or kept awake. The card comes in (§ 2).
+- **A voice with the screen off and no recording.** It needs a location service of Following's own: a
+  second foreground service, a second Console declaration and the battery, for the ride the user chose
+  not to record. Recording is one tap, and the rider who wants the voice in the pocket takes it.
+- **A voice from the network.** ADR-0008. A phone with no offline voice in the app's language gets the
+  card and a way to install one (§ 4), not an online voice, and not another language's.
+- **Junctions with ways on no Bike route.** The network holds only ways on a Trail or a Bike route
+  (ADR-0010), so a road crossing between two Bike routes is not known to meet them. Adding every way
+  would grow each Region's network several times over for a call the signs and the card already cover.
+- **Directions along a dashed join** (`Approach.OFF_TRAIL`, a via point off the network). A join is a
+  straight line to where the user chose to go; the via point's own announcement covers it.
+- **Speed, a trip computer or a ride screen of its own.** Kozica is a map; the card is the voice's
+  on-screen twin, not a bike computer.
+- **A rerouting of the Route itself.** The leg back already joins the user to the Route they planned;
+  replanning it from wherever they are would discard their choice.
+
+**The tempting one: speaking in Hiking too, off by default.** It looks free once the voice exists, but
+it would need thresholds for a walker's pace and a reading on a hike, for a user the signposts already
+guide and whose phone is in a pocket. The card answers "which way" when they look. Not in this phase.
+
+---
+
+## Checkpoints
+
+| | Checkpoint | Merges | Depends on |
+| --- | --- | --- | --- |
+| **A** | **The screen and the card**: the screen kept on and its switch (§ 1), Junctions (§ 3), the card (§ 2) | `feat:` | — |
+| **B** | **The voice on screen** (§ 4): the offline check and its switch, Junctions at 150 m and 30 m with the route's colour, leaving and back, the leg back, via points, arrival, the mute button, ducking, ADR-0008's amendment | `feat:` | A |
+| **C** | **The voice with the screen off** (§ 5): Following moves into the recording service while Recording in Cycling | `feat:` | B |
+| **D** | **Sharp-bend warnings** (§ 6), experimental, off by default | `feat:` | B |
+
+**A comes first** because it makes the voice's Junctions visible before anything speaks: a wrong
+Junction is a picture on a screencap, not a sentence missed on a ride. **C waits for B** because it moves
+Following into the service, the riskiest change here (HyperOS kills background work), and a voice that
+already works on screen tells a service fault from a voice fault. **D is last** because it is the most
+uncertain, and nothing else depends on it.
+
+**No seam.** Each checkpoint reaches every build when it merges: each is whole on its own, and D is off by
+default. Unlike 7c, no half of the phase is unusable without the rest.
+
+---
+
+## 1. The screen kept on
+
+While the Mode is Cycling and a Route is being Followed or a recording runs (paused included), the
+activity window carries `FLAG_KEEP_SCREEN_ON`, set and cleared from Compose with the state
+(`LocalView.current.keepScreenOn`, so it goes with the window, not with a wake lock that could outlive
+it). Stop, the end of Following, the Mode switched to Hiking or the switch turned off clears it at once.
+The power button still turns the screen off: this only stops the timeout.
+
+Settings, under *Outing recording*, gains **"Keep the screen on while riding"**, on by default, with
+"While following a Route or recording a ride in Cycling. Uses more battery." beneath it.
+
+## 2. The junction card
+
+**The cue card**, picked by the owner by eye on 2026-11-29 from three mock-ups (a full-width sign at the
+top, the Route sheet's head, a card): a card floating at the top start of the map, in the Mode switch's
+place, which Following already hides. It holds the next Junction's turn arrow (64 dp), the distance to it
+along the line, and, when the Route turns onto a different Bike route or Trail there, its marking: the
+map's Bike-route plate (white ground, coloured stripe) in Cycling or the signposts' painted stripe in
+Hiking, with the colour word beside it, so a black or yellow one reads in both themes and a colour-blind
+user still has the word. In Cycling a mute segment across the card's width (≥ 48 dp tall) silences the
+voice until Stop; Hiking has no voice and no segment. The Safety button keeps its place.
+
+- It shows while Following, in both Modes, in the normal view and in full screen. Past the last Junction
+  it is gone and the Following line says the rest, as today. While a leg back is followed it shows the
+  leg back's next Junction.
+- **When space is short** (360 dp at font scale 1.3 with a recording running, where the full card is
+  taller than the map left), it takes a compact form: one row, a 48 dp arrow, the distance
+  (`headlineMedium`) over the plate or stripe and the colour word, and in Cycling the mute as a 56 dp end
+  cap as tall as the card; about 98 dp at font scale 1.3 against 249 dp. **The rule:** compact when the
+  tall card, measured with its plate or stripe and, in Cycling, its mute segment, would take more than 60 %
+  of the map's height between the top row and the Route sheet. The map's height changes only when the
+  chrome does, so the form never flips as the distance counts down; a banner appearing can flip it.
+- TalkBack reads it as one node with the sentence the voice would say ("In 150 m, turn left onto the red
+  Bike route"); it is not a live region, since the distance changes at every fix and the voice speaks.
+  The mute segment is a toggle: "Mute voice directions" / "Unmute voice directions".
+  In Hiking, which has no voice, the card is a polite live region that announces only when the next
+  Junction changes, never as the distance counts down.
+- Mock-ups: `captures/phase-7d/option-*.html` (gitignored): the three options, and `option-3b.html` with
+  the compact form and Hiking's card (the Trail's own symbol, white, colour, white; a Trail of none of the
+  five colours shows the map's grey).
+
+## 3. Junctions
+
+A **Junction** is a node of the network on the Route's line where three or more edges the Mode may ride
+meet (`Travel.allows` in `data/routes/Travel.kt`), at which the Route either turns or leaves the Bike route it is on. Read once,
+when the Route is planned or a leg back is, from `legs`: for each pair of consecutive steps, the node
+between them (`edgeTo` of the first), its degree over edges Cycling allows, and the bearings of the edge
+geometry 20 m before and 20 m after it.
+
+- **The turn** is the signed difference of those bearings: **straight** under 20°, **slight** 20°–45°,
+  a plain **turn** 45°–120°, **sharp** over 120°, each left or right. A straight Junction is a Junction
+  only when the Route leaves its Bike route there.
+- **Leaving the Bike route** at a node: no Bike route of the edge before is a Bike route of the edge
+  after, from the edge-to-Bike-routes index built once per network from `trails.edges`.
+- **The colour** spoken and shown is the marking colour of the edge after's Bike route that the Route
+  rides furthest from the node; one with no marking colour has none, and the call says "another Bike
+  route".
+- **In Hiking** the same, over the edges Hiking allows and the Trails: a Junction is where the Route turns
+  or leaves the Trail it is on, and the card shows the Trail's colour. The thresholds are the same until a
+  hike (R8) says otherwise.
+- **Where on the line**: the node's position is matched to the nearest line sample at or after the
+  previous Junction's, so each Junction has a metre on the line that Progress can be compared with. The
+  planner keeps the node's line index instead if matching proves fragile (a test decides).
+- `junctionsOf(planned, network)` in `data/routes/Junctions.kt`, a pure function with unit tests over a
+  small hand-built network: a T, a fork, a crossroads, a straight node where the Bike route changes, a
+  degree-2 node where the surface changes (not a Junction), and an out-and-back over the same node.
+
+The thresholds (20 m, 20°, 45°, 120°) are provisional; the replayed rides (R2) and a real one (R6) set
+them.
+
+## 4. The voice
+
+**The engine.** `android.speech.tts.TextToSpeech` with the default engine, which runs in its own app.
+Kozica asks it for a `Voice` in the app's language (the per-app locale, else the system's) whose
+`isNetworkConnectionRequired()` is false and whose features do not include
+`KEY_FEATURE_NETWORK_SYNTHESIS`, and passes `KEY_FEATURE_NETWORK_SYNTHESIS = false` with every
+utterance. No such voice, or no engine: the voice is unavailable (below). The manifest's `<queries>`
+gains `android.intent.action.TTS_SERVICE`, which Android 11+ needs for the engine to be visible.
+
+**When it is unavailable**, the Settings switch reads "No offline voice in Polish on this phone" (in
+the app's language) with an **"Install a voice"** button that opens the system's text-to-speech
+settings (`TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA`, else `com.android.settings.TTS_SETTINGS`). The card
+still works. It is checked again each time Following starts.
+
+**The audio.** `AudioAttributes` with `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE` and
+`CONTENT_TYPE_SPEECH`; audio focus `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` for each utterance, released
+when it is done, so music and podcasts get quieter and come back. A call in progress gets no
+announcement (focus refused).
+
+**What it says** (English copy; Polish and the rest translated from it per
+[`translator-brief.md`](translator-brief.md), gender-neutral, Polish plurals per CLDR):
+
+| When | Says |
+| --- | --- |
+| About 150 m before a Junction | "In 150 metres, turn left onto the red Bike route" ("…MTB route" for one) · "…, bear right" (slight) · "…, turn sharp left" · "…, go straight on, leaving the Bike route" · "…, turn left onto another Bike route" (no colour) |
+| About 30 m before it | "Turn left now onto the red Bike route" · "Bear right now" · … |
+| The next Junction under 60 m after this one, at the 30 m call | "Turn left now, then right" |
+| The leaving rule fires | "You've left the Route" (once until back) |
+| Progress moves again after leaving | "Back on the Route" |
+| A leg back is planned and followed | its Junctions as above, then "Back on the Route" |
+| Progress passes a via point with a name | "Reached Przełęcz Salmopolska" |
+| The end | "You've arrived", and Following ends as it does today |
+
+- **The distances** are along the line from Progress to the Junction. Each call is spoken once per
+  Junction. Following that starts within 150 m of one skips its first call; one within 30 m is not
+  announced at all. The spoken distance is rounded to 10 m.
+- **A via point with no name** is skipped: coordinates read aloud help nobody.
+- **The leaving rule** stays 40 m for 30 s until a real ride (R6) says otherwise; it changes only by that
+  reading, as 7b wrote.
+- **The mute segment** on the card silences everything until Stop or the end; the next Follow speaks again.
+
+Settings gains **"Voice directions"**, on by default, with "Spoken at junctions while following a Route
+in Cycling. Uses the phone's own voice, with no connection." beneath it.
+
+**ADR-0008's amendment**, in this phase's planning pull request: the voice is the system's TTS engine, a
+separate app; Kozica sends it only the sentence to speak and asks only for an offline voice, so nothing
+of the user's leaves the phone through it, and a phone with only online voices gets none.
+
+## 5. With the screen off (checkpoint C)
+
+While a recording runs in Cycling and a Route is Followed, Following lives in `RecordingService`: it is
+handed the `FollowedLine` and feeds it each of its own fixes, and the voice speaks from there. The map's
+`ViewModel` reads Progress, leaving and the leg back from the service while it is bound, instead of
+feeding fixes itself, so there is one Following, not two. Stop, or the end of the recording, hands it back
+to the screen.
+
+- The service's fix interval is 5 s (7c's verdict 1); at 20 km/h that is 28 m between fixes, so the 30 m
+  call may come one fix late. The service asks for fixes every 2 s while a Route is Followed in Cycling,
+  and goes back to 5 s otherwise; the Track keeps its own 5 s and 5 m filter. R5 reads the battery
+  cost.
+- A leg back asked for on the screen is planned in the service; with the screen off none is planned, and
+  the voice says "You've left the Route" and nothing more until the user looks.
+- The followed Route still survives a closed app through `AppPreferences.followedRoute`, as in 6b.
+- On HyperOS the service needs autostart and the battery exemption as phase 6's recording does; nothing
+  new is asked.
+
+## 6. Sharp-bend warnings (checkpoint D)
+
+From the Route's own line, since OpenStreetMap marks almost no bends off roads
+([`cycling-research.md`](cycling-research.md) § 3): a **sharp bend** is a stretch of the line where the
+bearing turns 60° or more within 25 m, on a descent of 6 % or more over the 100 m before it, and not at
+a Junction (a Junction's call covers it). `bendsOf(planned)` in `data/routes/Bends.kt`, pure, with tests.
+
+Spoken once, about 50 m before: "Sharp bend left in 50 metres". Shown on the card as the bend's arrow with
+"Bend" when it is nearer than the next Junction.
+
+Settings gains **"Sharp-bend warnings"**, off by default, marked experimental: "Experimental. From the
+map's shape, which is drawn roughly off roads: expect warnings where there is no bend, and silence at
+some that are." Its thresholds are provisional; real rides (R7) set them, and a reading that warns more
+often wrongly than rightly keeps it off by default.
+
+---
+
+## Tests
+
+- `JunctionsTest` (§ 3), `BendsTest` (§ 6): pure, over hand-built networks and lines.
+- `AnnouncementsTest`: from a Route's Junctions, via points and a sequence of Progress values, which
+  sentences are due and when; each once; the 150 m call skipped inside 150 m; "then" under 60 m; leaving
+  once until back; arrival last.
+- `OfflineVoiceTest`: the voice chooser refuses a voice that needs the network and one in another
+  language, against a fake engine.
+- `TranslationTest` holds the plurals of the spoken distances in every shipped language.
+
+## Readings
+
+`PLAN.md` rule 3. The emulator reads the card and the sentences (logged under `KozicaVoice` with their
+metre on the line); a real ride decides the thresholds.
+
+| # | Reading | Command | Result |
+| --- | --- | --- | --- |
+| R1 | The screen stays on while Following and Recording in Cycling, not in Hiking, not after Stop, not with the switch off | `adb shell dumpsys window` (`FLAG_KEEP_SCREEN_ON`), emulator | |
+| R2 | Junctions on five replayed Routes over Beskidy Zachodnie's Bike routes: every turn found, no straight node called, colours right | `RouteReceiver` + `logcat -s KozicaVoice`, emulator; screencaps of the card | |
+| R3 | The voice in airplane mode with an offline Polish voice: each sentence of § 4 spoken, music ducked | test phone, a replayed ride | |
+| R4 | No offline voice: the switch says so, "Install a voice" opens the system's settings, the card still works | emulator with the voice data removed | |
+| R5 | The screen off while Recording: a replayed ride speaks with the screen locked; battery per hour at 2 s fixes | test phone, then the owner's phone (HyperOS, autostart read first) | |
+| R6 | A real ride: calls land before the turn at riding speed, no false Junctions, the leaving rule at speed | the owner's phone, a Followed Route on a bike | |
+| R7 | Sharp-bend warnings on real descents: right, wrong, missed | the owner's phone, the switch on | |
+| R8 | The card in Hiking on a real hike: Junctions where the signposts are, no straight node shown, colours right | the owner's phone, a Followed Route on foot | |
+
+## Known gaps, deliberately
+
+- **A road on no Bike route is no Junction** (*Not in*). The card and the voice say nothing where it
+  crosses.
+- **The colour is the Bike route's, not the paint on the post.** Where OSM's `colour` differs from the
+  marking on the ground, the voice is wrong in the way the map is.
+- **With the screen off, no leg back is planned** (§ 5).
+- **A Junction matched to the wrong line index** on an out-and-back over the same node would be called
+  twice or at the wrong pass; `JunctionsTest` covers the out-and-back, and the planner keeps indices if it
+  fails.

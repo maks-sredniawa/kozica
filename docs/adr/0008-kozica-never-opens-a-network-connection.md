@@ -86,3 +86,14 @@ rescue number in the dialler, the rescue app or its Play page, the avalanche bul
 weather in the browser. **No country is chosen by the user's position**: a fix can be missing, stale
 or beside the border, and a wrong guess hands a hiker the wrong number. Nothing is dialled by the app;
 `ACTION_DIAL` types the number and the user places the call, so no `CALL_PHONE` is asked for.
+
+## Amendment — 2026-11-29: the voice is the phone's, and offline only
+
+Phase 7d speaks directions while Following in Cycling ([`phase-7d.md`](../phase-7d.md) § 4). The voice
+is Android's text-to-speech engine, a separate app the user chose, as the dialler and the browser are
+for the hand-offs: Kozica sends it the sentence to speak and nothing else. Some engines synthesise
+online, so Kozica asks only for a voice whose `isNetworkConnectionRequired()` is false and passes
+`KEY_FEATURE_NETWORK_SYNTHESIS = false` with every sentence. **A phone with no offline voice in the
+app's language gets no voice**, and a button to install one: not an online voice, and not another
+language's. The manifest gains only the `TTS_SERVICE` entry in `<queries>`, which makes the engine
+visible; no permission is added, and `aab-permissions.py` still holds the line.

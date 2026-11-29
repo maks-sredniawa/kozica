@@ -147,6 +147,20 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [x] **Read full screen** (R5, checkpoint B) in Hiking, Following and Recording, with Back leaving it.
       2026-11-29 on `pixel-api37`: [`phase-6d.md`](phase-6d.md) R5.
 
+## Phase 7d — following a ride
+
+- [x] **Pick the junction card by eye** ([`phase-7d.md`](phase-7d.md) § 2): the cue card, its compact
+      form and Hiking's card, picked by the owner on 2026-11-29.
+- [ ] **Read Junctions on replayed Routes** (R2) and set § 3's thresholds by them.
+- [ ] **Read the voice offline on the test phone** (R3, R4): airplane mode, each sentence, music ducked,
+      and a phone with no offline voice.
+- [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
+      phone with autostart read first; battery per hour at 2 s fixes.
+- [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
+      rule at riding speed. Change 40 m / 30 s only by this reading.
+- [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
+- [ ] **Read the card on a real hike** (R8): Junctions where the signposts are, colours right.
+
 ## Standing checks that never close
 
 - [ ] **Every release: run the artifact checks on the built AAB**, not on the source.
