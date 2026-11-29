@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.2](https://github.com/maks-sredniawa/kozica/compare/v0.22.1...v0.22.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* arm or cancel auto-resume at once when its switch flips during a pause ([1ac89dd](https://github.com/maks-sredniawa/kozica/commit/1ac89dd795b0ce929da0c0bb72cf0f4c49732f2f))
+* tell a paused recording to tap Resume when auto-resume is off ([1b520a2](https://github.com/maks-sredniawa/kozica/commit/1b520a2fcd93d714542f35586b6532b11181c6eb))
+
 ## [0.22.1](https://github.com/maks-sredniawa/kozica/compare/v0.22.0...v0.22.1) (2026-11-29)
 
 
