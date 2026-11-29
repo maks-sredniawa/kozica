@@ -274,9 +274,10 @@ cancelled at Resume and Stop. When it fires, the recording resumes and the notif
 silently (§ 2's channel). A wrong resume records a few extra metres; a missed one loses a stretch
 nobody can get back, so it resumes rather than asks.
 
-**A Settings switch turns it on**, off by default since 2026-11-29: on the owner's first real hike it
-fired two minutes after a Pause at the summit, and the rest there recorded GPS jitter as walking. On a phone without the sensor the switch is not shown, and the pause screen says resuming is
-by hand.
+**A Settings switch turns it on**, off by default since 2026-11-29: on the owner's first real hike
+it fired two minutes after a Pause at the summit, and the rest there recorded GPS jitter as walking.
+On a phone without the sensor the switch is not shown, and the pause screen says resuming is by
+hand.
 
 **A forgotten pause** stays paused: nothing resumes on a timer and nothing reminds, since nothing is
 scheduled. The recording bar is the reminder, and the notification where it shows: from API 34 the
