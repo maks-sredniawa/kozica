@@ -20,6 +20,9 @@ class JunctionsTest {
     private val mtb = 5L
     private val redTrail = 10L
     private val yellowTrail = 11L
+    private val firstSection = 20L
+    private val nextSection = 21L
+    private val withSections = 30L
 
     private val bikeColours =
         mapOf(
@@ -28,6 +31,8 @@ class JunctionsTest {
             green to TrailColour.GREEN,
             unmarked to TrailColour.OTHER,
             mtb to TrailColour.BLACK,
+            firstSection to TrailColour.RED,
+            nextSection to TrailColour.RED,
         )
     private val trailColours = mapOf(redTrail to TrailColour.RED, yellowTrail to TrailColour.YELLOW)
 
@@ -47,6 +52,7 @@ class JunctionsTest {
             routesOfEdge = { network.routes[it] },
             colourOf = if (mode == Mode.CYCLING) bikeColours::get else trailColours::get,
             isMtb = { it == mtb },
+            wholeOf = { if (it == firstSection || it == nextSection) withSections else it },
         )
     }
 
@@ -136,6 +142,36 @@ class JunctionsTest {
         assertEquals(Turn.STRAIGHT, junction.turn)
         assertTrue(junction.leaves)
         assertEquals(Marking(TrailColour.BLUE), junction.onto)
+    }
+
+    @Test
+    fun `straight on into the next Section of the same Bike route is no Junction`() {
+        val network =
+            cross(
+                south = longArrayOf(firstSection),
+                west = null,
+                east = longArrayOf(blue),
+                north = longArrayOf(nextSection),
+            )
+
+        assertTrue(junctions(network, s, x).isEmpty())
+    }
+
+    @Test
+    fun `straight on from a Section onto a different Bike route is leaving`() {
+        val network =
+            cross(
+                south = longArrayOf(firstSection),
+                west = null,
+                east = longArrayOf(nextSection),
+                north = longArrayOf(green),
+            )
+
+        val junction = junctions(network, s, x).single()
+
+        assertEquals(Turn.STRAIGHT, junction.turn)
+        assertTrue(junction.leaves)
+        assertEquals(Marking(TrailColour.GREEN), junction.onto)
     }
 
     @Test
