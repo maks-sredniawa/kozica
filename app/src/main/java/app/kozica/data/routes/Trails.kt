@@ -196,6 +196,51 @@ class EdgeRoutes(
     operator fun get(edge: Int): LongArray = routes.copyOfRange(start[edge], start[edge + 1])
 }
 
+/** A point on an edge's line. */
+data class EdgePoint(
+    val latitude: Double,
+    val longitude: Double,
+    val heightMetres: Double,
+)
+
+/** The step's stretch of its edge's line in walking order, its two ends interpolated. */
+fun TrailNetwork.stepPoints(step: Step): List<EdgePoint> {
+    val first = edgeFirstPoint[step.edge]
+    val along = along(step.edge)
+    val total = along.last()
+    val low = minOf(step.from, step.to) * total
+    val high = maxOf(step.from, step.to) * total
+    val inside = along.indices.filter { along[it] > low && along[it] < high }
+    val between =
+        (if (step.forward) inside else inside.reversed()).map { k ->
+            EdgePoint(pointLat[first + k] * 1e-7, pointLon[first + k] * 1e-7, pointHeight[first + k] / 10.0)
+        }
+    return listOf(pointAt(step.edge, along, step.from * total)) + between +
+        listOf(pointAt(step.edge, along, step.to * total))
+}
+
+/** The point [metres] along [edge], whose [along] is `along(edge)`. */
+internal fun TrailNetwork.pointAt(
+    edge: Int,
+    along: DoubleArray,
+    metres: Double,
+): EdgePoint {
+    val first = edgeFirstPoint[edge]
+    val k = (1 until along.size).firstOrNull { along[it] >= metres } ?: (along.size - 1)
+    val span = along[k] - along[k - 1]
+    val t = if (span == 0.0) 0.0 else ((metres - along[k - 1]) / span).coerceIn(0.0, 1.0)
+
+    fun lerp(
+        a: Number,
+        b: Number,
+    ) = a.toDouble() + (b.toDouble() - a.toDouble()) * t
+    return EdgePoint(
+        lerp(pointLat[first + k - 1], pointLat[first + k]) * 1e-7,
+        lerp(pointLon[first + k - 1], pointLon[first + k]) * 1e-7,
+        lerp(pointHeight[first + k - 1], pointHeight[first + k]) / 10.0,
+    )
+}
+
 /** The walk's points in order, every point of every edge, its first point dropped where it joins the edge before. */
 fun TrailNetwork.walkLine(steps: IntArray): List<TrailPoint> {
     val line = mutableListOf<TrailPoint>()

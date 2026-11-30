@@ -171,33 +171,9 @@ private class LegWalk(
 
     init {
         for ((k, step) in steps.withIndex()) {
-            val first = network.edgeFirstPoint[step.edge]
-            val along = network.along(step.edge)
-            val total = along.last()
-            val low = minOf(step.from, step.to) * total
-            val high = maxOf(step.from, step.to) * total
-            val inside = along.indices.filter { along[it] > low && along[it] < high }
-            add(network, first, along, step.from * total)
-            for (i in if (step.forward) inside else inside.reversed()) {
-                add(network.pointLat[first + i] * 1e-7, network.pointLon[first + i] * 1e-7)
-            }
-            add(network, first, along, step.to * total)
+            for (point in network.stepPoints(step)) add(point.latitude, point.longitude)
             boundary[k] = metres.last()
         }
-    }
-
-    private fun add(
-        network: TrailNetwork,
-        first: Int,
-        along: DoubleArray,
-        at: Double,
-    ) {
-        val k = (1 until along.size).firstOrNull { along[it] >= at } ?: (along.size - 1)
-        val span = along[k] - along[k - 1]
-        val t = if (span == 0.0) 0.0 else ((at - along[k - 1]) / span).coerceIn(0.0, 1.0)
-        val lat = network.pointLat[first + k - 1] + (network.pointLat[first + k] - network.pointLat[first + k - 1]) * t
-        val lon = network.pointLon[first + k - 1] + (network.pointLon[first + k] - network.pointLon[first + k - 1]) * t
-        add(lat * 1e-7, lon * 1e-7)
     }
 
     private fun add(

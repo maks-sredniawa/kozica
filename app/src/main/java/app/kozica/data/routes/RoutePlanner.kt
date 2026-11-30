@@ -209,55 +209,19 @@ class RoutePlanner(
             network.edgeMtbUphill[edge].toInt(),
         )
 
-    /** The step's stretch of its edge's line, in walking order, ends interpolated. */
     private fun walk(
         step: Step,
         line: MutableList<RouteSample>,
         ride: RideWay?,
     ) {
-        val first = network.edgeFirstPoint[step.edge]
-        val along = network.along(step.edge)
-        val total = along.last()
-        val (low, high) = if (step.forward) step.from to step.to else step.to to step.from
-        val inside = along.indices.filter { along[it] > low * total && along[it] < high * total }
-        val start = sampleAt(first, along, step.from * total)
-        val end = sampleAt(first, along, step.to * total)
-        val between =
-            (if (step.forward) inside else inside.reversed()).map { k ->
-                Triple(
-                    network.pointLat[first + k] * 1e-7,
-                    network.pointLon[first + k] * 1e-7,
-                    network.pointHeight[first + k] / 10.0,
-                )
-            }
-        for ((lat, lon, height) in listOf(start) + between + listOf(end)) {
-            line.join(lat, lon, height, Approach.TRAIL, ride)
+        for (point in network.stepPoints(step)) {
+            line.join(point.latitude, point.longitude, point.heightMetres, Approach.TRAIL, ride)
         }
-    }
-
-    private fun sampleAt(
-        first: Int,
-        along: DoubleArray,
-        metres: Double,
-    ): Triple<Double, Double, Double> {
-        val k = (1 until along.size).firstOrNull { along[it] >= metres } ?: (along.size - 1)
-        val span = along[k] - along[k - 1]
-        val t = if (span == 0.0) 0.0 else ((metres - along[k - 1]) / span).coerceIn(0.0, 1.0)
-
-        fun lerp(
-            a: Number,
-            b: Number,
-        ) = a.toDouble() + (b.toDouble() - a.toDouble()) * t
-        return Triple(
-            lerp(network.pointLat[first + k - 1], network.pointLat[first + k]) * 1e-7,
-            lerp(network.pointLon[first + k - 1], network.pointLon[first + k]) * 1e-7,
-            lerp(network.pointHeight[first + k - 1], network.pointHeight[first + k]) / 10.0,
-        )
     }
 
     private fun heightAt(snap: Snap): Double {
         val along = network.along(snap.edge)
-        return sampleAt(network.edgeFirstPoint[snap.edge], along, snap.fraction * along.last()).third
+        return network.pointAt(snap.edge, along, snap.fraction * along.last()).heightMetres
     }
 
     /** Appends a vertex unless it is where the line already stands. */

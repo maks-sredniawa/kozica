@@ -120,4 +120,30 @@ class TrailNetworkTest {
     fun `no way to an island says so`() {
         assertNull(router.leg(49.0, 20.0, 49.2, 20.205))
     }
+
+    @Test
+    fun `a step's points are its stretch of the edge in walking order, the same either way`() {
+        val first = network.edgeFirstPoint[2]
+        val whole = network.stepPoints(Step(2, 0.0, 1.0))
+        assertEquals((0 until 3).map { network.pointLat[first + it] * 1e-7 }, whole.map { it.latitude })
+        assertEquals((0 until 3).map { network.pointLon[first + it] * 1e-7 }, whole.map { it.longitude })
+        assertEquals(whole.reversed(), network.stepPoints(Step(2, 1.0, 0.0)))
+
+        val along = network.along(2)
+        val middle = along[1] / along.last()
+        val part = network.stepPoints(Step(2, middle / 2, (1 + middle) / 2))
+        assertEquals(
+            listOf(
+                network.pointAt(2, along, along[1] / 2),
+                whole[1],
+                network.pointAt(
+                    2,
+                    along,
+                    (along[1] + along[2]) / 2,
+                ),
+            ),
+            part,
+        )
+        assertEquals(part.reversed(), network.stepPoints(Step(2, (1 + middle) / 2, middle / 2)))
+    }
 }
