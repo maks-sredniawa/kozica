@@ -54,8 +54,9 @@ import kotlin.math.roundToInt
 
 /**
  * docs/phase-7d.md § 2: the next Junction's arrow, distance and, where the Route leaves onto another Bike route
- * or Trail, its plate or stripe and colour word. Compact by [isCompact]; never taller than [room] pixels, the
- * space above the Record button's row, the compact card scrolling within it where even that is too tall.
+ * or Trail, its plate or stripe and colour word. Compact by [isCompact]; bounded by [heightBound] to [room] pixels,
+ * the space above the Record button's row and the full-screen button, the compact card scrolling within it where
+ * even that is too tall.
  */
 @Composable
 internal fun JunctionCard(
@@ -102,7 +103,12 @@ internal fun JunctionCard(
                 }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height } ?: 0
             }
         val compact = isCompact(tall, mapHeight, room, forced)
-        val bounded = if (mapHeight > 0) loose.copy(maxHeight = room.coerceIn(0, loose.maxHeight)) else loose
+        val bounded =
+            if (mapHeight > 0) {
+                loose.copy(maxHeight = heightBound(room, COMPACT_ROW.roundToPx(), loose.maxHeight))
+            } else {
+                loose
+            }
         val shown =
             subcompose(if (compact) Form.COMPACT else Form.TALL) {
                 if (compact) {
@@ -121,7 +127,7 @@ private enum class Form { PROBE, TALL, COMPACT }
 
 /**
  * docs/phase-7d.md § 2's rule: compact from [COMPACT_FONT_SCALE], or where the [tall] card would take over
- * [COMPACT_SHARE] of [mapHeight] or more than the [room] above the Record button's row. Before the map is first
+ * [COMPACT_SHARE] of [mapHeight] or more than the [room] above the bottom controls. Before the map is first
  * measured its height is 0, and the card would start compact for one frame.
  */
 internal fun isCompact(
@@ -130,6 +136,26 @@ internal fun isCompact(
     room: Int,
     forced: Boolean,
 ): Boolean = forced || mapHeight > 0 && (tall > mapHeight * COMPACT_SHARE || tall > room)
+
+/** Never under [least], one compact row, so where [room] is less the card scrolls rather than vanishes. */
+internal fun heightBound(
+    room: Int,
+    least: Int,
+    most: Int,
+): Int = room.coerceAtLeast(least).coerceAtMost(most)
+
+/**
+ * The pixels between [mapTop] and the highest of [controlTops] that has been placed, less [gap]; no bound while
+ * none has, as each starts at 0.
+ */
+internal fun roomAbove(
+    mapTop: Int,
+    gap: Int,
+    vararg controlTops: Int,
+): Int {
+    val placed = controlTops.filter { it > mapTop }
+    return placed.minOrNull()?.let { it - mapTop - gap } ?: Int.MAX_VALUE
+}
 
 private val EVERY_MARKING = TrailColour.entries.flatMap { listOf(Marking(it), Marking(it, mtb = true)) }
 
@@ -355,4 +381,5 @@ private const val ARROW_UNITS = 48f
 private const val ARROW_STROKE = 5.5f
 private val TALL_ARROW = 64.dp
 private val COMPACT_ARROW = 48.dp
+private val COMPACT_ROW = COMPACT_ARROW + Spacing.tight * 2
 private val TALL_LEAST_WIDTH = 112.dp
