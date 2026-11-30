@@ -140,9 +140,9 @@ one, "Voice directions" in § 4 and "Sharp-bend warnings" in § 6) and shows on 
 top, the Route sheet's head, a card): a card floating at the top start of the map, in the Mode switch's
 place, which Following already hides. It holds the next Junction's turn arrow (64 dp), the distance to it
 along the line, and, when the Route turns onto a different Bike route or Trail there, its marking: the
-Bike route sheet's plate (`BikeRoutePlate`, a coloured stripe on a light ground, `surfaceBright` in the dark
-theme) in Cycling or the Trail sheet's painted stripe (`TrailMark`) in Hiking, the shared components so the
-card matches the sheets, with the colour word beside it, so a black or yellow one reads in both themes and a colour-blind
+Bike route sheet's plate (`BikeRoutePlate`, a coloured stripe on the theme's `surfaceBright`, light in the
+light theme and dark in the dark) in Cycling or the Trail sheet's painted stripe (`TrailMark`, on the same
+ground) in Hiking, the shared components so the card matches the sheets, with the colour word beside it, so a black or yellow one reads in both themes and a colour-blind
 user still has the word. In Cycling a mute segment across the card's width (≥ 48 dp tall) silences the
 voice until Stop or the end of Following, and shows which it is by its icon, a speaker or a speaker
 crossed out, with its label, never by colour alone; Hiking has no voice and no segment. The Safety button keeps its place.
