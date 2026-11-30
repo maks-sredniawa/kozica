@@ -175,6 +175,21 @@ class JunctionsTest {
     }
 
     @Test
+    fun `ridden furthest sums a whole across its Sections`() {
+        val network =
+            cross(west = null, east = longArrayOf(green), north = longArrayOf(firstSection, blue)).apply {
+                val y = node(0.0, 400.0)
+                edge(x, y, TrailNetwork.SET_TOURING, longArrayOf(nextSection, blue))
+                edge(y, node(0.0, 600.0), TrailNetwork.SET_TOURING, longArrayOf(nextSection))
+            }
+
+        val junction = junctions(network, s, 6).single()
+
+        assertTrue(junction.leaves)
+        assertEquals(Marking(TrailColour.RED), junction.onto)
+    }
+
+    @Test
     fun `a Bike route with no marking colour is another, and an MTB route says so`() {
         assertEquals(Marking(TrailColour.OTHER), junctions(cross(east = longArrayOf(unmarked)), s, e).single().onto)
         assertEquals(
