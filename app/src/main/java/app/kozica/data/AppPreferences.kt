@@ -115,7 +115,6 @@ class AppPreferences(
     /** Whether the motion sensor resumes a paused recording (docs/phase-6.md § 3). */
     val autoResume: Flow<Boolean> = store.data.map { it[Keys.AUTO_RESUME] ?: false }
 
-    /** docs/phase-7d.md § 1: on until switched off. */
     val keepScreenOn: Flow<Boolean> = store.data.map { it[Keys.KEEP_SCREEN_ON] ?: true }
 
     /** Whether Record has asked for notifications, which it does once (docs/phase-6.md § 2). */

@@ -196,7 +196,6 @@ class EdgeRoutes(
     operator fun get(edge: Int): LongArray = routes.copyOfRange(start[edge], start[edge + 1])
 }
 
-/** A point on an edge's line. */
 data class EdgePoint(
     val latitude: Double,
     val longitude: Double,
