@@ -319,9 +319,17 @@ class AppContainer(
                 edgeRoutes::get,
                 colourOf = { index.bikeRoute(it)?.colour },
                 isMtb = { index.bikeRoute(it)?.kind == BikeRouteKind.MTB },
+                wholeOf = { index.bikeRoute(it)?.longDistanceId ?: it },
             )
         } else {
-            junctionsOf(planned, network, filter, edgeRoutes::get, colourOf = { index.trail(it)?.colour })
+            junctionsOf(
+                planned,
+                network,
+                filter,
+                edgeRoutes::get,
+                colourOf = { index.trail(it)?.colour },
+                wholeOf = { index.trail(it)?.longDistanceId ?: it },
+            )
         }
     }
 

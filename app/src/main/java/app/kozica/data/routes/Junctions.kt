@@ -26,7 +26,7 @@ data class Marking(
 /**
  * A Junction of docs/phase-7d.md § 3, [metres] along the Route's line.
  *
- * @param leaves whether no Bike route or Trail the Route was on goes on past [node].
+ * @param leaves whether no Bike route or Trail the Route was on, nor a Section of its whole, goes on past [node].
  * @param onto what it leaves onto, the one ridden furthest from [node]; null where it does not leave, or
  *   leaves onto none.
  */
@@ -41,7 +41,8 @@ data class Junction(
 /**
  * Every Junction of [planned], in order. [routesOfEdge] names every route on an edge, Trails and Bike routes
  * alike; [colourOf] is null for an id that is not the Route's Mode's, which is how the other Mode's routes on
- * a shared edge are left out of the leaving test.
+ * a shared edge are left out of the leaving test. [wholeOf] folds a Section to its Long-distance Trail or Bike
+ * route with Sections, so going on into the next Section is not leaving (docs/phase-7d.md § 3).
  */
 fun junctionsOf(
     planned: PlannedRoute,
@@ -50,11 +51,15 @@ fun junctionsOf(
     routesOfEdge: (Int) -> LongArray,
     colourOf: (Long) -> TrailColour?,
     isMtb: (Long) -> Boolean = { false },
+    wholeOf: (Long) -> Long = { it },
 ): List<Junction> {
     val travel = Travel(network, planned.mode, filter)
     val colours = HashMap<Long, TrailColour?>()
+    val wholes = HashMap<Long, Long>()
 
     fun routes(edge: Int): List<Long> = routesOfEdge(edge).filter { colours.getOrPut(it) { colourOf(it) } != null }
+
+    fun whole(id: Long): Long = wholes.getOrPut(id) { wholeOf(id) }
 
     val junctions = mutableListOf<Junction>()
     var matched = -1
@@ -71,12 +76,13 @@ fun junctionsOf(
             val turn = turnOf(walk.bearing(at - BEARING_REACH_METRES, at), walk.bearing(at, at + BEARING_REACH_METRES))
             val wasOn = routes(before.edge)
             val nowOn = routes(after.edge)
-            val leaves = wasOn.isNotEmpty() && wasOn.none { it in nowOn }
+            val wholesNowOn = nowOn.mapTo(HashSet(), ::whole)
+            val leaves = wasOn.isNotEmpty() && wasOn.none { whole(it) in wholesNowOn }
             if (turn == Turn.STRAIGHT && !leaves) continue
             val onto =
                 if (leaves) {
                     nowOn
-                        .maxByOrNull { id -> riddenOn(network, steps, k + 1, id, routesOfEdge) }
+                        .maxByOrNull { id -> riddenOn(network, steps, k + 1, whole(id), routesOfEdge, ::whole) }
                         ?.let { Marking(colours[it] ?: TrailColour.OTHER, isMtb(it)) }
                 } else {
                     null
@@ -110,18 +116,19 @@ private fun degree(
     (network.adjacencyStart[node] until network.adjacencyStart[node + 1])
         .count { travel.allows(network.adjacentEdges[it]) }
 
-/** Metres the Route stays on route [id] from step [from] of its leg. */
+/** Metres the Route stays on [whole], any of its Sections, from step [from] of its leg. */
 private fun riddenOn(
     network: TrailNetwork,
     steps: List<Step>,
     from: Int,
-    id: Long,
+    whole: Long,
     routesOfEdge: (Int) -> LongArray,
+    wholeOf: (Long) -> Long,
 ): Double {
     var metres = 0.0
     for (k in from until steps.size) {
         val step = steps[k]
-        if (id !in routesOfEdge(step.edge)) break
+        if (routesOfEdge(step.edge).none { wholeOf(it) == whole }) break
         metres += abs(step.to - step.from) * network.edgeLength[step.edge]
     }
     return metres
