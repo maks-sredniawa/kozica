@@ -317,11 +317,11 @@ fun MapScreen(
     var searchRowHeight by remember { mutableIntStateOf(0) }
     var mapTop by remember { mutableIntStateOf(0) }
     var recordRowTop by remember { mutableIntStateOf(0) }
+    var fullScreenTop by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val compassRim = with(density) { CompassDrawable.RIM.roundToPx() }
     val gap = with(density) { Spacing.tight.roundToPx() }
-    // Before the Record button's row is first placed there is no bound.
-    val aboveRecord = if (recordRowTop > mapTop) recordRowTop - mapTop - gap else Int.MAX_VALUE
+    val aboveControls = roomAbove(mapTop, gap, recordRowTop, fullScreenTop)
     var mapBearing by remember { mutableDoubleStateOf(0.0) }
     val focus = LocalFocusManager.current
     val trailTouchPx = with(density) { TRAIL_TOUCH_RADIUS.toPx() }
@@ -805,7 +805,7 @@ fun MapScreen(
                             Row(Modifier.padding(Spacing.tight)) {
                                 Box(Modifier.weight(1f)) {
                                     nextJunction?.let {
-                                        JunctionCard(it, state.route.mode, mapHeight, aboveRecord - gap)
+                                        JunctionCard(it, state.route.mode, mapHeight, aboveControls - gap)
                                     }
                                 }
                                 SafetyButton(onOpenSafety)
@@ -843,7 +843,7 @@ fun MapScreen(
                                 nextJunction,
                                 state.route.mode,
                                 mapHeight - searchRowHeight,
-                                aboveRecord - searchRowHeight,
+                                aboveControls - searchRowHeight,
                                 Modifier.padding(horizontal = Spacing.tight),
                             )
                         }
@@ -943,7 +943,11 @@ fun MapScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.tight),
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(Spacing.tight),
                 ) {
-                    FullScreenButton(fullScreen, onClick = { onFullScreen(!fullScreen) })
+                    FullScreenButton(
+                        fullScreen,
+                        onClick = { onFullScreen(!fullScreen) },
+                        modifier = Modifier.onGloballyPositioned { fullScreenTop = it.positionInRoot().y.toInt() },
+                    )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier =
@@ -1526,8 +1530,9 @@ private fun SafetyButton(
 private fun FullScreenButton(
     fullScreen: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    FilledTonalIconButton(onClick = onClick) {
+    FilledTonalIconButton(onClick = onClick, modifier = modifier) {
         Icon(
             painterResource(if (fullScreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen),
             contentDescription =
