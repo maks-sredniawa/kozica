@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,14 +54,15 @@ import kotlin.math.roundToInt
 
 /**
  * docs/phase-7d.md § 2: the next Junction's arrow, distance and, where the Route leaves onto another Bike route
- * or Trail, its plate or stripe and colour word. Compact where the tall card would take over [COMPACT_SHARE] of
- * [mapHeight] pixels, and always from [COMPACT_FONT_SCALE].
+ * or Trail, its plate or stripe and colour word. Compact by [isCompact]; never taller than [room] pixels, the
+ * space above the Record button's row, the compact card scrolling within it where even that is too tall.
  */
 @Composable
 internal fun JunctionCard(
     next: NextJunction,
     mode: Mode,
     mapHeight: Int,
+    room: Int,
     modifier: Modifier = Modifier,
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -87,17 +90,19 @@ internal fun JunctionCard(
 
     SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val compact =
-            forced ||
-                // Before the map is first measured its height is 0, and the card would start compact for one frame.
-                mapHeight > 0 &&
+        val tall =
+            if (forced || mapHeight <= 0) {
+                0
+            } else {
                 // Measured with the word that wraps tallest, so the form does not change with the next Junction.
                 subcompose(Form.PROBE) {
                     for (probe in everyWord) {
                         TallCard(junction.turn, distance, STAND_IN, probe, mode, Modifier.clearAndSetSemantics {})
                     }
-                }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height }
-                    .let { (it ?: 0) > mapHeight * COMPACT_SHARE }
+                }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height } ?: 0
+            }
+        val compact = isCompact(tall, mapHeight, room, forced)
+        val bounded = if (mapHeight > 0) loose.copy(maxHeight = room.coerceIn(0, loose.maxHeight)) else loose
         val shown =
             subcompose(if (compact) Form.COMPACT else Form.TALL) {
                 if (compact) {
@@ -105,7 +110,7 @@ internal fun JunctionCard(
                 } else {
                     TallCard(junction.turn, distance, junction.onto, word, mode, described)
                 }
-            }.map { it.measure(loose) }
+            }.map { it.measure(bounded) }
         layout(shown.maxOfOrNull { it.width } ?: 0, shown.maxOfOrNull { it.height } ?: 0) {
             shown.forEach { it.place(0, 0) }
         }
@@ -113,6 +118,18 @@ internal fun JunctionCard(
 }
 
 private enum class Form { PROBE, TALL, COMPACT }
+
+/**
+ * docs/phase-7d.md § 2's rule: compact from [COMPACT_FONT_SCALE], or where the [tall] card would take over
+ * [COMPACT_SHARE] of [mapHeight] or more than the [room] above the Record button's row. Before the map is first
+ * measured its height is 0, and the card would start compact for one frame.
+ */
+internal fun isCompact(
+    tall: Int,
+    mapHeight: Int,
+    room: Int,
+    forced: Boolean,
+): Boolean = forced || mapHeight > 0 && (tall > mapHeight * COMPACT_SHARE || tall > room)
 
 private val EVERY_MARKING = TrailColour.entries.flatMap { listOf(Marking(it), Marking(it, mtb = true)) }
 
@@ -167,7 +184,7 @@ private fun CompactCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.snug),
             modifier =
-                Modifier.padding(
+                Modifier.verticalScroll(rememberScrollState()).padding(
                     start = Spacing.snug,
                     end = Spacing.base,
                     top = Spacing.tight,
