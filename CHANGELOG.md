@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.25.0](https://github.com/maks-sredniawa/kozica/compare/v0.24.1...v0.25.0) (2026-11-30)
+
+
+### Features
+
+* show the next Junction while Following and keep the screen on while riding ([01a1452](https://github.com/maks-sredniawa/kozica/commit/01a1452f32066e224c7c6e497500059f38e7a5fc))
+
+
+### Bug Fixes
+
+* bound the junction card above the full-screen button too, and never under one compact row ([51f89e0](https://github.com/maks-sredniawa/kozica/commit/51f89e026f1ae81e0885655b878a8c4ff9623fdf))
+* keep the junction card above the Record button's row ([c73f741](https://github.com/maks-sredniawa/kozica/commit/c73f741c485c446b22d34d4a2c60dbededcf7d99))
+* treat going on into the next Section of the same whole as staying on the route ([88e8d0f](https://github.com/maks-sredniawa/kozica/commit/88e8d0f48d0dfee6504b9908d24f6814c5fd1566))
+* wrap the junction card's colour word and size its compact probe by the tallest word ([69dcf36](https://github.com/maks-sredniawa/kozica/commit/69dcf36aebf0de3bb1c91bd459038e71fd78d08e))
+
 ## [0.24.1](https://github.com/maks-sredniawa/kozica/compare/v0.24.0...v0.24.1) (2026-11-29)
 
 
