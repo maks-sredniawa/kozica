@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -83,6 +83,7 @@ internal fun JunctionCard(
             if (live) liveRegion = LiveRegionMode.Polite
         }
     val forced = LocalDensity.current.fontScale >= COMPACT_FONT_SCALE
+    val everyWord = EVERY_MARKING.map { markingWord(it, mode) }.distinct()
 
     SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
@@ -90,8 +91,11 @@ internal fun JunctionCard(
             forced ||
                 // Before the map is first measured its height is 0, and the card would start compact for one frame.
                 mapHeight > 0 &&
+                // Measured with the word that wraps tallest, so the form does not change with the next Junction.
                 subcompose(Form.PROBE) {
-                    TallCard(junction, mode, distance, word, Modifier.clearAndSetSemantics {})
+                    for (probe in everyWord) {
+                        TallCard(junction.turn, distance, STAND_IN, probe, mode, Modifier.clearAndSetSemantics {})
+                    }
                 }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height }
                     .let { (it ?: 0) > mapHeight * COMPACT_SHARE }
         val shown =
@@ -99,7 +103,7 @@ internal fun JunctionCard(
                 if (compact) {
                     CompactCard(junction, mode, distance, word, described)
                 } else {
-                    TallCard(junction, mode, distance, word, described)
+                    TallCard(junction.turn, distance, junction.onto, word, mode, described)
                 }
             }.map { it.measure(loose) }
         layout(shown.maxOfOrNull { it.width } ?: 0, shown.maxOfOrNull { it.height } ?: 0) {
@@ -110,12 +114,18 @@ internal fun JunctionCard(
 
 private enum class Form { PROBE, TALL, COMPACT }
 
+private val EVERY_MARKING = TrailColour.entries.flatMap { listOf(Marking(it), Marking(it, mtb = true)) }
+
+/** Every plate and stripe is as tall as this one. */
+private val STAND_IN = Marking(TrailColour.OTHER)
+
 @Composable
 private fun TallCard(
-    junction: Junction,
-    mode: Mode,
+    turn: Turn,
     distance: String,
+    onto: Marking?,
     word: String?,
+    mode: Mode,
     modifier: Modifier,
 ) {
     CardSurface(modifier) {
@@ -127,9 +137,8 @@ private fun TallCard(
                         min = TALL_LEAST_WIDTH,
                     ).padding(horizontal = Spacing.base, vertical = Spacing.snug),
         ) {
-            TurnArrow(junction.turn, TALL_ARROW)
+            TurnArrow(turn, TALL_ARROW)
             DistanceText(distance)
-            val onto = junction.onto
             if (onto != null && word != null) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -137,12 +146,7 @@ private fun TallCard(
                     modifier = Modifier.padding(top = Spacing.hair),
                 ) {
                     MarkingSymbol(onto, mode)
-                    Text(
-                        word,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(word, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
         }
