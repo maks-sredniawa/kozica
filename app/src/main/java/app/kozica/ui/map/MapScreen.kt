@@ -71,7 +71,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -313,8 +315,13 @@ fun MapScreen(
     var mapHeight by remember { mutableIntStateOf(0) }
     var rowsHeight by remember { mutableIntStateOf(0) }
     var searchRowHeight by remember { mutableIntStateOf(0) }
+    var mapTop by remember { mutableIntStateOf(0) }
+    var recordRowTop by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val compassRim = with(density) { CompassDrawable.RIM.roundToPx() }
+    val gap = with(density) { Spacing.tight.roundToPx() }
+    // Before the Record button's row is first placed there is no bound.
+    val aboveRecord = if (recordRowTop > mapTop) recordRowTop - mapTop - gap else Int.MAX_VALUE
     var mapBearing by remember { mutableDoubleStateOf(0.0) }
     val focus = LocalFocusManager.current
     val trailTouchPx = with(density) { TRAIL_TOUCH_RADIUS.toPx() }
@@ -776,7 +783,13 @@ fun MapScreen(
         // A share of the height rather than a fixed one, so landscape and a large font still leave the map.
         val sheetHeight = maxHeight / 2
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { mapHeight = it.height }) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .onSizeChanged { mapHeight = it.height }
+                    .onGloballyPositioned { mapTop = it.positionInRoot().y.toInt() },
+            ) {
                 AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
                 // Above the position button, which search results reach down over.
                 Column(
@@ -791,7 +804,9 @@ fun MapScreen(
                         if (fullScreen) {
                             Row(Modifier.padding(Spacing.tight)) {
                                 Box(Modifier.weight(1f)) {
-                                    nextJunction?.let { JunctionCard(it, state.route.mode, mapHeight) }
+                                    nextJunction?.let {
+                                        JunctionCard(it, state.route.mode, mapHeight, aboveRecord - gap)
+                                    }
                                 }
                                 SafetyButton(onOpenSafety)
                             }
@@ -828,6 +843,7 @@ fun MapScreen(
                                 nextJunction,
                                 state.route.mode,
                                 mapHeight - searchRowHeight,
+                                aboveRecord - searchRowHeight,
                                 Modifier.padding(horizontal = Spacing.tight),
                             )
                         }
@@ -928,7 +944,13 @@ fun MapScreen(
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(Spacing.tight),
                 ) {
                     FullScreenButton(fullScreen, onClick = { onFullScreen(!fullScreen) })
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .onGloballyPositioned { recordRowTop = it.positionInRoot().y.toInt() },
+                    ) {
                         if (state.recording == null) {
                             val recordDescription = stringResource(state.mode.recordName)
                             FilledTonalButton(
