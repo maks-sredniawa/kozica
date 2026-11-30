@@ -151,15 +151,19 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 
 - [x] **Pick the junction card by eye** ([`phase-7d.md`](phase-7d.md) § 2): the cue card, its compact
       form and Hiking's card, picked by the owner on 2026-11-29.
-- [ ] **Read the screen kept on** (R1, checkpoint A) on an emulator with `dumpsys window`: on while
-      Following and Recording in Cycling, off in Hiking, after Stop and with the switch off.
+- [x] **Read the screen kept on** (R1, checkpoint A) on an emulator with `dumpsys window`: on while
+      Following and Recording in Cycling, off in Hiking, after Stop and with the switch off. Passed
+      2026-11-30 on `pixel-api37`: [`phase-7d.md`](phase-7d.md) R1.
 - [ ] **Read Junctions on replayed Routes** (R2) and set § 3's thresholds by them.
 - [ ] **Read the voice offline on the test phone** (R3): airplane mode, each sentence, music ducked.
 - [ ] **Read a phone with no offline voice** (R4) on an emulator with the voice data removed: the switch
       says so, "Install a voice" opens the system's settings, the card still works.
-- [ ] **Read the card's accessibility** (R9) on an emulator: TalkBack's order and labels with the mute
-      toggle reachable on its own, the live region with the voice muted and off, font scale 2.0 with
-      nothing clipped, the plate, stripe and mute icon in light and dark.
+- [x] **Read the card's accessibility** (R9) on an emulator: the sentence as one TalkBack node, font
+      scale 2.0 with nothing clipped, the plate and stripe in light and dark. Passed 2026-11-30 on
+      `pixel-api37`, its overlap with the Record button fixed: [`phase-7d.md`](phase-7d.md) R9.
+- [ ] **Read the rest of R9 with TalkBack running**: the live region with the voice muted and off, the
+      traversal order, the mute toggle reachable on its own with its state and icon in light and dark
+      (checkpoint B), a black marking in the dark theme.
 - [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
       phone with autostart read first; battery per hour at 2 s fixes.
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
