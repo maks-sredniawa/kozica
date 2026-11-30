@@ -140,8 +140,9 @@ one, "Voice directions" in § 4 and "Sharp-bend warnings" in § 6) and shows on 
 top, the Route sheet's head, a card): a card floating at the top start of the map, in the Mode switch's
 place, which Following already hides. It holds the next Junction's turn arrow (64 dp), the distance to it
 along the line, and, when the Route turns onto a different Bike route or Trail there, its marking: the
-map's Bike-route plate (white ground, coloured stripe) in Cycling or the signposts' painted stripe in
-Hiking, with the colour word beside it, so a black or yellow one reads in both themes and a colour-blind
+Bike route sheet's plate (`BikeRoutePlate`, a coloured stripe on a light ground, `surfaceBright` in the dark
+theme) in Cycling or the Trail sheet's painted stripe (`TrailMark`) in Hiking, the shared components so the
+card matches the sheets, with the colour word beside it, so a black or yellow one reads in both themes and a colour-blind
 user still has the word. In Cycling a mute segment across the card's width (≥ 48 dp tall) silences the
 voice until Stop or the end of Following, and shows which it is by its icon, a speaker or a speaker
 crossed out, with its label, never by colour alone; Hiking has no voice and no segment. The Safety button keeps its place.
@@ -243,6 +244,15 @@ Decided while building checkpoint A (2026-11-29), where the above is silent:
   whole map in full screen, where the card shares the Safety button's row.
 - **One with no marking colour** reads "Another Bike route", "Another MTB route" or "Another Trail" beside
   its plate or stripe.
+- **Going on into the next Section is not leaving** (the owner, 2026-11-30, on the author's
+  recommendation after the review): `junctionsOf` also takes `wholeOf: (Long) -> Long`, which folds a
+  Section to its Long-distance Trail or Bike route with Sections (`long_distance` in `places.sqlite`,
+  already the outermost), itself for a route with none. The leaving test and the route ridden furthest
+  compare wholes, so a straight node where one Section hands over to the next is no Junction; the colour
+  is the edge after's Section's own.
+- **The card never reaches the Record button's row** (R9 found it overlapping at font scale 2.0): it is
+  compact also where the tall card is taller than the room between its top and that row, less 8 dp, and
+  is never measured taller than that room; where even the compact card is taller, it scrolls within it.
 
 ## 4. The voice
 
@@ -357,15 +367,15 @@ metre on the line); a real ride decides the thresholds.
 
 | # | Reading | Command | Result |
 | --- | --- | --- | --- |
-| R1 | The screen stays on while Following and Recording in Cycling, not in Hiking, not after Stop, not with the switch off | `adb shell dumpsys window` (`FLAG_KEEP_SCREEN_ON`), emulator | |
-| R2 | Junctions on five replayed Routes over Beskidy Zachodnie's Bike routes: every turn found, no straight node called, colours right | `RouteReceiver` + `logcat -s KozicaVoice`, emulator; screencaps of the card | |
+| R1 | The screen stays on while Following and Recording in Cycling, not in Hiking, not after Stop, not with the switch off | `adb shell dumpsys window` (`FLAG_KEEP_SCREEN_ON`), emulator | **Pass**, 2026-11-30, `pixel-api37` (API 37, `-gpu host`, windowed), debug build at `dc38b05`. On while Following in Cycling, Recording a Ride, paused, and Recording with no Route; off after Stop, after Stop Following, Following and Recording in Hiking, the Mode switched to Hiking mid-ride, the switch off, on Settings, and at the Route's end. The *Cycling* section sits after *Appearance*, its switch on by default. |
+| R2 | Junctions on five replayed Routes over Beskidy Zachodnie's Bike routes: every turn found, no straight node called, colours right | `RouteReceiver` + `logcat -s KozicaVoice`, emulator; screencaps of the card | **Pass on what could be judged**, 2026-11-30, same emulator and build. Cycling, Istebna–Jaworzynka, 6.9 km: "bear right" at 1,810 m (+33°), "turn sharp left onto the green Bike route" at 3,540 m (−122°) with the plate and "Green", "bear left" at 6,520 m (−42°). Two Bielsko Routes: every turn class matched the line (+81°, +40°, +164°, −51°, +73°), no plates. Hiking, Szczyrk–Skrzyczne: "turn left onto the blue Trail" at 720 m with the stripe, "turn right" at 1,510 m, "bear left" at 7,450 m. Distance in 10 m steps, kilometres to one decimal; the next Junction after passing one; gone after the last; full screen works. A few bends over 45° had no card (Route C at 5,320 and 5,365 m, 49.5359 18.8570; a Bielsko Route at 10,100 m, 49.8009 18.9984): degree-2 bends or missed Junctions, not told apart at the zoom Following keeps. R6 decides; the thresholds stay until then. |
 | R3 | The voice in airplane mode with an offline Polish voice: each sentence of § 4 spoken, music ducked | test phone, a replayed ride | |
 | R4 | No offline voice: the switch says so, "Install a voice" opens the system's settings, the card still works | emulator with the voice data removed | |
 | R5 | The screen off while Recording: a replayed ride speaks with the screen locked; battery per hour at 2 s fixes | test phone, then the owner's phone (HyperOS, autostart read first) | |
 | R6 | A real ride: calls land before the turn at riding speed, no false Junctions, the leaving rule at speed | the owner's phone, a Followed Route on a bike | |
 | R7 | Sharp-bend warnings on real descents: right, wrong, missed | the owner's phone, the switch on | |
 | R8 | The card in Hiking on a real hike: Junctions where the signposts are, no straight node shown, colours right | the owner's phone, a Followed Route on foot | |
-| R9 | The card's accessibility: TalkBack's order and labels in Cycling and Hiking (the sentence, then the mute toggle with its state), the live region with the voice muted and off, font scale 2.0 in the compact form with nothing clipped, and the plate, stripe and mute icon in light and dark | emulator, TalkBack on | |
+| R9 | The card's accessibility: TalkBack's order and labels in Cycling and Hiking (the sentence, then the mute toggle with its state), the live region with the voice muted and off, font scale 2.0 in the compact form with nothing clipped, and the plate, stripe and mute icon in light and dark | emulator, TalkBack on | **Pass but one defect**, 2026-11-30, same emulator and build. At 360 dp and font scale 2.0 compact, the distance not ellipsised; at 1.3 tall without a recording, compact with one; one TalkBack node ("In 1.6 km, turn sharp left onto the green Bike route", "In 720 m, turn left onto the blue Trail"); plate, stripe and word readable in light and dark. **Defect, fixed in this checkpoint:** at 2.0 the card ([24,426][662,745] px) overlapped the Record button ([24,690][516,850]) by about 55 px; § 3's decisions say how it now stays above. Not read: the live region and the traversal with TalkBack running, the mute segment (checkpoint B), a black marking in the dark theme. |
 
 ## Known gaps, deliberately
 
@@ -374,6 +384,9 @@ metre on the line); a real ride decides the thresholds.
 - **The colour is the Bike route's, not the paint on the post.** Where OSM's `colour` differs from the
   marking on the ground, the voice is wrong in the way the map is.
 - **With the screen off, no leg back is planned** (§ 5).
+- **In the dark theme a black Bike route's or Trail's marking sits on a dark ground**: the card keeps the
+  sheets' `BikeRoutePlate` and `TrailMark`, whose ground is `surfaceBright` there, so the colour word
+  carries it.
 - **A Junction matched to the wrong line index** on an out-and-back over the same node would be called
   twice or at the wrong pass; `JunctionsTest` covers the out-and-back, and the planner keeps indices if it
   fails.
