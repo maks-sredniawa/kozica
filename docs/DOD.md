@@ -166,12 +166,15 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       [`phase-7d.md`](phase-7d.md) R4; its live region is in the TalkBack item below.
 - [x] **Read the card's accessibility** (R9) on an emulator: the sentence as one TalkBack node, font
       scale 2.0 with nothing clipped, the plate and stripe in light and dark. Passed 2026-11-30 on
-      `pixel-api37`, its overlap with the Record button fixed: [`phase-7d.md`](phase-7d.md) R9.
+      `pixel-api37`, its overlap with the Record button fixed. On 2026-12-01 at checkpoint D, at 360 dp
+      and font scale 2.0 with Record's row higher on the screen, the compact card overlapped Record again
+      by 4 px: owed in *Fix the compact card* below, [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the rest of R9 with TalkBack running**: the live region with the voice muted, off and
       unavailable, the traversal order, the mute switch reachable on its own as "Mute voice directions"
       with its on/off state and its icon in light and dark, a black marking in the dark theme. The
-      compact card with its mute cap at 360 dp and font scale 2.0 passed on 2026-12-01:
-      [`phase-7d.md`](phase-7d.md) R9.
+      compact card with its mute cap at 360 dp and font scale 2.0 cleared Record at checkpoint B on
+      2026-12-01, but not at checkpoint D the same day with Record's row higher: *Fix the compact card*
+      below, [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
       phone with autostart read first; battery per hour at 2 s fixes. The emulator half passed on
       2026-12-01 but one defect (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes,
@@ -183,8 +186,11 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [ ] **Fix the compact card at 360 dp and font scale 2.0**: the word ("Bend", the colour) shown without a
       scroll, the arrow in its row, no overlap with Record, the OpenStreetMap credit uncovered, the full-screen
       button usable and "Stop" unbroken while Recording. Found 2026-12-01: [`phase-7d.md`](phase-7d.md) R9.
-- [ ] **After Stop, the card is gone while "You've left the Route" shows**, until the next fix.
-      Found 2026-12-01: [`phase-7d.md`](phase-7d.md) R5.
+- [ ] **Keep the card after Stop while "You've left the Route" shows.** Found 2026-12-01 gone until the
+      next fix: [`phase-7d.md`](phase-7d.md) R5.
+- [ ] **Read whether a display size or density change freezes the app on a real phone** while Recording
+      and Following. On the emulator, changing the density froze it (an ANR in MapLibre's surface resize);
+      the relaunch offered "Resume recording" and Following resumed: [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the card on a real hike** (R8): Junctions where the signposts are, colours right.
 
 ## Standing checks that never close
