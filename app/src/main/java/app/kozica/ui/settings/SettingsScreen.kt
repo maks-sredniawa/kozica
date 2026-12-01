@@ -80,6 +80,12 @@ fun SettingsScreen(
                 onChange = viewModel::setKeepScreenOn,
             )
             VoiceRow(state, viewModel)
+            SwitchRow(
+                title = stringResource(R.string.settings_sharp_bends),
+                subtitle = stringResource(R.string.settings_sharp_bends_hint),
+                checked = state.sharpBends,
+                onChange = viewModel::setSharpBends,
+            )
 
             // Only where the sensor exists: elsewhere a paused recording resumes by hand (docs/phase-6.md § 3).
             if (remember { context.hasMotionSensor() }) {

@@ -9,8 +9,9 @@ import java.util.concurrent.atomic.AtomicLong
  * docs/phase-6b.md § 3: what is left from [progress], which is null until the first fix that counts;
  * § 4: whether the user is leaving the Route, and the leg back to it once asked for; docs/phase-7d.md
  * § 3: the Route's Junctions, empty until read, and [seenFrom] the Progress they were first seen at; § 4: whether
- * the card's mute segment has silenced the voice. [session] names the [FollowingSession] it is of and [revision]
- * orders its changes, so a report that arrives late never undoes a newer one.
+ * the card's mute segment has silenced the voice; § 6: the Route's sharp bends, read with its Junctions. [session]
+ * names the [FollowingSession] it is of and [revision] orders its changes, so a report that arrives late never undoes
+ * a newer one.
  */
 data class FollowingState(
     val progress: Progress? = null,
@@ -18,6 +19,7 @@ data class FollowingState(
     val leaving: Leaving? = null,
     val back: LegBack? = null,
     val junctions: List<Junction> = emptyList(),
+    val bends: List<Bend> = emptyList(),
     val muted: Boolean = false,
     val seenFrom: Double? = null,
     val ended: Boolean = false,
@@ -34,6 +36,17 @@ data class FollowingState(
                 nextJunctionOf(junctions, progress?.metres, seenFrom)
             }
         }
+
+    /**
+     * What the card shows: the next Junction, or with [bendsShown] the next sharp bend where it is nearer
+     * (docs/phase-7d.md § 6). A leg back's bends are not read.
+     */
+    fun cue(bendsShown: Boolean): Cue? {
+        val junction = nextJunction
+        if (!bendsShown || back is LegBack.Found) return junction
+        val bend = nextBendOf(bends, progress?.metres, seenFrom) ?: return junction
+        return if (junction == null || bend.metres < junction.metres) bend else junction
+    }
 
     fun newerThan(other: FollowingState): Boolean = session == other.session && revision > other.revision
 }
@@ -54,11 +67,33 @@ internal fun nextJunctionOf(
         ?.let { NextJunction(it, it.metres - metres) }
 }
 
-/** The Junction the card shows, [metres] ahead along the line. */
+/** The first of [bends] ahead of [at], skipping those the voice never warns of: within its distance of [seenFrom]. */
+internal fun nextBendOf(
+    bends: List<Bend>,
+    at: Double?,
+    seenFrom: Double?,
+): NextBend? {
+    val metres = at ?: 0.0
+    val start = seenFrom ?: metres
+    return bends
+        .firstOrNull { it.metres > metres && it.metres - start > BEND_WARNING_METRES }
+        ?.let { NextBend(it, it.metres - metres) }
+}
+
+/** What the junction card shows, [metres] ahead along the line. */
+sealed interface Cue {
+    val metres: Double
+}
+
 data class NextJunction(
     val junction: Junction,
-    val metres: Double,
-)
+    override val metres: Double,
+) : Cue
+
+data class NextBend(
+    val bend: Bend,
+    override val metres: Double,
+) : Cue
 
 /** The leg back to the Route, planned by the router as it is and never part of the Route. */
 sealed interface LegBack {
@@ -115,20 +150,24 @@ class FollowingSession(
     }
 
     /**
-     * The Route's [junctions], read once it is followed. In Cycling the voice's calls are settled at the same
-     * Progress as the card's seenFrom, so the voice and the card skip the same Junctions.
+     * The Route's [junctions] and [bends], read once it is followed. In Cycling the voice's calls are settled at the
+     * same Progress as the card's seenFrom, so the voice and the card skip the same Junctions and bends.
      */
     @Synchronized
-    fun junctionsRead(junctions: List<Junction>): List<Due> {
+    fun junctionsRead(
+        junctions: List<Junction>,
+        bends: List<Bend> = emptyList(),
+    ): List<Due> {
         val at = state.progress?.metres
         val due =
             if (planned.mode == Mode.CYCLING) {
-                val calls = Announcements(junctions, viaPointsOf(planned, route.points)).also { announcements = it }
+                val calls =
+                    Announcements(junctions, viaPointsOf(planned, route.points), bends).also { announcements = it }
                 at?.let { calls.progress(it).at(it) }.orEmpty()
             } else {
                 emptyList()
             }
-        change { it.copy(junctions = junctions, seenFrom = at) }
+        change { it.copy(junctions = junctions, bends = bends, seenFrom = at) }
         return due
     }
 
@@ -204,7 +243,8 @@ class FollowingSession(
             it.copy(
                 progress = progress,
                 left = line.left(progress),
-                seenFrom = it.seenFrom ?: progress.metres.takeIf { _ -> it.junctions.isNotEmpty() },
+                seenFrom =
+                    it.seenFrom ?: progress.metres.takeIf { _ -> it.junctions.isNotEmpty() || it.bends.isNotEmpty() },
             )
         }
         return due
@@ -230,3 +270,7 @@ fun Location.toFollowFix() =
         ageMillis = (SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000,
         atMillis = time,
     )
+
+/** [this] without its sharp-bend warnings unless Settings' switch is [on] (docs/phase-7d.md § 6). */
+fun List<Due>.withBendWarnings(on: Boolean): List<Due> =
+    if (on) this else filterNot { it.announcement is Announcement.SharpBend }

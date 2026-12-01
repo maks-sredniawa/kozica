@@ -54,11 +54,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kozica.R
 import app.kozica.data.Mode
+import app.kozica.data.routes.Cue
 import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Marking
+import app.kozica.data.routes.NextBend
 import app.kozica.data.routes.NextJunction
 import app.kozica.data.routes.TrailColour
 import app.kozica.data.routes.Turn
+import app.kozica.data.routes.isLeft
 import app.kozica.data.routes.roundedMetres
 import app.kozica.theme.Spacing
 import kotlinx.coroutines.delay
@@ -69,11 +72,12 @@ import java.util.Locale
  * or Trail, its plate or stripe and colour word. Compact by [isCompact]; bounded by [heightBound] to [room] pixels,
  * the space above the Record button's row and the full-screen button, the compact card scrolling within it where
  * even that is too tall. [voice] is the mute segment, in Cycling only; [spoken] whether the voice says the
- * sentence, when the card is no live region (§ 2).
+ * sentence, when the card is no live region (§ 2). A sharp bend nearer than the Junction shows as its arrow and
+ * "Bend" (§ 6).
  */
 @Composable
 internal fun JunctionCard(
-    next: NextJunction,
+    cue: Cue,
     mode: Mode,
     mapHeight: Int,
     room: Int,
@@ -82,19 +86,38 @@ internal fun JunctionCard(
     spoken: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val junction = next.junction
-    val distance = distance(roundedMetres(next.metres).toDouble(), locale)
-    val sentence = junctionSentence(junction, mode, distance, locale)
-    val word = junction.onto?.let { markingWord(it, mode) }
+    val distance = distance(roundedMetres(cue.metres).toDouble(), locale)
+    val subject: Any
+    val turn: Turn
+    val onto: Marking?
+    val sentence: String
+    val word: String?
+    when (cue) {
+        is NextJunction -> {
+            subject = cue.junction
+            turn = cue.junction.turn
+            onto = cue.junction.onto
+            sentence = junctionSentence(cue.junction, mode, distance, locale)
+            word = onto?.let { markingWord(it, mode) }
+        }
+        is NextBend -> {
+            subject = cue.bend
+            turn = cue.bend.turn
+            onto = null
+            sentence =
+                stringResource(if (cue.bend.turn.isLeft) R.string.bend_left_in else R.string.bend_right_in, distance)
+            word = stringResource(R.string.bend)
+        }
+    }
 
     // A live region announces every change to its node, so it is one only for a moment after the Junction
     // changes, saying what it said then; the countdown is never announced, and TalkBack's own read stays current.
-    var settled by remember { mutableStateOf<Junction?>(null) }
-    val live = junction != settled
-    val announced = remember(junction) { sentence }
-    LaunchedEffect(junction) {
+    var settled by remember { mutableStateOf<Any?>(null) }
+    val live = subject != settled
+    val announced = remember(subject) { sentence }
+    LaunchedEffect(subject) {
         delay(LIVE_MILLIS)
-        settled = junction
+        settled = subject
     }
     val described =
         Modifier.clearAndSetSemantics {
@@ -114,7 +137,7 @@ internal fun JunctionCard(
                 subcompose(Form.PROBE) {
                     for (probe in everyWord) {
                         TallCard(
-                            junction.turn,
+                            turn,
                             distance,
                             STAND_IN,
                             probe,
@@ -136,9 +159,9 @@ internal fun JunctionCard(
         val shown =
             subcompose(if (compact) Form.COMPACT else Form.TALL) {
                 if (compact) {
-                    CompactCard(junction, mode, distance, word, described, voice)
+                    CompactCard(turn, onto, mode, distance, word, described, voice)
                 } else {
-                    TallCard(junction.turn, distance, junction.onto, word, mode, Modifier, described, voice)
+                    TallCard(turn, distance, onto, word, mode, Modifier, described, voice)
                 }
             }.map { it.measure(bounded) }
         layout(shown.maxOfOrNull { it.width } ?: 0, shown.maxOfOrNull { it.height } ?: 0) {
@@ -233,13 +256,13 @@ private fun TallSign(
     ) {
         TurnArrow(turn, TALL_ARROW)
         DistanceText(distance)
-        if (onto != null && word != null) {
+        if (word != null) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Spacing.hair),
                 modifier = Modifier.padding(top = Spacing.hair),
             ) {
-                MarkingSymbol(onto, mode)
+                if (onto != null) MarkingSymbol(onto, mode)
                 Text(word, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             }
         }
@@ -249,7 +272,8 @@ private fun TallSign(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CompactCard(
-    junction: Junction,
+    turn: Turn,
+    onto: Marking?,
     mode: Mode,
     distance: String,
     word: String?,
@@ -259,7 +283,7 @@ private fun CompactCard(
     CardSurface(Modifier) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             // Weighted so the end cap keeps its width however wide the sign would grow.
-            CompactSign(junction, mode, distance, word, Modifier.weight(1f, fill = false).then(described))
+            CompactSign(turn, onto, mode, distance, word, Modifier.weight(1f, fill = false).then(described))
             if (voice != null) {
                 VerticalDivider()
                 MuteSegment(voice, Modifier.width(MUTE_CAP).fillMaxHeight(), labelled = false)
@@ -271,7 +295,8 @@ private fun CompactCard(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CompactSign(
-    junction: Junction,
+    turn: Turn,
+    onto: Marking?,
     mode: Mode,
     distance: String,
     word: String?,
@@ -288,17 +313,16 @@ private fun CompactSign(
                 bottom = Spacing.tight,
             ),
     ) {
-        TurnArrow(junction.turn, COMPACT_ARROW)
+        TurnArrow(turn, COMPACT_ARROW)
         Column {
             DistanceText(distance)
-            val onto = junction.onto
-            if (onto != null && word != null) {
+            if (word != null) {
                 // A long word or a large font wraps below the plate, never clipped.
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MarkingSymbol(onto, mode)
+                    if (onto != null) MarkingSymbol(onto, mode)
                     Text(word, style = MaterialTheme.typography.titleMedium)
                 }
             }

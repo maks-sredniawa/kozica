@@ -126,6 +126,9 @@
     <string name="junction_another_bike_route">Inny szlak rowerowy</string>
     <string name="junction_another_mtb_route">Inny szlak MTB</string>
     <string name="junction_another_trail">Inny szlak</string>
+    <string name="bend">Zakręt</string>
+    <string name="bend_left_in">Ostry zakręt w lewo za %1$s</string>
+    <string name="bend_right_in">Ostry zakręt w prawo za %1$s</string>
     <string name="junction_mute">Wycisz</string>
     <string name="junction_mute_voice">Wycisz wskazówki głosowe</string>
     <plurals name="voice_in_metres">
@@ -133,6 +136,18 @@
         <item quantity="few">Za %1$d metry %2$s</item>
         <item quantity="many">Za %1$d metrów %2$s</item>
         <item quantity="other">Za %1$d metra %2$s</item>
+    </plurals>
+    <plurals name="voice_bend_left">
+        <item quantity="one">Ostry zakręt w lewo za %1$d metr</item>
+        <item quantity="few">Ostry zakręt w lewo za %1$d metry</item>
+        <item quantity="many">Ostry zakręt w lewo za %1$d metrów</item>
+        <item quantity="other">Ostry zakręt w lewo za %1$d metra</item>
+    </plurals>
+    <plurals name="voice_bend_right">
+        <item quantity="one">Ostry zakręt w prawo za %1$d metr</item>
+        <item quantity="few">Ostry zakręt w prawo za %1$d metry</item>
+        <item quantity="many">Ostry zakręt w prawo za %1$d metrów</item>
+        <item quantity="other">Ostry zakręt w prawo za %1$d metra</item>
     </plurals>
     <string name="voice_now">teraz %1$s</string>
     <string name="voice_then">%1$s, potem %2$s</string>
@@ -393,6 +408,8 @@
     <string name="settings_voice_hint">Mówione na skrzyżowaniach podczas prowadzenia po trasie w trybie Rowerem. Korzystają z głosu telefonu, bez połączenia z siecią.</string>
     <string name="settings_voice_unavailable">Brak głosu offline po polsku na tym telefonie</string>
     <string name="settings_voice_install">Zainstaluj głos</string>
+    <string name="settings_sharp_bends">Ostrzeżenia o ostrych zakrętach</string>
+    <string name="settings_sharp_bends_hint">Eksperymentalne. Z kształtu mapy, która poza drogami jest rysowana z grubsza: spodziewaj się ostrzeżeń tam, gdzie zakrętu nie ma, i ciszy przy niektórych, które są.</string>
 
     <string name="outings_title">Wycieczki</string>
     <string name="outings_empty">Nie masz jeszcze wycieczek. Nagraj pierwszą z mapy.</string>

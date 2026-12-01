@@ -16,6 +16,12 @@ sealed interface Announcement {
         val then: Turn?,
     ) : Announcement
 
+    /** "Sharp bend left in 50 metres" (docs/phase-7d.md § 6): [metres] already rounded to 10 m. */
+    data class SharpBend(
+        val bend: Bend,
+        val metres: Int,
+    ) : Announcement
+
     data object LeftRoute : Announcement
 
     data object BackOnRoute : Announcement
@@ -50,8 +56,10 @@ fun viaPointsOf(
 class Announcements(
     junctions: List<Junction>,
     private val viaPoints: List<ViaPoint>,
+    bends: List<Bend> = emptyList(),
 ) {
     private val route = Calls(junctions)
+    private val warnings = BendWarnings(bends, junctions)
     private var back: Calls? = null
     private var backKey: Any? = null
     private var lastMetres: Double? = null
@@ -79,6 +87,7 @@ class Announcements(
         // One already behind the first Progress (a Route resumed part-way) is not news.
         if (before != null) reached?.let { due += Announcement.Reached(it.name) }
         lastMetres = maxOf(before ?: metres, metres)
+        due += warnings.at(metres)
         due += route.at(metres)
         return due
     }
@@ -152,6 +161,32 @@ private class Calls(
             }
             else -> emptyList()
         }
+    }
+}
+
+/**
+ * The warning of each sharp bend, once, about [BEND_WARNING_METRES] before it; those within that at the first
+ * Progress are not warned, as a Junction inside 150 m loses its first call. A bend past the next Junction waits
+ * until that Junction is passed, so warnings and calls come in the line's order, a bend before its Junction's call.
+ */
+private class BendWarnings(
+    private val bends: List<Bend>,
+    private val junctions: List<Junction>,
+) {
+    private var next = 0
+    private var started = false
+
+    fun at(metres: Double): List<Announcement> {
+        val skipTo = if (started) metres else metres + BEND_WARNING_METRES
+        started = true
+        while (next < bends.size && bends[next].metres <= skipTo) next++
+        val bend = bends.getOrNull(next) ?: return emptyList()
+        val junction = junctions.firstOrNull { it.metres > metres }
+        if (junction != null && junction.metres < bend.metres) return emptyList()
+        val away = bend.metres - metres
+        if (away > BEND_WARNING_METRES) return emptyList()
+        next++
+        return listOf(Announcement.SharpBend(bend, roundedMetres(away)))
     }
 }
 

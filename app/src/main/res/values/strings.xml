@@ -181,6 +181,10 @@
     <string name="junction_another_bike_route">Another Bike route</string>
     <string name="junction_another_mtb_route">Another MTB route</string>
     <string name="junction_another_trail">Another Trail</string>
+    <!-- The junction card where a sharp bend comes before the next Junction (docs/phase-7d.md § 6): the word beside its arrow, then the card's sentence, read by TalkBack as one. %1$s is a distance, such as "50 m". -->
+    <string name="bend">Bend</string>
+    <string name="bend_left_in">Sharp bend left in %1$s</string>
+    <string name="bend_right_in">Sharp bend right in %1$s</string>
     <!-- The card's mute switch (docs/phase-7d.md § 2): its visible label, then its name for TalkBack, which adds whether it is on. Both stay the same whether the voice is muted or not, so the visible label must be a word of the name. -->
     <string name="junction_mute">Mute</string>
     <string name="junction_mute_voice">Mute voice directions</string>
@@ -200,6 +204,15 @@
     <string name="voice_then_right">right</string>
     <string name="voice_then_sharp_left">sharp left</string>
     <string name="voice_then_sharp_right">sharp right</string>
+    <!-- About 50 m before a sharp bend on a descent, where the Route's line turns hard and no Junction is (docs/phase-7d.md § 6): %1$d is the distance in metres, a multiple of ten. -->
+    <plurals name="voice_bend_left">
+        <item quantity="one">Sharp bend left in %1$d metre</item>
+        <item quantity="other">Sharp bend left in %1$d metres</item>
+    </plurals>
+    <plurals name="voice_bend_right">
+        <item quantity="one">Sharp bend right in %1$d metre</item>
+        <item quantity="other">Sharp bend right in %1$d metres</item>
+    </plurals>
     <string name="voice_left_route">You\'ve left the Route</string>
     <string name="voice_back_on_route">Back on the Route</string>
     <!-- Passing a via point: %1$s is its name as the user's Route shows it, such as "Przełęcz Salmopolska", which cannot be inflected. -->
@@ -508,6 +521,8 @@
     <string name="settings_voice_unavailable">No offline voice in English on this phone</string>
     <!-- Opens the phone's text-to-speech settings, where a voice can be downloaded. -->
     <string name="settings_voice_install">Install a voice</string>
+    <string name="settings_sharp_bends">Sharp-bend warnings</string>
+    <string name="settings_sharp_bends_hint">Experimental. From the map\'s shape, which is drawn roughly off roads: expect warnings where there is no bend, and silence at some that are.</string>
     <!-- A Hike's default name: its date, then the nearest named place to where it started. -->
     <string name="hike_name" translatable="false">%1$s · %2$s</string>
 

@@ -36,6 +36,7 @@ import app.kozica.data.routes.LegBack
 import app.kozica.data.routes.RoutePoint
 import app.kozica.data.routes.Router
 import app.kozica.data.routes.toFollowFix
+import app.kozica.data.routes.withBendWarnings
 import app.kozica.data.schemaBlocksBackgroundWork
 import app.kozica.ui.map.distance
 import app.kozica.ui.settings.inAppLanguage
@@ -290,7 +291,8 @@ class RecordingService : Service() {
     ) {
         if (due.isEmpty()) return
         val aloud = app.preferences.voiceDirections.first() && !session.state.muted
-        withContext(Dispatchers.Main) { for (it in due) app.voice.say(it.announcement, it.metres, aloud) }
+        val said = due.withBendWarnings(app.preferences.sharpBends.first())
+        withContext(Dispatchers.Main) { for (it in said) app.voice.say(it.announcement, it.metres, aloud) }
     }
 
     /** "Back to the Route", asked for on the screen and planned here from the last fix Following was given. */

@@ -6,6 +6,7 @@ import app.kozica.R
 import app.kozica.data.Mode
 import app.kozica.data.routes.Announcement
 import app.kozica.data.routes.Turn
+import app.kozica.data.routes.isLeft
 import app.kozica.ui.map.junctionAction
 import app.kozica.ui.map.phrase
 import java.util.Locale
@@ -32,6 +33,12 @@ fun Resources.sentenceOf(announcement: Announcement): String {
             val said = announcement.then?.let { getString(R.string.voice_then, now, getString(it.thenPhrase)) } ?: now
             said.replaceFirstChar { it.titlecase(locale) }
         }
+        is Announcement.SharpBend ->
+            getQuantityString(
+                if (announcement.bend.turn.isLeft) R.plurals.voice_bend_left else R.plurals.voice_bend_right,
+                announcement.metres,
+                announcement.metres,
+            )
         Announcement.LeftRoute -> getString(R.string.voice_left_route)
         Announcement.BackOnRoute -> getString(R.string.voice_back_on_route)
         is Announcement.Reached -> getString(R.string.voice_reached, announcement.name)

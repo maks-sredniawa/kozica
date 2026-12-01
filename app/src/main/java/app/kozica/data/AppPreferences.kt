@@ -67,6 +67,7 @@ class AppPreferences(
         val AUTO_RESUME = booleanPreferencesKey("auto_resume")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val VOICE_DIRECTIONS = booleanPreferencesKey("voice_directions")
+        val SHARP_BENDS = booleanPreferencesKey("sharp_bends")
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val LAST_EVERYTHING_EXPORT = longPreferencesKey("last_everything_export")
         val FOLLOWED_ROUTE = stringPreferencesKey("followed_route")
@@ -119,6 +120,9 @@ class AppPreferences(
     val keepScreenOn: Flow<Boolean> = store.data.map { it[Keys.KEEP_SCREEN_ON] ?: true }
 
     val voiceDirections: Flow<Boolean> = store.data.map { it[Keys.VOICE_DIRECTIONS] ?: true }
+
+    /** Off by default while experimental (docs/phase-7d.md § 6). */
+    val sharpBends: Flow<Boolean> = store.data.map { it[Keys.SHARP_BENDS] ?: false }
 
     /** Whether Record has asked for notifications, which it does once (docs/phase-6.md § 2). */
     val notificationsAsked: Flow<Boolean> = store.data.map { it[Keys.NOTIFICATIONS_ASKED] ?: false }
@@ -222,6 +226,10 @@ class AppPreferences(
 
     suspend fun setVoiceDirections(enabled: Boolean) {
         store.edit { it[Keys.VOICE_DIRECTIONS] = enabled }
+    }
+
+    suspend fun setSharpBends(enabled: Boolean) {
+        store.edit { it[Keys.SHARP_BENDS] = enabled }
     }
 
     suspend fun setNotificationsAsked() {
