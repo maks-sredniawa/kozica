@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.kozica.R
@@ -27,6 +29,8 @@ import app.kozica.ui.common.SectionHeader
 import app.kozica.ui.common.SwitchRow
 import app.kozica.ui.support.AboutSection
 import app.kozica.ui.support.LanguageReportRow
+import app.kozica.voice.VoiceAvailability
+import app.kozica.voice.openVoiceInstall
 
 @Composable
 fun SettingsScreen(
@@ -75,6 +79,7 @@ fun SettingsScreen(
                 checked = state.keepScreenOn,
                 onChange = viewModel::setKeepScreenOn,
             )
+            VoiceRow(state, viewModel)
 
             // Only where the sensor exists: elsewhere a paused recording resumes by hand (docs/phase-6.md § 3).
             if (remember { context.hasMotionSensor() }) {
@@ -103,6 +108,37 @@ fun SettingsScreen(
             // statically-false branch is still compiled into the AAB, and its strings are still
             // inside the translation gate. A hide is not a strip.
             DebugSettings()
+        }
+    }
+}
+
+/** docs/phase-7d.md § 4: the switch, and in place of its hint, when the phone has no offline voice, a way to install one. */
+@Composable
+private fun VoiceRow(
+    state: SettingsUiState,
+    viewModel: SettingsViewModel,
+) {
+    val context = LocalContext.current
+    LifecycleResumeEffect(Unit) {
+        viewModel.checkVoice()
+        onPauseOrDispose {}
+    }
+    val unavailable = state.voice == VoiceAvailability.UNAVAILABLE
+    SwitchRow(
+        title = stringResource(R.string.settings_voice),
+        subtitle =
+            stringResource(
+                if (unavailable) R.string.settings_voice_unavailable else R.string.settings_voice_hint,
+            ),
+        checked = state.voiceDirections,
+        onChange = viewModel::setVoiceDirections,
+    )
+    if (unavailable) {
+        OutlinedButton(
+            onClick = { context.openVoiceInstall() },
+            modifier = Modifier.padding(horizontal = Spacing.base),
+        ) {
+            Text(stringResource(R.string.settings_voice_install))
         }
     }
 }

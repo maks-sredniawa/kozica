@@ -181,6 +181,32 @@
     <string name="junction_another_bike_route">Another Bike route</string>
     <string name="junction_another_mtb_route">Another MTB route</string>
     <string name="junction_another_trail">Another Trail</string>
+    <!-- The card's mute segment (docs/phase-7d.md § 2): its visible label, then what TalkBack reads for it, by whether the voice is muted. -->
+    <string name="junction_mute">Mute</string>
+    <string name="junction_unmute">Unmute</string>
+    <string name="junction_mute_voice">Mute voice directions</string>
+    <string name="junction_unmute_voice">Unmute voice directions</string>
+    <!-- Spoken by the phone's voice while following a Route in Cycling (docs/phase-7d.md § 4). About 150 m before a Junction: %1$d is the distance in metres, a multiple of ten; %2$s one of the junction_ turn phrases, or one of them inside a junction_onto_ or junction_leaving_ phrase. -->
+    <plurals name="voice_in_metres">
+        <item quantity="one">In %1$d metre, %2$s</item>
+        <item quantity="other">In %1$d metres, %2$s</item>
+    </plurals>
+    <!-- About 30 m before a Junction, around a junction_ turn phrase, which may then go inside a junction_onto_ or junction_leaving_ phrase; the sentence's first letter is capitalised in code. -->
+    <string name="voice_now">%1$s now</string>
+    <!-- Where the next Junction follows within 60 m: %1$s is the voice_now sentence, %2$s one of the voice_then_ phrases. -->
+    <string name="voice_then">%1$s, then %2$s</string>
+    <string name="voice_then_straight">straight on</string>
+    <string name="voice_then_slight_left">bear left</string>
+    <string name="voice_then_slight_right">bear right</string>
+    <string name="voice_then_left">left</string>
+    <string name="voice_then_right">right</string>
+    <string name="voice_then_sharp_left">sharp left</string>
+    <string name="voice_then_sharp_right">sharp right</string>
+    <string name="voice_left_route">You\'ve left the Route</string>
+    <string name="voice_back_on_route">Back on the Route</string>
+    <!-- Passing a via point: %1$s is its name as the user's Route shows it, such as "Przełęcz Salmopolska", which cannot be inflected. -->
+    <string name="voice_reached">Reached %1$s</string>
+    <string name="voice_arrived">You\'ve arrived</string>
     <!-- Beside a walking time worked out from the user's own pace: the time by the signposts' rule. %1$s is a time, such as "4 h 50 min". -->
     <string name="route_time_signposts">signposts %1$s</string>
     <!-- Under a Route's totals, where the user's own pace sets its times (docs/phase-6b.md § 2). %1$s is the factor, such as "0.85", against the time on the signposts; %2$d is how many recorded Hikes it comes from. -->
@@ -478,6 +504,12 @@
     <!-- Settings' Cycling section, headed by mode_cycling (docs/phase-7d.md § 1). -->
     <string name="settings_keep_screen_on">Keep the screen on while riding</string>
     <string name="settings_keep_screen_on_hint">While following a Route or recording a ride in Cycling. Uses more battery.</string>
+    <string name="settings_voice">Voice directions</string>
+    <string name="settings_voice_hint">Spoken at junctions while following a Route in Cycling. Uses the phone\'s own voice, with no connection.</string>
+    <!-- In place of settings_voice_hint where the phone has no offline voice in the app's language: name this file's own language. -->
+    <string name="settings_voice_unavailable">No offline voice in English on this phone</string>
+    <!-- Opens the phone's text-to-speech settings, where a voice can be downloaded. -->
+    <string name="settings_voice_install">Install a voice</string>
     <!-- A Hike's default name: its date, then the nearest named place to where it started. -->
     <string name="hike_name" translatable="false">%1$s · %2$s</string>
 

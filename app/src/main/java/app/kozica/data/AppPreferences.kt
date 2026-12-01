@@ -66,6 +66,7 @@ class AppPreferences(
         val MAP_ZOOM = doublePreferencesKey("map_zoom")
         val AUTO_RESUME = booleanPreferencesKey("auto_resume")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+        val VOICE_DIRECTIONS = booleanPreferencesKey("voice_directions")
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val LAST_EVERYTHING_EXPORT = longPreferencesKey("last_everything_export")
         val FOLLOWED_ROUTE = stringPreferencesKey("followed_route")
@@ -116,6 +117,9 @@ class AppPreferences(
     val autoResume: Flow<Boolean> = store.data.map { it[Keys.AUTO_RESUME] ?: false }
 
     val keepScreenOn: Flow<Boolean> = store.data.map { it[Keys.KEEP_SCREEN_ON] ?: true }
+
+    /** Settings' "Voice directions" (docs/phase-7d.md § 4). */
+    val voiceDirections: Flow<Boolean> = store.data.map { it[Keys.VOICE_DIRECTIONS] ?: true }
 
     /** Whether Record has asked for notifications, which it does once (docs/phase-6.md § 2). */
     val notificationsAsked: Flow<Boolean> = store.data.map { it[Keys.NOTIFICATIONS_ASKED] ?: false }
@@ -215,6 +219,10 @@ class AppPreferences(
 
     suspend fun setKeepScreenOn(enabled: Boolean) {
         store.edit { it[Keys.KEEP_SCREEN_ON] = enabled }
+    }
+
+    suspend fun setVoiceDirections(enabled: Boolean) {
+        store.edit { it[Keys.VOICE_DIRECTIONS] = enabled }
     }
 
     suspend fun setNotificationsAsked() {

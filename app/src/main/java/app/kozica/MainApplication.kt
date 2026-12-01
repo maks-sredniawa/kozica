@@ -15,6 +15,8 @@ import app.kozica.data.preserveBeforeWipe
 import app.kozica.data.readUserVersion
 import app.kozica.data.schemaGateDecision
 import app.kozica.theme.applyThemeMode
+import app.kozica.voice.PhoneVoice
+import app.kozica.voice.Speaker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -93,6 +95,9 @@ class MainApplication : Application() {
      * **Nothing may read this until [schemaMismatch] is null.** Forcing the lazy constructs Room.
      */
     val container: AppContainer by lazy { AppContainer(this, preferences, applicationScope) }
+
+    /** The phone's voice, outside the container so Settings can check it while the schema gate is shut. */
+    val voice: Speaker by lazy { PhoneVoice(this) }
 
     override fun onCreate() {
         super.onCreate()

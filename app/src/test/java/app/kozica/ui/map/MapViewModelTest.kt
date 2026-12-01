@@ -19,6 +19,7 @@ import app.kozica.data.hikes.encodeTrack
 import app.kozica.data.regions.GeoBounds
 import app.kozica.data.regions.Region
 import app.kozica.data.regions.RegionState
+import app.kozica.data.routes.Announcement
 import app.kozica.data.routes.BikeRouteDetail
 import app.kozica.data.routes.BikeRouteKind
 import app.kozica.data.routes.FOLLOWED_KEPT_MILLIS
@@ -40,6 +41,8 @@ import app.kozica.data.routes.TrailNetwork
 import app.kozica.data.routes.TrailPoint
 import app.kozica.data.routes.Turn
 import app.kozica.data.routes.bikeRouteFacts
+import app.kozica.voice.Speaker
+import app.kozica.voice.VoiceAvailability
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -358,6 +361,60 @@ class MapViewModelTest {
             val found = back.back as LegBack.Found
             assertEquals(found.planned.metres / 2, found.junctions.single().metres, 0.0)
             assertEquals(found.planned.metres / 2, back.nextJunction!!.metres, 1.0)
+        }
+
+    @Test
+    fun `in Cycling the voice is opened, says leaving aloud, and once muted says back on the Route silently`() =
+        runTest {
+            val speaker = RecordingSpeaker()
+            val viewModel =
+                routingViewModel(
+                    planUnder = { points, mode, _ -> RoutePlanner(fixture).plan(points).copy(mode = mode) },
+                    junctionsOf = { planned, _ -> listOf(Junction(0, planned.metres, Turn.LEFT, false, null)) },
+                    speaker = speaker,
+                )
+            viewModel.setMode(Mode.CYCLING)
+            settled(viewModel) { it.mode == Mode.CYCLING }
+            val near = followedMidway(viewModel)
+            settled(viewModel) {
+                it.route.following
+                    ?.junctions
+                    ?.isNotEmpty() == true
+            }
+            assertEquals(1, speaker.opened)
+
+            for (at in 5_000L..35_000L step 5_000) viewModel.followFix(near(150.0, at))
+            assertEquals(listOf(Announcement.LeftRoute to true), speaker.said)
+
+            viewModel.setVoiceMuted(true)
+            assertEquals(1, speaker.hushed)
+            val midway = near(0.0, 40_000)
+            viewModel.followFix(midway.copy(longitude = midway.longitude + 0.0005))
+            assertEquals(Announcement.BackOnRoute to false, speaker.said.last())
+
+            viewModel.stopFollowing()
+            settled(viewModel) { it.route.following == null }
+            withContext(Dispatchers.Default) { withTimeout(5.seconds) { while (speaker.closed < 2) delay(10) } }
+        }
+
+    @Test
+    fun `Hiking stays silent`() =
+        runTest {
+            val speaker = RecordingSpeaker()
+            val viewModel =
+                routingViewModel(
+                    junctionsOf = { planned, _ -> listOf(Junction(0, planned.metres, Turn.LEFT, false, null)) },
+                    speaker = speaker,
+                )
+            val near = followedMidway(viewModel)
+            settled(viewModel) {
+                it.route.following
+                    ?.junctions
+                    ?.isNotEmpty() == true
+            }
+            for (at in 5_000L..35_000L step 5_000) viewModel.followFix(near(150.0, at))
+            assertEquals(emptyList<Pair<Announcement, Boolean>>(), speaker.said)
+            assertEquals(0, speaker.opened)
         }
 
     @Test
@@ -1972,6 +2029,7 @@ private fun routingViewModel(
     outingToShow: MutableStateFlow<String?> = MutableStateFlow(null),
     observeOuting: (String) -> Flow<OutingEntity?> = { flowOf(null) },
     junctionsOf: (PlannedRoute, BikeRouteFilter) -> List<Junction> = { _, _ -> emptyList() },
+    speaker: Speaker = Speaker.None,
 ) = MapViewModel(
     regions = flowOf(emptyList()),
     preferences = preferences,
@@ -2000,7 +2058,38 @@ private fun routingViewModel(
     loadBikeRoute = loadBikeRoute,
     bikeRouteWhole = bikeRouteWhole,
     now = now,
+    speaker = speaker,
 ).tracked()
+
+private class RecordingSpeaker : Speaker {
+    val said = mutableListOf<Pair<Announcement, Boolean>>()
+    var opened = 0
+    var closed = 0
+    var hushed = 0
+    override val availability = MutableStateFlow(VoiceAvailability.AVAILABLE)
+
+    override fun check() = Unit
+
+    override fun open() {
+        opened++
+    }
+
+    override fun close() {
+        closed++
+    }
+
+    override fun say(
+        announcement: Announcement,
+        metres: Double?,
+        aloud: Boolean,
+    ) {
+        said += announcement to aloud
+    }
+
+    override fun hush() {
+        hushed++
+    }
+}
 
 private fun bikeRouteDetail(
     id: Long,
