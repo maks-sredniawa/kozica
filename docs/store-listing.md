@@ -593,3 +593,18 @@ In Cycling, Kozica now speaks the way while you follow a Route: about 150 m and 
 ```
 Rowerem Kozica mówi teraz, którędy jechać, gdy prowadzi cię trasa: około 150 m i jeszcze raz około 30 m przed każdym skrzyżowaniem, z kolorem szlaku rowerowego, na który skręcasz. Mówi też, gdy zjedziesz z trasy i gdy na nią wrócisz, nazywa mijane punkty pośrednie i mówi, gdy jesteś na miejscu. Korzysta z głosu offline twojego telefonu, nigdy z internetu. Przycisk głośnika na karcie go wycisza; wyłączysz go w Ustawieniach w sekcji Rowerem.
 ```
+
+### 0.27.0 — the voice with the screen off
+
+**English** — 450/500:
+
+```
+In Cycling, the voice now keeps guiding you with the screen off while you record a ride: Kozica follows the Route in the background, checks your position every 2 seconds instead of 5 while it does, and speaks at junctions, when you leave the Route and when you arrive, even with the phone in your pocket. Ask for the way back to the Route on screen; with the screen off it tells you that you have left. Your recorded ride stays as detailed as before.
+```
+
+**Polish** — 423/500:
+
+```
+Rowerem głos prowadzi cię teraz także przy wygaszonym ekranie, gdy nagrywasz wycieczkę: Kozica śledzi trasę w tle, sprawdza położenie co 2 sekundy zamiast co 5 i mówi na skrzyżowaniach, gdy zjedziesz z trasy i gdy jesteś na miejscu, nawet z telefonem w kieszeni. O drogę powrotną na trasę poproś na ekranie; przy wygaszonym ekranie usłyszysz, że jesteś poza trasą. Nagrana wycieczka jest tak samo szczegółowa jak wcześniej.
+```
+
