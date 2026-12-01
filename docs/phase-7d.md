@@ -163,8 +163,9 @@ crossed out, with its label, never by colour alone; Hiking has no voice and no s
   offers.
 - **TalkBack** reads the card's sentence as one node, the sentence the voice would say ("In 150 m, turn
   left onto the red Bike route"). In Cycling the mute segment is a sibling node, not merged into the
-  sentence, so it is reached and operated on its own: a toggle, after the sentence in traversal order,
-  "Mute voice directions" / "Unmute voice directions" with its checked state.
+  sentence, so it is reached and operated on its own: a switch, after the sentence in traversal order,
+  "Mute voice directions", on while muted. Its name never changes with its state, so TalkBack never reads
+  an action against a state ("Unmute …, checked").
 - **A live region only when nothing speaks.** In Hiking, which has no voice, and in Cycling whenever the
   voice is muted, switched off in Settings or unavailable (§ 4), the sentence is a polite live region
   that announces only when the next Junction changes, never as the distance counts down. In Cycling
@@ -233,9 +234,14 @@ Decided while building checkpoint A (2026-11-29), where the above is silent:
 - **Straight on and leaving** says "go straight on, leaving the Bike route" (or Trail), as § 4's table
   does, while the card shows the plate or stripe it goes onto. The straight arrow has no side branch:
   which side the old route turns off to is not kept.
-- **The card's distance is rounded to 10 m**, the voice's rounding, and from 1 km on is kilometres to one
-  decimal, as elsewhere. Before the first fix that counts it counts from the Route's start, as the
+- **The card's distance is rounded to 10 m**, the voice's rounding (one `roundedMetres` for both), and from
+  1 km on is kilometres to one decimal, as elsewhere. It never reads "0 m": under 5 m it reads 10 m until
+  the Junction is passed. Before the first fix that counts it counts from the Route's start, as the
   Following line does.
+- **The card skips what the voice skips at the start** (an emulator reading of checkpoint B showed "In
+  0 m, bear right" at a Junction 4 m from the start): a Junction within 30 m of the Progress at which
+  Following, or a leg back, first saw its Junctions is never shown, in either Mode. The voice's calls are
+  settled at that same Progress, so the card and the voice skip the same ones.
 - **A leg back's Progress** is matched along it by Following's own rule, for its card only.
 - **The live region is polite only for 3 s after the next Junction changes**, saying the sentence as it
   was then. A Compose live region announces every change to its node, so one kept live would announce
@@ -315,7 +321,8 @@ Decided while building checkpoint B (2026-12-01), where the above is silent:
   …" names each strings file's own language rather than taking a language name as an argument.
 - **A voice whose data is not on the phone yet** (`KEY_FEATURE_NOT_INSTALLED`) is refused with the online
   ones. Of the rest, the engine's default voice first, then one of the language's own country, then
-  quality. `OfflineVoiceTest` holds it against a fake engine.
+  quality. A language and a country match by their three-letter codes too, as some engines report them
+  ("pol", "POL"). `OfflineVoiceTest` holds it against a fake engine.
 - **A Junction's calls are settled on the first Progress after it becomes the next one**: inside 150 m
   it loses the 150 m call, inside 30 m both. A Progress that jumps from beyond 150 m to inside 30 m says
   only the 30 m call; one that jumps past a Junction says nothing of it afterwards.
@@ -330,13 +337,17 @@ Decided while building checkpoint B (2026-12-01), where the above is silent:
 - **A leg back's Junctions are called from its own Progress**; a leg back planned again starts its calls
   over.
 - **The mute segment shows in Cycling while Settings' switch is on and the voice is not known to be
-  missing**; with the switch off or no offline voice there is nothing to mute. It reads "Mute" or
-  "Unmute" beside the speaker or crossed-out speaker; TalkBack hears "Mute voice directions" or "Unmute
-  voice directions", checked while muted. Muting also stops a sentence already being spoken.
+  missing**; with the switch off or no offline voice there is nothing to mute. It reads "Mute" beside the
+  speaker, or the crossed-out speaker while muted; TalkBack hears a switch, "Mute voice directions", on
+  while muted (aria's review: a name that flipped with the state read "Unmute voice directions, checked").
+  Muting also stops a sentence already being spoken.
 - **The engine is bound only while it is needed**: while a Route is Followed in Cycling with the switch on
   (checked again at each start), and for a check whenever Settings is shown, which covers the return
   from installing a voice. It is let go once what is queued has been said, so "You've arrived" is not
-  cut off. Audio focus is asked per sentence and given back when nothing is queued.
+  cut off. Audio focus is asked per sentence and given back when nothing is queued. A sentence ends at its
+  first `onDone`, `onError` or `onStop`, or 30 s after it was queued, since an engine that dies mid-sentence
+  calls nothing back; an engine that fails to start again lets go of every sentence. Either way the focus
+  is given back and the engine let go.
 - **The engine lives beside the preferences in `MainApplication`**, not in the container, since Settings
   checks it and Settings is reachable while the schema gate is shut.
 - **The card says "In 150 m"; the voice says "In 150 metres"**, a plural, since a unit symbol is not
@@ -397,7 +408,11 @@ often wrongly than rightly keeps it off by default.
   arrival last.
 - `TrackFilterTest` (§ 5): at 2 s fixes, the Track keeps only fixes 5 s and 5 m after the last one kept.
 - `OfflineVoiceTest`: the voice chooser refuses a voice that needs the network and one in another
-  language, against a fake engine.
+  language, against a fake engine, and matches three-letter codes.
+- `UtterancesTest`: a sentence ends once, whichever of its callbacks or its timeout comes first, and the
+  focus is given back when the last one ends.
+- `JunctionCardTest`: the card skips a Junction within 30 m of where its Junctions were first seen, and
+  never reads 0 m.
 - `TranslationTest` holds the plurals of the spoken distances in every shipped language.
 
 ## Readings
@@ -409,13 +424,13 @@ metre on the line); a real ride decides the thresholds.
 | --- | --- | --- | --- |
 | R1 | The screen stays on while Following and Recording in Cycling, not in Hiking, not after Stop, not with the switch off | `adb shell dumpsys window` (`FLAG_KEEP_SCREEN_ON`), emulator | **Pass**, 2026-11-30, `pixel-api37` (API 37, `-gpu host`, windowed), debug build at `dc38b05`. On while Following in Cycling, Recording a Ride, paused, and Recording with no Route; off after Stop, after Stop Following, Following and Recording in Hiking, the Mode switched to Hiking mid-ride, the switch off, on Settings, and at the Route's end. The *Cycling* section sits after *Appearance*, its switch on by default. |
 | R2 | Junctions on five replayed Routes over Beskidy Zachodnie's Bike routes: every turn found, no straight node called, colours right | `RouteReceiver` + `logcat -s KozicaVoice`, emulator; screencaps of the card | **Pass on what could be judged**, 2026-11-30, same emulator and build. Cycling, Istebna–Jaworzynka, 6.9 km: "bear right" at 1,810 m (+33°), "turn sharp left onto the green Bike route" at 3,540 m (−122°) with the plate and "Green", "bear left" at 6,520 m (−42°). Two Bielsko Routes: every turn class matched the line (+81°, +40°, +164°, −51°, +73°), no plates. Hiking, Szczyrk–Skrzyczne: "turn left onto the blue Trail" at 720 m with the stripe, "turn right" at 1,510 m, "bear left" at 7,450 m. Distance in 10 m steps, kilometres to one decimal; the next Junction after passing one; gone after the last; full screen works. A few bends over 45° had no card (Route C at 5,320 and 5,365 m, 49.5359 18.8570; a Bielsko Route at 10,100 m, 49.8009 18.9984): degree-2 bends or missed Junctions, not told apart at the zoom Following keeps. R6 decides; the thresholds stay until then. |
-| R3 | The voice in airplane mode with an offline Polish voice: each sentence of § 4 spoken, music ducked | test phone, a replayed ride | |
-| R4 | No offline voice: the switch says so, "Install a voice" opens the system's settings, the card still works | emulator with the voice data removed | |
+| R3 | The voice in airplane mode with an offline Polish voice: each sentence of § 4 spoken, music ducked | test phone, a replayed ride | **Pass on the emulator, in English**, 2026-12-01, `pixel-api37` (API 37, `-gpu host`, windowed), debug build at `eb5fcbc`: Google TTS, whose only offline voice on the AVD is en-US (`en-us-x-iog-seanet-embedded`; Polish has none), airplane mode. Cycling, Istebna–Jaworzynka, 6,893 m: at 1,646 m "In 140 metres, bear right", 1,771 "Bear right now, then bear right", 3,416 "In 120 metres, turn sharp left onto the green Bike route", 3,518 "Turn sharp left now onto the green Bike route", 3,700 "You've left the Route" once (60 m off for about 40 s), 3,736 "Back on the Route", 6,856 "You've arrived" alone, and Following ended. A long-press Route with Polenica as its via point: 1,075 "Reached Polenica"; an unnamed via point silent. Audio focus `GAIN_TRANSIENT_MAY_DUCK` with `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE` / `CONTENT_TYPE_SPEECH`, held only while a sentence plays. The mute silenced every call (`outcome=silent`) until Stop. At 20–25 m between fixes the 150 m call came one fix late (120–140 m). **Still owed:** the test phone with an offline Polish voice, and the ducking heard over music. |
+| R4 | No offline voice: the switch says so, "Install a voice" opens the system's settings, the card still works | emulator with the voice data removed | **Pass, the live region not confirmed**, 2026-12-01, same emulator and build, in Polish, which has no offline voice there: Settings says "Brak głosu offline po polsku na tym telefonie" with "Zainstaluj głos", which opens Google TTS's `VoiceDataInstallActivity`, and Back returns. Following shows the card ("Za 80 m odbij w prawo") with no mute segment, each sentence logged `outcome=unavailable`. **Not read:** the card's live region with TalkBack running. |
 | R5 | The screen off while Recording: a replayed ride speaks with the screen locked; battery per hour at 2 s fixes | test phone, then the owner's phone (HyperOS, autostart read first) | |
 | R6 | A real ride: calls land before the turn at riding speed, no false Junctions, the leaving rule at speed | the owner's phone, a Followed Route on a bike | |
 | R7 | Sharp-bend warnings on real descents: right, wrong, missed | the owner's phone, the switch on | |
 | R8 | The card in Hiking on a real hike: Junctions where the signposts are, no straight node shown, colours right | the owner's phone, a Followed Route on foot | |
-| R9 | The card's accessibility: TalkBack's order and labels in Cycling and Hiking (the sentence, then the mute toggle with its state), the live region with the voice muted and off, font scale 2.0 in the compact form with nothing clipped, and the plate, stripe and mute icon in light and dark | emulator, TalkBack on | **Pass but one defect**, 2026-11-30, same emulator and build. At 360 dp and font scale 2.0 compact, the distance not ellipsised; at 1.3 tall without a recording, compact with one; one TalkBack node ("In 1.6 km, turn sharp left onto the green Bike route", "In 720 m, turn left onto the blue Trail"); plate, stripe and word readable in light and dark. **Defect, fixed in this checkpoint:** at 2.0 the card ([24,426][662,745] px) overlapped the Record button ([24,690][516,850]) by about 55 px; § 3's decisions say how it now stays above. Not read: the live region and the traversal with TalkBack running, the mute segment (checkpoint B), a black marking in the dark theme. |
+| R9 | The card's accessibility: TalkBack's order and labels in Cycling and Hiking (the sentence, then the mute toggle with its state), the live region with the voice muted and off, font scale 2.0 in the compact form with nothing clipped, and the plate, stripe and mute icon in light and dark | emulator, TalkBack on | **Pass but one defect**, 2026-11-30, same emulator and build. At 360 dp and font scale 2.0 compact, the distance not ellipsised; at 1.3 tall without a recording, compact with one; one TalkBack node ("In 1.6 km, turn sharp left onto the green Bike route", "In 720 m, turn left onto the blue Trail"); plate, stripe and word readable in light and dark. **Defect, fixed in this checkpoint:** at 2.0 the card ([24,426][662,745] px) overlapped the Record button ([24,690][516,850]) by about 55 px; § 3's decisions say how it now stays above. Not read: the live region and the traversal with TalkBack running, the mute segment (checkpoint B), a black marking in the dark theme. **Checkpoint B, in part**, 2026-12-01, `pixel-api37`, debug build at `eb5fcbc`: at 360 dp and font scale 2.0 in Cycling the compact card with its 56 dp mute cap clears Record and the full-screen button, "1.4 km" not ellipsised, the mute its own checkable, labelled node; the compact card scrolls to show the arrow, the plate and the word. The mute became a switch with one name afterwards (aria's review), so its TalkBack reading is owed again, with the live region. |
 
 ## Known gaps, deliberately
 

@@ -29,12 +29,26 @@ fun chooseOfflineVoice(
     language: Locale,
 ): VoiceCandidate? =
     engine.voices
-        .filter { it.locale.language == language.language && it.offline }
+        .filter { it.locale.sameLanguage(language) && it.offline }
         .maxWithOrNull(
             compareBy<VoiceCandidate> { it.name == engine.defaultVoice }
-                .thenBy { language.country.isNotEmpty() && it.locale.country == language.country }
+                .thenBy { it.locale.sameCountry(language) }
                 .thenBy { it.quality },
         )
+
+// Engines may report "pol" and "POL" where the app's locale says "pl" and "PL".
+private fun Locale.sameLanguage(other: Locale): Boolean =
+    language.isNotEmpty() && (language == other.language || iso3Language?.equals(other.iso3Language) == true)
+
+private fun Locale.sameCountry(other: Locale): Boolean =
+    other.country.isNotEmpty() && (country == other.country || iso3Country?.equals(other.iso3Country) == true)
+
+private val Locale.iso3Language: String?
+    get() = runCatching { isO3Language }.getOrNull()?.takeIf { it.isNotEmpty() }
+
+// isO3Country throws for a region that is already three letters, where isO3Language returns it as it is.
+private val Locale.iso3Country: String?
+    get() = country.takeIf { it.length == 3 } ?: runCatching { isO3Country }.getOrNull()?.takeIf { it.isNotEmpty() }
 
 private val VoiceCandidate.offline: Boolean
     get() = !networkRequired && KEY_FEATURE_NETWORK_SYNTHESIS !in features && KEY_FEATURE_NOT_INSTALLED !in features

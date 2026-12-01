@@ -127,9 +127,7 @@
     <string name="junction_another_mtb_route">Inny szlak MTB</string>
     <string name="junction_another_trail">Inny szlak</string>
     <string name="junction_mute">Wycisz</string>
-    <string name="junction_unmute">Włącz głos</string>
     <string name="junction_mute_voice">Wycisz wskazówki głosowe</string>
-    <string name="junction_unmute_voice">Włącz wskazówki głosowe</string>
     <plurals name="voice_in_metres">
         <item quantity="one">Za %1$d metr %2$s</item>
         <item quantity="few">Za %1$d metry %2$s</item>

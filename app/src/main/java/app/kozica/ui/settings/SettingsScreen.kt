@@ -112,7 +112,6 @@ fun SettingsScreen(
     }
 }
 
-/** docs/phase-7d.md § 4: the switch, and in place of its hint, when the phone has no offline voice, a way to install one. */
 @Composable
 private fun VoiceRow(
     state: SettingsUiState,

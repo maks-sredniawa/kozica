@@ -6,6 +6,7 @@ import app.kozica.data.routes.Announcement.BackOnRoute
 import app.kozica.data.routes.Announcement.LeftRoute
 import app.kozica.data.routes.Announcement.Now
 import app.kozica.data.routes.Announcement.Reached
+import app.kozica.ui.map.nextJunctionOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -43,6 +44,14 @@ class AnnouncementsTest {
     fun `Following that starts within 30 m says nothing of that Junction`() {
         val said = Announcements(listOf(left, right), emptyList()).along(480.0, 490.0, 499.0, 600.0, 860.0, 980.0)
         assertEquals(listOf(860.0 to Ahead(right, 140), 980.0 to Now(right, null)), said)
+    }
+
+    @Test
+    fun `the card skips exactly the Junction the voice leaves unsaid at the start`() {
+        val start = Junction(5, 20.0, Turn.SLIGHT_RIGHT, leaves = false, onto = null)
+        val said = Announcements(listOf(start, left), emptyList()).along(0.0, 10.0, 18.0, 25.0)
+        assertEquals(emptyList<Pair<Double, Announcement>>(), said)
+        assertEquals(left, nextJunctionOf(listOf(start, left), at = 0.0, seenFrom = 0.0)?.junction)
     }
 
     @Test

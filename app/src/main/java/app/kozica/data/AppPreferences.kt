@@ -118,7 +118,6 @@ class AppPreferences(
 
     val keepScreenOn: Flow<Boolean> = store.data.map { it[Keys.KEEP_SCREEN_ON] ?: true }
 
-    /** Settings' "Voice directions" (docs/phase-7d.md § 4). */
     val voiceDirections: Flow<Boolean> = store.data.map { it[Keys.VOICE_DIRECTIONS] ?: true }
 
     /** Whether Record has asked for notifications, which it does once (docs/phase-6.md § 2). */

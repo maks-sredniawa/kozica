@@ -27,7 +27,6 @@ sealed interface Announcement {
     data object Arrived : Announcement
 }
 
-/** A via point with a name, [metres] along the Route's line. */
 data class ViaPoint(
     val metres: Double,
     val name: String,
@@ -60,7 +59,6 @@ class Announcements(
     private var leftSaid = false
     private var arrived = false
 
-    /** Progress along the Route has reached [metres]. */
     fun progress(metres: Double): List<Announcement> {
         if (arrived) return emptyList()
         val due = mutableListOf<Announcement>()
@@ -107,7 +105,6 @@ class Announcements(
         return calls.at(metres)
     }
 
-    /** The end: "You've arrived", and nothing after it. */
     fun arrived(): List<Announcement> {
         if (arrived) return emptyList()
         arrived = true
@@ -151,15 +148,7 @@ private class Calls(
             }
             !aheadSaid && away <= AHEAD_METRES -> {
                 aheadSaid = true
-                listOf(
-                    Announcement.Ahead(
-                        junction,
-                        (
-                            (away / SPOKEN_ROUNDING_METRES).roundToInt() *
-                                SPOKEN_ROUNDING_METRES
-                        ),
-                    ),
-                )
+                listOf(Announcement.Ahead(junction, roundedMetres(away)))
             }
             else -> emptyList()
         }
@@ -170,4 +159,9 @@ private class Calls(
 internal const val AHEAD_METRES = 150.0
 internal const val NOW_METRES = 30.0
 internal const val THEN_UNDER_METRES = 60.0
-private const val SPOKEN_ROUNDING_METRES = 10
+
+/** The 10 m steps both the voice and the card count in (docs/phase-7d.md § 4), never 0 m before a Junction. */
+internal fun roundedMetres(metres: Double): Int =
+    (metres / ROUNDING_METRES).roundToInt().coerceAtLeast(1) * ROUNDING_METRES
+
+private const val ROUNDING_METRES = 10
