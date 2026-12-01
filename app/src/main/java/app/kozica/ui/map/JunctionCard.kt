@@ -6,15 +6,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +46,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -56,7 +66,8 @@ import kotlin.math.roundToInt
  * docs/phase-7d.md § 2: the next Junction's arrow, distance and, where the Route leaves onto another Bike route
  * or Trail, its plate or stripe and colour word. Compact by [isCompact]; bounded by [heightBound] to [room] pixels,
  * the space above the Record button's row and the full-screen button, the compact card scrolling within it where
- * even that is too tall.
+ * even that is too tall. [voice] is the mute segment, in Cycling only; [spoken] whether the voice says the
+ * sentence, when the card is no live region (§ 2).
  */
 @Composable
 internal fun JunctionCard(
@@ -65,6 +76,8 @@ internal fun JunctionCard(
     mapHeight: Int,
     room: Int,
     modifier: Modifier = Modifier,
+    voice: CardVoice? = null,
+    spoken: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val junction = next.junction
@@ -84,7 +97,7 @@ internal fun JunctionCard(
     val described =
         Modifier.clearAndSetSemantics {
             contentDescription = if (live) announced else sentence
-            if (live) liveRegion = LiveRegionMode.Polite
+            if (live && !spoken) liveRegion = LiveRegionMode.Polite
         }
     val forced = LocalDensity.current.fontScale >= COMPACT_FONT_SCALE
     val everyWord = EVERY_MARKING.map { markingWord(it, mode) }.distinct()
@@ -98,7 +111,16 @@ internal fun JunctionCard(
                 // Measured with the word that wraps tallest, so the form does not change with the next Junction.
                 subcompose(Form.PROBE) {
                     for (probe in everyWord) {
-                        TallCard(junction.turn, distance, STAND_IN, probe, mode, Modifier.clearAndSetSemantics {})
+                        TallCard(
+                            junction.turn,
+                            distance,
+                            STAND_IN,
+                            probe,
+                            mode,
+                            Modifier.clearAndSetSemantics {},
+                            Modifier,
+                            voice,
+                        )
                     }
                 }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height } ?: 0
             }
@@ -112,9 +134,9 @@ internal fun JunctionCard(
         val shown =
             subcompose(if (compact) Form.COMPACT else Form.TALL) {
                 if (compact) {
-                    CompactCard(junction, mode, distance, word, described)
+                    CompactCard(junction, mode, distance, word, described, voice)
                 } else {
-                    TallCard(junction.turn, distance, junction.onto, word, mode, described)
+                    TallCard(junction.turn, distance, junction.onto, word, mode, Modifier, described, voice)
                 }
             }.map { it.measure(bounded) }
         layout(shown.maxOfOrNull { it.width } ?: 0, shown.maxOfOrNull { it.height } ?: 0) {
@@ -124,6 +146,12 @@ internal fun JunctionCard(
 }
 
 private enum class Form { PROBE, TALL, COMPACT }
+
+/** The mute segment's state and its toggle (docs/phase-7d.md § 2). */
+internal data class CardVoice(
+    val muted: Boolean,
+    val onMuted: (Boolean) -> Unit,
+)
 
 /**
  * docs/phase-7d.md § 2's rule: compact from [COMPACT_FONT_SCALE], or where the [tall] card would take over
@@ -170,27 +198,48 @@ private fun TallCard(
     word: String?,
     mode: Mode,
     modifier: Modifier,
+    described: Modifier,
+    voice: CardVoice?,
 ) {
     CardSurface(modifier) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier =
-                Modifier
-                    .widthIn(
-                        min = TALL_LEAST_WIDTH,
-                    ).padding(horizontal = Spacing.base, vertical = Spacing.snug),
-        ) {
-            TurnArrow(turn, TALL_ARROW)
-            DistanceText(distance)
-            if (onto != null && word != null) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Spacing.hair),
-                    modifier = Modifier.padding(top = Spacing.hair),
-                ) {
-                    MarkingSymbol(onto, mode)
-                    Text(word, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                }
+        Column(Modifier.width(IntrinsicSize.Max)) {
+            TallSign(turn, distance, onto, word, mode, described)
+            if (voice != null) {
+                HorizontalDivider()
+                MuteSegment(voice, Modifier.fillMaxWidth().heightIn(min = MUTE_LEAST))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TallSign(
+    turn: Turn,
+    distance: String,
+    onto: Marking?,
+    word: String?,
+    mode: Mode,
+    described: Modifier,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+            described
+                .fillMaxWidth()
+                .widthIn(
+                    min = TALL_LEAST_WIDTH,
+                ).padding(horizontal = Spacing.base, vertical = Spacing.snug),
+    ) {
+        TurnArrow(turn, TALL_ARROW)
+        DistanceText(distance)
+        if (onto != null && word != null) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.hair),
+                modifier = Modifier.padding(top = Spacing.hair),
+            ) {
+                MarkingSymbol(onto, mode)
+                Text(word, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             }
         }
     }
@@ -203,38 +252,112 @@ private fun CompactCard(
     mode: Mode,
     distance: String,
     word: String?,
-    modifier: Modifier,
+    described: Modifier,
+    voice: CardVoice?,
 ) {
-    CardSurface(modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.snug),
-            modifier =
-                Modifier.verticalScroll(rememberScrollState()).padding(
-                    start = Spacing.snug,
-                    end = Spacing.base,
-                    top = Spacing.tight,
-                    bottom = Spacing.tight,
-                ),
-        ) {
-            TurnArrow(junction.turn, COMPACT_ARROW)
-            Column {
-                DistanceText(distance)
-                val onto = junction.onto
-                if (onto != null && word != null) {
-                    // A long word or a large font wraps below the plate, never clipped.
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        MarkingSymbol(onto, mode)
-                        Text(word, style = MaterialTheme.typography.titleMedium)
-                    }
+    CardSurface(Modifier) {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            // Weighted so the end cap keeps its width however wide the sign would grow.
+            CompactSign(junction, mode, distance, word, Modifier.weight(1f, fill = false).then(described))
+            if (voice != null) {
+                VerticalDivider()
+                MuteSegment(voice, Modifier.width(MUTE_CAP).fillMaxHeight(), labelled = false)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CompactSign(
+    junction: Junction,
+    mode: Mode,
+    distance: String,
+    word: String?,
+    described: Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.snug),
+        modifier =
+            described.verticalScroll(rememberScrollState()).padding(
+                start = Spacing.snug,
+                end = Spacing.base,
+                top = Spacing.tight,
+                bottom = Spacing.tight,
+            ),
+    ) {
+        TurnArrow(junction.turn, COMPACT_ARROW)
+        Column {
+            DistanceText(distance)
+            val onto = junction.onto
+            if (onto != null && word != null) {
+                // A long word or a large font wraps below the plate, never clipped.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MarkingSymbol(onto, mode)
+                    Text(word, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
     }
 }
+
+/**
+ * docs/phase-7d.md § 2: a toggle of its own beside the sentence, never merged into it, shown by its icon and
+ * label rather than by colour; the compact card's end cap shows the icon alone.
+ */
+@Composable
+private fun MuteSegment(
+    voice: CardVoice,
+    modifier: Modifier,
+    labelled: Boolean = true,
+) {
+    val description =
+        stringResource(if (voice.muted) R.string.junction_unmute_voice else R.string.junction_mute_voice)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            modifier
+                .toggleable(value = voice.muted, onValueChange = voice.onMuted)
+                .semantics { contentDescription = description }
+                .padding(horizontal = Spacing.snug),
+    ) {
+        SpeakerIcon(voice.muted)
+        if (labelled) {
+            Text(
+                stringResource(if (voice.muted) R.string.junction_unmute else R.string.junction_mute),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+        }
+    }
+}
+
+/** Material's volume_up and volume_off, on their 24-unit square. */
+@Composable
+private fun SpeakerIcon(muted: Boolean) {
+    val colour = MaterialTheme.colorScheme.onSurfaceVariant
+    val path = remember(muted) { PathParser().parsePathString(if (muted) SPEAKER_OFF else SPEAKER).toPath() }
+    Canvas(Modifier.size(SPEAKER_SIZE)) {
+        val unit = size.width / SPEAKER_UNITS
+        withTransform({ scale(unit, unit, Offset.Zero) }) { drawPath(path, colour) }
+    }
+}
+
+private const val SPEAKER =
+    "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06" +
+        "c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+private const val SPEAKER_OFF =
+    "M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64" +
+        "l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27" +
+        " 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21" +
+        " 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"
+private const val SPEAKER_UNITS = 24f
+private val SPEAKER_SIZE = 24.dp
 
 @Composable
 private fun CardSurface(
@@ -383,3 +506,7 @@ private val TALL_ARROW = 64.dp
 private val COMPACT_ARROW = 48.dp
 private val COMPACT_ROW = COMPACT_ARROW + Spacing.tight * 2
 private val TALL_LEAST_WIDTH = 112.dp
+
+/** docs/phase-7d.md § 2: the segment at least 48 dp tall, the compact card's cap 56 dp wide. */
+private val MUTE_LEAST = 48.dp
+private val MUTE_CAP = 56.dp

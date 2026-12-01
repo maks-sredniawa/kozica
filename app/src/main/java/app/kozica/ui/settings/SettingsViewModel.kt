@@ -10,6 +10,8 @@ import app.kozica.MainApplication
 import app.kozica.data.AppPreferences
 import app.kozica.data.ThemeMode
 import app.kozica.theme.applyThemeMode
+import app.kozica.voice.Speaker
+import app.kozica.voice.VoiceAvailability
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -21,19 +23,23 @@ data class SettingsUiState(
     val materialYou: Boolean = false,
     val autoResume: Boolean = false,
     val keepScreenOn: Boolean = true,
+    val voiceDirections: Boolean = true,
+    val voice: VoiceAvailability = VoiceAvailability.UNKNOWN,
 )
 
 class SettingsViewModel(
     private val preferences: AppPreferences,
+    private val voice: Speaker = Speaker.None,
 ) : ViewModel() {
     val state: StateFlow<SettingsUiState> =
         combine(
             preferences.themeMode,
             preferences.materialYou,
             preferences.autoResume,
-            preferences.keepScreenOn,
-        ) { theme, materialYou, autoResume, keepScreenOn ->
-            SettingsUiState(theme, materialYou, autoResume, keepScreenOn)
+            combine(preferences.keepScreenOn, preferences.voiceDirections, ::Pair),
+            voice.availability,
+        ) { theme, materialYou, autoResume, (keepScreenOn, voiceDirections), availability ->
+            SettingsUiState(theme, materialYou, autoResume, keepScreenOn, voiceDirections, availability)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     /**
@@ -57,6 +63,13 @@ class SettingsViewModel(
         viewModelScope.launch { preferences.setKeepScreenOn(enabled) }
     }
 
+    fun setVoiceDirections(enabled: Boolean) {
+        viewModelScope.launch { preferences.setVoiceDirections(enabled) }
+    }
+
+    /** docs/phase-7d.md § 4: on opening Settings and on coming back from installing a voice. */
+    fun checkVoice() = voice.check()
+
     fun setMaterialYou(enabled: Boolean) {
         viewModelScope.launch { preferences.setMaterialYou(enabled) }
     }
@@ -68,7 +81,7 @@ class SettingsViewModel(
                     val app = this[APPLICATION_KEY] as MainApplication
                     // Preferences, not the container: Settings is reachable while the schema gate
                     // is open, and forcing the container here would be forcing Room.
-                    SettingsViewModel(app.preferences)
+                    SettingsViewModel(app.preferences, app.voice)
                 }
             }
     }

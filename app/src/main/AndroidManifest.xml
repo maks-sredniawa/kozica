@@ -68,6 +68,10 @@
             <action android:name="android.intent.action.SEND_MULTIPLE" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- The text-to-speech engine, which Android 11+ hides without it (docs/phase-7d.md § 4). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <!--

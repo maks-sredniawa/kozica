@@ -801,11 +801,22 @@ fun MapScreen(
                 ) {
                     Column(Modifier.fillMaxWidth().onSizeChanged { rowsHeight = it.height }) {
                         val nextJunction = state.route.following?.nextJunction
+                        val cardVoice =
+                            state.route.following
+                                ?.takeIf { state.voiceMutable }
+                                ?.let { CardVoice(it.muted, viewModel::setVoiceMuted) }
                         if (fullScreen) {
                             Row(Modifier.padding(Spacing.tight)) {
                                 Box(Modifier.weight(1f)) {
                                     nextJunction?.let {
-                                        JunctionCard(it, state.route.mode, mapHeight, aboveControls - gap)
+                                        JunctionCard(
+                                            it,
+                                            state.route.mode,
+                                            mapHeight,
+                                            aboveControls - gap,
+                                            voice = cardVoice,
+                                            spoken = state.voiceSpeaks,
+                                        )
                                     }
                                 }
                                 SafetyButton(onOpenSafety)
@@ -845,6 +856,8 @@ fun MapScreen(
                                 mapHeight - searchRowHeight,
                                 aboveControls - searchRowHeight,
                                 Modifier.padding(horizontal = Spacing.tight),
+                                voice = cardVoice,
+                                spoken = state.voiceSpeaks,
                             )
                         }
                         if (!fullScreen && searchText.isBlank() && state.route.following == null) {

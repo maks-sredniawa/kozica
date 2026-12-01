@@ -38,6 +38,8 @@ import app.kozica.data.hikes.profileOf
 import app.kozica.data.hikes.trim
 import app.kozica.data.regions.Region
 import app.kozica.data.regions.RegionState
+import app.kozica.data.routes.Announcement
+import app.kozica.data.routes.Announcements
 import app.kozica.data.routes.BikeRouteDetail
 import app.kozica.data.routes.DemandingStretch
 import app.kozica.data.routes.FOLLOWED_KEPT_MILLIS
@@ -57,11 +59,14 @@ import app.kozica.data.routes.TrailDetail
 import app.kozica.data.routes.after
 import app.kozica.data.routes.boxAway
 import app.kozica.data.routes.chipFrom
+import app.kozica.data.routes.viaPointsOf
 import app.kozica.record.Recording
 import app.kozica.ui.bikes.BikeRow
 import app.kozica.ui.bikes.toRows
 import app.kozica.ui.common.GpxExport
 import app.kozica.ui.common.GpxExports
+import app.kozica.voice.Speaker
+import app.kozica.voice.VoiceAvailability
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -116,6 +121,7 @@ import kotlin.time.Duration
  * @param bikePace the current Bike's Ride Paces, which a ride's times are shown at (docs/phase-7c.md § 6).
  * @param bikes every Bike, for the Route sheet's Bike chip.
  * @param keepScreenOn Settings' switch for the screen kept on while riding (docs/phase-7d.md § 1).
+ * @param voiceDirections Settings' switch for the voice, with [voice] whether the phone has one (docs/phase-7d.md § 4).
  */
 data class MapUiState(
     val regions: List<Region>? = null,
@@ -139,7 +145,21 @@ data class MapUiState(
     val bikePace: BikePace = BikePace(),
     val bikes: List<BikeRow> = emptyList(),
     val keepScreenOn: Boolean = true,
+    val voiceDirections: Boolean = true,
+    val voice: VoiceAvailability = VoiceAvailability.UNKNOWN,
 ) {
+    /** docs/phase-7d.md § 2: whether the voice speaks the card's sentence, so the card need not be a live region. */
+    val voiceSpeaks: Boolean
+        get() =
+            route.mode == Mode.CYCLING &&
+                voiceDirections &&
+                voice == VoiceAvailability.AVAILABLE &&
+                route.following?.muted == false
+
+    /** docs/phase-7d.md § 2: the card's mute segment, in Cycling while the voice is on and not known to be missing. */
+    val voiceMutable: Boolean
+        get() = route.mode == Mode.CYCLING && voiceDirections && voice != VoiceAvailability.UNAVAILABLE
+
     private val ready: List<RegionState.Ready> get() = regions.orEmpty().mapNotNull { it.state as? RegionState.Ready }
 
     /** The Regions and the relief, which arrive the same way and are counted together. */
@@ -299,7 +319,7 @@ data class RouteUiState(
 /**
  * docs/phase-6b.md § 3: what is left from [progress], which is null until the first fix that counts;
  * § 4: whether the user is leaving the Route, and the leg back to it once asked for; docs/phase-7d.md
- * § 3: the Route's Junctions, empty until read.
+ * § 3: the Route's Junctions, empty until read; § 4: whether the card's mute segment has silenced the voice.
  */
 data class FollowingUiState(
     val progress: Progress? = null,
@@ -307,6 +327,7 @@ data class FollowingUiState(
     val leaving: Leaving? = null,
     val back: LegBack? = null,
     val junctions: List<Junction> = emptyList(),
+    val muted: Boolean = false,
 ) {
     /** docs/phase-7d.md § 2: the leg back's next Junction while one is followed, else the Route's; null past the last. */
     val nextJunction: NextJunction?
@@ -445,6 +466,7 @@ class MapViewModel(
     logHasRides: Flow<Boolean> = flowOf(false),
     private val saveOutingBike: suspend (id: String, bikeId: String?) -> Unit = { _, _ -> },
     private val saveOutingMode: suspend (id: String, mode: Mode) -> Unit = { _, _ -> },
+    private val speaker: Speaker = Speaker.None,
 ) : ViewModel() {
     // Paired before stateIn, so the style is never built from Regions whose relief has not been read yet.
     private val packs: StateFlow<Pair<List<Region>, Region?>?> =
@@ -509,6 +531,8 @@ class MapViewModel(
 
     private var readingJunctions: Job? = null
 
+    private var announcements: Announcements? = null
+
     private var planningBack: Job? = null
 
     private var resuming: Job? = null
@@ -571,6 +595,7 @@ class MapViewModel(
 
     private var searchText = ""
     private val bikeRouteFilter = MutableStateFlow(BikeRouteFilter.ALL)
+    private val voiceOn = preferences.voiceDirections.stateIn(viewModelScope, SharingStarted.Eagerly, true)
     private var chipChosen = false
 
     val state: StateFlow<MapUiState> =
@@ -583,7 +608,12 @@ class MapViewModel(
                 combine(
                     mode,
                     bikeRouteFilter,
-                    combine(preferences.mapOrientation, preferences.keepScreenOn, ::Pair),
+                    combine(
+                        preferences.mapOrientation,
+                        preferences.keepScreenOn,
+                        combine(voiceOn, speaker.availability, ::Pair),
+                        ::Triple,
+                    ),
                     ::Triple,
                 ),
                 ::Pair,
@@ -596,10 +626,12 @@ class MapViewModel(
             val (bikePace, bikes) = riding
             val (trail, bikeRoute) = selection
             val (mode, bikeRouteFilter, shown) = chosen
-            val (orientation, keepScreenOn) = shown
+            val (orientation, keepScreenOn, voice) = shown
             map.copy(
                 orientation = orientation,
                 keepScreenOn = keepScreenOn,
+                voiceDirections = voice.first,
+                voice = voice.second,
                 mode = mode,
                 bikeRouteFilter = bikeRouteFilter,
                 search = if (route.following != null) search.copy(otherModeMatches = 0) else search,
@@ -692,6 +724,15 @@ class MapViewModel(
             }
         }
         viewModelScope.launch { followSavedName() }
+        // docs/phase-7d.md § 4: the engine is bound, and the voice checked again, each time Following starts in Cycling.
+        viewModelScope.launch {
+            combine(
+                route.map { it.following != null && it.mode == Mode.CYCLING },
+                voiceOn,
+            ) { riding, on -> riding && on }
+                .distinctUntilChanged()
+                .collect { if (it) speaker.open() else speaker.close() }
+        }
         viewModelScope.launch {
             val stored = preferences.readFollowedRoute()
             applicationScope.launch { writeFollowed(stored) }
@@ -1363,6 +1404,8 @@ class MapViewModel(
             viewModelScope.launch {
                 val junctions = withContext(compute) { junctionsOf(planned, filter) }
                 if (followed !== line) return@launch
+                val spoken = planned.mode == Mode.CYCLING
+                if (spoken) announcements = Announcements(junctions, viaPointsOf(planned, current.points))
                 route.update { state -> state.copy(following = state.following?.copy(junctions = junctions)) }
             }
     }
@@ -1421,6 +1464,7 @@ class MapViewModel(
 
     // A Stop just before Back may not have reached keepFollowed's collector before its scope was cancelled.
     override fun onCleared() {
+        speaker.close()
         if (keepingFollowed) followedWrites.trySend(followedOf(route.value))
         followedWrites.close()
     }
@@ -1433,9 +1477,25 @@ class MapViewModel(
     private fun unfollow() {
         followed = null
         followedBack = null
+        announcements = null
         readingJunctions?.cancel()
         planningBack?.cancel()
         resuming?.cancel()
+    }
+
+    /** The card's mute segment: silent until Stop or the end of Following, or until unmuted (docs/phase-7d.md § 4). */
+    fun setVoiceMuted(muted: Boolean) {
+        if (muted) speaker.hush()
+        route.update { state -> state.copy(following = state.following?.copy(muted = muted)) }
+    }
+
+    private fun announce(
+        due: List<Announcement>,
+        metres: Double?,
+    ) {
+        if (due.isEmpty()) return
+        val aloud = voiceOn.value && route.value.following?.muted != true
+        for (announcement in due) speaker.say(announcement, metres, aloud)
     }
 
     fun dismissFollowingNote() {
@@ -1457,6 +1517,7 @@ class MapViewModel(
                 )
             }
         }
+        announcements?.let { announce(it.leaving(leaving?.shown == true), current.progress?.metres) }
         followBack(fix)
         line.follow(current.progress, fix)?.let { moveTo(line, it, fix) }
         logFollow(
@@ -1480,6 +1541,16 @@ class MapViewModel(
                 ?: FollowedLine(found.planned).also { followedBack = found.planned to it }
         val progress = line.follow(found.progress, fix)
         if (progress == found.progress) return
+        if (progress !=
+            null
+        ) {
+            announcements?.let {
+                announce(
+                    it.legBack(found.planned, found.junctions, progress.metres),
+                    progress.metres,
+                )
+            }
+        }
         route.update { state ->
             val following = state.following ?: return@update state
             val now = (following.back as? LegBack.Found)?.takeIf { it.planned === found.planned } ?: return@update state
@@ -1530,9 +1601,11 @@ class MapViewModel(
     ) {
         val current = route.value.following ?: return
         if (fix.counts && line.ended(progress, fix)) {
+            announcements?.let { announce(it.arrived(), progress.metres) }
             unfollow()
             route.update { it.copy(following = null, followingNote = FollowingNote.ENDED) }
         } else if (progress != current.progress) {
+            announcements?.let { announce(it.progress(progress.metres), progress.metres) }
             route.update { state ->
                 state.copy(
                     following = state.following?.copy(progress = progress, left = line.left(progress)),
@@ -1692,6 +1765,7 @@ class MapViewModel(
                                 }
                             },
                         saveOutingBike = app.container.outings::setBike,
+                        speaker = app.voice,
                         saveOutingMode = { id, mode ->
                             app.container.outings.setMode(
                                 id,

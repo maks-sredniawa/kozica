@@ -126,6 +126,29 @@
     <string name="junction_another_bike_route">Inny szlak rowerowy</string>
     <string name="junction_another_mtb_route">Inny szlak MTB</string>
     <string name="junction_another_trail">Inny szlak</string>
+    <string name="junction_mute">Wycisz</string>
+    <string name="junction_unmute">Włącz głos</string>
+    <string name="junction_mute_voice">Wycisz wskazówki głosowe</string>
+    <string name="junction_unmute_voice">Włącz wskazówki głosowe</string>
+    <plurals name="voice_in_metres">
+        <item quantity="one">Za %1$d metr %2$s</item>
+        <item quantity="few">Za %1$d metry %2$s</item>
+        <item quantity="many">Za %1$d metrów %2$s</item>
+        <item quantity="other">Za %1$d metra %2$s</item>
+    </plurals>
+    <string name="voice_now">teraz %1$s</string>
+    <string name="voice_then">%1$s, potem %2$s</string>
+    <string name="voice_then_straight">prosto</string>
+    <string name="voice_then_slight_left">odbij w lewo</string>
+    <string name="voice_then_slight_right">odbij w prawo</string>
+    <string name="voice_then_left">w lewo</string>
+    <string name="voice_then_right">w prawo</string>
+    <string name="voice_then_sharp_left">ostro w lewo</string>
+    <string name="voice_then_sharp_right">ostro w prawo</string>
+    <string name="voice_left_route">Jesteś poza trasą</string>
+    <string name="voice_back_on_route">Z powrotem na trasie</string>
+    <string name="voice_reached">Osiągnięto: %1$s</string>
+    <string name="voice_arrived">Jesteś na miejscu</string>
     <string name="route_time_signposts">wg drogowskazów %1$s</string>
     <plurals name="pace_yours">
         <item quantity="one">Twoje tempo: %1$s× czasu z drogowskazów, z %2$d wycieczki pieszej</item>
@@ -368,6 +391,10 @@
     <string name="record_auto_resume_hint">Wznawia się samo, gdy telefon wyczuje, że idziesz. Czasem może się wznowić, gdy siedzisz.</string>
     <string name="settings_keep_screen_on">Nie wygaszaj ekranu podczas jazdy</string>
     <string name="settings_keep_screen_on_hint">Podczas prowadzenia po trasie lub nagrywania wycieczki rowerowej w trybie Rowerem. Zużywa więcej baterii.</string>
+    <string name="settings_voice">Wskazówki głosowe</string>
+    <string name="settings_voice_hint">Mówione na skrzyżowaniach podczas prowadzenia po trasie w trybie Rowerem. Korzystają z głosu telefonu, bez połączenia z siecią.</string>
+    <string name="settings_voice_unavailable">Brak głosu offline po polsku na tym telefonie</string>
+    <string name="settings_voice_install">Zainstaluj głos</string>
 
     <string name="outings_title">Wycieczki</string>
     <string name="outings_empty">Nie masz jeszcze wycieczek. Nagraj pierwszą z mapy.</string>
