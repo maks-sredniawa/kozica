@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/maks-sredniawa/kozica/compare/v0.27.0...v0.28.0) (2026-12-01)
+
+
+### Features
+
+* warn of sharp bends on descents, experimental and off by default ([a605676](https://github.com/maks-sredniawa/kozica/commit/a6056761ca87fb577780ce282e8d82e5718b6222))
+
 ## [0.27.0](https://github.com/maks-sredniawa/kozica/compare/v0.26.0...v0.27.0) (2026-12-01)
 
 
