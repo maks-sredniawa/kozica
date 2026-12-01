@@ -227,6 +227,7 @@ class RecordingService : Service() {
         val recording = state ?: return
         if (recording.paused) return
         LocationManagerCompat.removeUpdates(locations, listener)
+        lastFix = null
         if (app.preferences.autoResume.first()) motionSensor()?.let { sensors.requestTriggerSensor(motion, it) }
         recorder.report(recording.copy(paused = true, resumedByMotion = false))
         paceFixes()
