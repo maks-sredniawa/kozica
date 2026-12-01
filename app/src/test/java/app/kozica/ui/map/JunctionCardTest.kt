@@ -1,11 +1,49 @@
 package app.kozica.ui.map
 
+import app.kozica.data.routes.Junction
+import app.kozica.data.routes.Turn
+import app.kozica.data.routes.roundedMetres
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class JunctionCardTest {
+    private val first = Junction(1, 20.0, Turn.SLIGHT_RIGHT, leaves = false, onto = null)
+    private val second = Junction(2, 400.0, Turn.LEFT, leaves = false, onto = null)
+
+    @Test
+    fun `a Junction within 30 m of where Following starts is never shown, as the voice never says it`() {
+        assertEquals(second, nextJunctionOf(listOf(first, second), at = null, seenFrom = null)?.junction)
+        assertEquals(second, nextJunctionOf(listOf(first, second), at = 0.0, seenFrom = 0.0)?.junction)
+        assertEquals(second, nextJunctionOf(listOf(first, second), at = 15.0, seenFrom = 0.0)?.junction)
+    }
+
+    @Test
+    fun `one beyond 30 m at the start stays on the card until it is passed`() {
+        val ahead = Junction(3, 100.0, Turn.RIGHT, leaves = false, onto = null)
+        val junctions = listOf(first, ahead, second)
+        assertEquals(ahead, nextJunctionOf(junctions, at = 0.0, seenFrom = 0.0)?.junction)
+        assertEquals(2.0, nextJunctionOf(junctions, at = 98.0, seenFrom = 0.0)!!.metres, 0.0)
+        assertEquals(second, nextJunctionOf(junctions, at = 101.0, seenFrom = 0.0)?.junction)
+        assertNull(nextJunctionOf(junctions, at = 401.0, seenFrom = 0.0))
+    }
+
+    @Test
+    fun `a Junction just after the start one, but beyond 30 m of the start, is shown`() {
+        val close = Junction(3, 45.0, Turn.RIGHT, leaves = false, onto = null)
+        assertEquals(close, nextJunctionOf(listOf(first, close), at = 21.0, seenFrom = 0.0)?.junction)
+    }
+
+    @Test
+    fun `the distance counts in 10 m steps and never reads 0 m`() {
+        assertEquals(150, roundedMetres(152.0))
+        assertEquals(140, roundedMetres(144.9))
+        assertEquals(10, roundedMetres(4.0))
+        assertEquals(10, roundedMetres(0.3))
+    }
+
     @Test
     fun `tall while it takes at most 60 percent of the map and fits above the Record button`() {
         assertFalse(isCompact(tall = 600, mapHeight = 1000, room = 800, forced = false))

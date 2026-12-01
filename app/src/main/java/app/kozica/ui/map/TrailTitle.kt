@@ -76,11 +76,6 @@ internal fun rememberTrailWords(): TrailWords =
 
 @Composable
 internal fun trailColourWords(): Map<TrailColour, String> =
-    mapOf(
-        TrailColour.RED to stringResource(R.string.trail_colour_red),
-        TrailColour.BLUE to stringResource(R.string.trail_colour_blue),
-        TrailColour.GREEN to stringResource(R.string.trail_colour_green),
-        TrailColour.YELLOW to stringResource(R.string.trail_colour_yellow),
-        TrailColour.BLACK to stringResource(R.string.trail_colour_black),
-        TrailColour.OTHER to stringResource(R.string.trail_colour_other),
-    )
+    TrailColour.entries.associateWith {
+        stringResource(it.word)
+    }

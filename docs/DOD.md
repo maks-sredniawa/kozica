@@ -125,6 +125,9 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       the relief. § 1's verdict 3, decided with the owner on 2026-11-01: the format stays, and the
       relief, the largest pack and sent whole every time, keeps whole metres instead of tenths, 86 MB
       instead of 257 MB with no visible change (ADR-0009's 2026-11-01 amendment).
+- [ ] **Keep the Route sheet's figures row whole at font scale 2.0.** At 360 dp and 2.0 the row breaks
+      ("Riding time" one character per line) and pushes Follow off the screen. Seen on `pixel-api37`
+      on 2026-12-01 during phase 7d's readings; older than 7d, which did not touch the sheet.
 - [ ] **Turn on the weekly CI run once the app is live on Play.** Add
       `schedule: [{cron: '47 1 * * 0'}]` under `on:` in `.github/workflows/ci.yml`. Until then
       edge-to-edge runs only from the Run workflow button. GitHub's schedule is best-effort, so a
@@ -155,15 +158,20 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       Following and Recording in Cycling, off in Hiking, after Stop and with the switch off. Passed
       2026-11-30 on `pixel-api37`: [`phase-7d.md`](phase-7d.md) R1.
 - [ ] **Read Junctions on replayed Routes** (R2) and set § 3's thresholds by them.
-- [ ] **Read the voice offline on the test phone** (R3): airplane mode, each sentence, music ducked.
-- [ ] **Read a phone with no offline voice** (R4) on an emulator with the voice data removed: the switch
-      says so, "Install a voice" opens the system's settings, the card still works.
+- [ ] **Read the voice offline on the test phone** (R3) with its offline Polish voice: airplane mode,
+      each sentence in Polish, music heard ducked. Every sentence of § 4 passed on `pixel-api37` in
+      English on 2026-12-01: [`phase-7d.md`](phase-7d.md) R3.
+- [x] **Read a phone with no offline voice** (R4) on an emulator: the switch says so, "Install a voice"
+      opens the system's settings, the card still works. Passed 2026-12-01 on `pixel-api37` in Polish:
+      [`phase-7d.md`](phase-7d.md) R4; its live region is in the TalkBack item below.
 - [x] **Read the card's accessibility** (R9) on an emulator: the sentence as one TalkBack node, font
       scale 2.0 with nothing clipped, the plate and stripe in light and dark. Passed 2026-11-30 on
       `pixel-api37`, its overlap with the Record button fixed: [`phase-7d.md`](phase-7d.md) R9.
-- [ ] **Read the rest of R9 with TalkBack running**: the live region with the voice muted and off, the
-      traversal order, the mute toggle reachable on its own with its state and icon in light and dark
-      (checkpoint B), a black marking in the dark theme.
+- [ ] **Read the rest of R9 with TalkBack running**: the live region with the voice muted, off and
+      unavailable, the traversal order, the mute switch reachable on its own as "Mute voice directions"
+      with its on/off state and its icon in light and dark, a black marking in the dark theme. The
+      compact card with its mute cap at 360 dp and font scale 2.0 passed on 2026-12-01:
+      [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
       phone with autostart read first; battery per hour at 2 s fixes.
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving

@@ -1,6 +1,5 @@
 package app.kozica.ui.map
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,8 +40,10 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -57,10 +58,10 @@ import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Marking
 import app.kozica.data.routes.TrailColour
 import app.kozica.data.routes.Turn
+import app.kozica.data.routes.roundedMetres
 import app.kozica.theme.Spacing
 import kotlinx.coroutines.delay
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * docs/phase-7d.md § 2: the next Junction's arrow, distance and, where the Route leaves onto another Bike route
@@ -81,7 +82,7 @@ internal fun JunctionCard(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val junction = next.junction
-    val distance = distance((next.metres / CARD_ROUNDING_METRES).roundToInt() * CARD_ROUNDING_METRES, locale)
+    val distance = distance(roundedMetres(next.metres).toDouble(), locale)
     val sentence = junctionSentence(junction, mode, distance, locale)
     val word = junction.onto?.let { markingWord(it, mode) }
 
@@ -147,7 +148,6 @@ internal fun JunctionCard(
 
 private enum class Form { PROBE, TALL, COMPACT }
 
-/** The mute segment's state and its toggle (docs/phase-7d.md § 2). */
 internal data class CardVoice(
     val muted: Boolean,
     val onMuted: (Boolean) -> Unit,
@@ -305,31 +305,27 @@ private fun CompactSign(
     }
 }
 
-/**
- * docs/phase-7d.md § 2: a toggle of its own beside the sentence, never merged into it, shown by its icon and
- * label rather than by colour; the compact card's end cap shows the icon alone.
- */
+/** docs/phase-7d.md § 2: a switch of its own, never merged into the sentence; one name, its state the checked one. */
 @Composable
 private fun MuteSegment(
     voice: CardVoice,
     modifier: Modifier,
     labelled: Boolean = true,
 ) {
-    val description =
-        stringResource(if (voice.muted) R.string.junction_unmute_voice else R.string.junction_mute_voice)
+    val description = stringResource(R.string.junction_mute_voice)
     Row(
         horizontalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier
-                .toggleable(value = voice.muted, onValueChange = voice.onMuted)
+                .toggleable(value = voice.muted, role = Role.Switch, onValueChange = voice.onMuted)
                 .semantics { contentDescription = description }
                 .padding(horizontal = Spacing.snug),
     ) {
         SpeakerIcon(voice.muted)
         if (labelled) {
             Text(
-                stringResource(if (voice.muted) R.string.junction_unmute else R.string.junction_mute),
+                stringResource(R.string.junction_mute),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.clearAndSetSemantics {},
             )
@@ -433,40 +429,8 @@ private fun junctionSentence(
     mode: Mode,
     distance: String,
     locale: Locale,
-): String {
-    val turn = stringResource(junction.turn.phrase)
-    val onto = junction.onto
-    val cycling = mode == Mode.CYCLING
-    val action =
-        when {
-            !junction.leaves -> turn
-            onto == null || junction.turn == Turn.STRAIGHT ->
-                stringResource(
-                    if (cycling) R.string.junction_leaving_bike_route else R.string.junction_leaving_trail,
-                    turn,
-                )
-            onto.colour == TrailColour.OTHER ->
-                stringResource(
-                    when {
-                        !cycling -> R.string.junction_onto_another_trail
-                        onto.mtb -> R.string.junction_onto_another_mtb_route
-                        else -> R.string.junction_onto_another_bike_route
-                    },
-                    turn,
-                )
-            else ->
-                stringResource(
-                    when {
-                        !cycling -> R.string.junction_onto_trail
-                        onto.mtb -> R.string.junction_onto_mtb_route
-                        else -> R.string.junction_onto_bike_route
-                    },
-                    turn,
-                    trailColourWords().getValue(onto.colour).lowercase(locale),
-                )
-        }
-    return stringResource(R.string.junction_in, distance, action)
-}
+): String =
+    stringResource(R.string.junction_in, distance, LocalResources.current.junctionAction(junction, mode, locale))
 
 @Composable
 private fun markingWord(
@@ -480,25 +444,10 @@ private fun markingWord(
         else -> stringResource(R.string.junction_another_bike_route)
     }
 
-@get:StringRes
-private val Turn.phrase: Int
-    get() =
-        when (this) {
-            Turn.STRAIGHT -> R.string.junction_straight
-            Turn.SLIGHT_LEFT -> R.string.junction_slight_left
-            Turn.SLIGHT_RIGHT -> R.string.junction_slight_right
-            Turn.LEFT -> R.string.junction_left
-            Turn.RIGHT -> R.string.junction_right
-            Turn.SHARP_LEFT -> R.string.junction_sharp_left
-            Turn.SHARP_RIGHT -> R.string.junction_sharp_right
-        }
-
 /** docs/phase-7d.md § 2's rule and its exception. */
 private const val COMPACT_SHARE = 0.6f
 private const val COMPACT_FONT_SCALE = 2f
 
-/** The voice's rounding (docs/phase-7d.md § 4), so the card and the voice say the same distance. */
-private const val CARD_ROUNDING_METRES = 10.0
 private const val LIVE_MILLIS = 3_000L
 private const val ARROW_UNITS = 48f
 private const val ARROW_STROKE = 5.5f
@@ -507,6 +456,5 @@ private val COMPACT_ARROW = 48.dp
 private val COMPACT_ROW = COMPACT_ARROW + Spacing.tight * 2
 private val TALL_LEAST_WIDTH = 112.dp
 
-/** docs/phase-7d.md § 2: the segment at least 48 dp tall, the compact card's cap 56 dp wide. */
 private val MUTE_LEAST = 48.dp
 private val MUTE_CAP = 56.dp

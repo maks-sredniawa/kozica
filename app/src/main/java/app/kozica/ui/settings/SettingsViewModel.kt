@@ -67,7 +67,6 @@ class SettingsViewModel(
         viewModelScope.launch { preferences.setVoiceDirections(enabled) }
     }
 
-    /** docs/phase-7d.md § 4: on opening Settings and on coming back from installing a voice. */
     fun checkVoice() = voice.check()
 
     fun setMaterialYou(enabled: Boolean) {

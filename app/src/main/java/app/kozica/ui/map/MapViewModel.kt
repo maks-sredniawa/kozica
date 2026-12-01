@@ -49,6 +49,7 @@ import app.kozica.data.routes.FollowedRoute
 import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Leaving
 import app.kozica.data.routes.Left
+import app.kozica.data.routes.NOW_METRES
 import app.kozica.data.routes.Place
 import app.kozica.data.routes.PlaceSearch
 import app.kozica.data.routes.PlannedRoute
@@ -156,7 +157,6 @@ data class MapUiState(
                 voice == VoiceAvailability.AVAILABLE &&
                 route.following?.muted == false
 
-    /** docs/phase-7d.md § 2: the card's mute segment, in Cycling while the voice is on and not known to be missing. */
     val voiceMutable: Boolean
         get() = route.mode == Mode.CYCLING && voiceDirections && voice != VoiceAvailability.UNAVAILABLE
 
@@ -319,7 +319,8 @@ data class RouteUiState(
 /**
  * docs/phase-6b.md § 3: what is left from [progress], which is null until the first fix that counts;
  * § 4: whether the user is leaving the Route, and the leg back to it once asked for; docs/phase-7d.md
- * § 3: the Route's Junctions, empty until read; § 4: whether the card's mute segment has silenced the voice.
+ * § 3: the Route's Junctions, empty until read, and [seenFrom] the Progress they were first seen at; § 4: whether
+ * the card's mute segment has silenced the voice.
  */
 data class FollowingUiState(
     val progress: Progress? = null,
@@ -328,25 +329,34 @@ data class FollowingUiState(
     val back: LegBack? = null,
     val junctions: List<Junction> = emptyList(),
     val muted: Boolean = false,
+    val seenFrom: Double? = null,
 ) {
     /** docs/phase-7d.md § 2: the leg back's next Junction while one is followed, else the Route's; null past the last. */
     val nextJunction: NextJunction?
         get() {
             val found = back as? LegBack.Found
             return if (found != null) {
-                nextOf(found.junctions, found.progress)
+                nextJunctionOf(found.junctions, found.progress?.metres, found.seenFrom)
             } else {
-                nextOf(junctions, progress)
+                nextJunctionOf(junctions, progress?.metres, seenFrom)
             }
         }
+}
 
-    private fun nextOf(
-        junctions: List<Junction>,
-        progress: Progress?,
-    ): NextJunction? {
-        val at = progress?.metres ?: 0.0
-        return junctions.firstOrNull { it.metres > at }?.let { NextJunction(it, it.metres - at) }
-    }
+/**
+ * The first of [junctions] ahead of [at], skipping those the voice never announces (docs/phase-7d.md § 4): within
+ * [NOW_METRES] of [seenFrom], where Following, or the leg back, first saw them. Before then, [at] stands in for it.
+ */
+internal fun nextJunctionOf(
+    junctions: List<Junction>,
+    at: Double?,
+    seenFrom: Double?,
+): NextJunction? {
+    val metres = at ?: 0.0
+    val start = seenFrom ?: metres
+    return junctions
+        .firstOrNull { it.metres > metres && it.metres - start > NOW_METRES }
+        ?.let { NextJunction(it, it.metres - metres) }
 }
 
 /** The Junction the card shows, [metres] ahead along the line. */
@@ -359,11 +369,12 @@ data class NextJunction(
 sealed interface LegBack {
     data object Planning : LegBack
 
-    /** [progress] is along the leg back, null until a fix that counts is matched to it. */
+    /** [progress] is along the leg back, null until a fix that counts is matched to it, and [seenFrom] the first. */
     data class Found(
         val planned: PlannedRoute,
         val junctions: List<Junction> = emptyList(),
         val progress: Progress? = null,
+        val seenFrom: Double? = null,
     ) : LegBack
 
     data object NoWay : LegBack
@@ -724,7 +735,6 @@ class MapViewModel(
             }
         }
         viewModelScope.launch { followSavedName() }
-        // docs/phase-7d.md § 4: the engine is bound, and the voice checked again, each time Following starts in Cycling.
         viewModelScope.launch {
             combine(
                 route.map { it.following != null && it.mode == Mode.CYCLING },
@@ -1404,9 +1414,20 @@ class MapViewModel(
             viewModelScope.launch {
                 val junctions = withContext(compute) { junctionsOf(planned, filter) }
                 if (followed !== line) return@launch
-                val spoken = planned.mode == Mode.CYCLING
-                if (spoken) announcements = Announcements(junctions, viaPointsOf(planned, current.points))
-                route.update { state -> state.copy(following = state.following?.copy(junctions = junctions)) }
+                val at =
+                    route.value.following
+                        ?.progress
+                        ?.metres
+                // Settled at the same Progress as the card's seenFrom, so the voice and the card skip the same Junctions.
+                if (planned.mode == Mode.CYCLING) {
+                    announcements =
+                        Announcements(junctions, viaPointsOf(planned, current.points)).also { calls ->
+                            at?.let { announce(calls.progress(it), it) }
+                        }
+                }
+                route.update { state ->
+                    state.copy(following = state.following?.copy(junctions = junctions, seenFrom = at))
+                }
             }
     }
 
@@ -1554,7 +1575,8 @@ class MapViewModel(
         route.update { state ->
             val following = state.following ?: return@update state
             val now = (following.back as? LegBack.Found)?.takeIf { it.planned === found.planned } ?: return@update state
-            state.copy(following = following.copy(back = now.copy(progress = progress)))
+            val seenFrom = now.seenFrom ?: progress?.metres
+            state.copy(following = following.copy(back = now.copy(progress = progress, seenFrom = seenFrom)))
         }
     }
 
@@ -1608,7 +1630,15 @@ class MapViewModel(
             announcements?.let { announce(it.progress(progress.metres), progress.metres) }
             route.update { state ->
                 state.copy(
-                    following = state.following?.copy(progress = progress, left = line.left(progress)),
+                    following =
+                        state.following?.let { following ->
+                            following.copy(
+                                progress = progress,
+                                left = line.left(progress),
+                                seenFrom =
+                                    following.seenFrom ?: progress.metres.takeIf { following.junctions.isNotEmpty() },
+                            )
+                        },
                     followingNote = null,
                 )
             }

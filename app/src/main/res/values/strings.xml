@@ -181,11 +181,9 @@
     <string name="junction_another_bike_route">Another Bike route</string>
     <string name="junction_another_mtb_route">Another MTB route</string>
     <string name="junction_another_trail">Another Trail</string>
-    <!-- The card's mute segment (docs/phase-7d.md § 2): its visible label, then what TalkBack reads for it, by whether the voice is muted. -->
+    <!-- The card's mute switch (docs/phase-7d.md § 2): its visible label, then its name for TalkBack, which adds whether it is on. Both stay the same whether the voice is muted or not, so the visible label must be a word of the name. -->
     <string name="junction_mute">Mute</string>
-    <string name="junction_unmute">Unmute</string>
     <string name="junction_mute_voice">Mute voice directions</string>
-    <string name="junction_unmute_voice">Unmute voice directions</string>
     <!-- Spoken by the phone's voice while following a Route in Cycling (docs/phase-7d.md § 4). About 150 m before a Junction: %1$d is the distance in metres, a multiple of ten; %2$s one of the junction_ turn phrases, or one of them inside a junction_onto_ or junction_leaving_ phrase. -->
     <plurals name="voice_in_metres">
         <item quantity="one">In %1$d metre, %2$s</item>

@@ -23,6 +23,13 @@ class OfflineVoiceTest {
         quality: Int = 300,
     ) = VoiceCandidate(name, Locale.forLanguageTag(tag), network, features, quality)
 
+    // As an engine builds it: the Builder and forLanguageTag refuse a three-letter region.
+    @Suppress("DEPRECATION")
+    private fun threeLetter(
+        language: String,
+        country: String,
+    ) = Locale(language, country)
+
     @Test
     fun `refuses a voice that needs the network`() {
         assertNull(chooseOfflineVoice(FakeEngine(listOf(voice("pl-network", network = true))), polish))
@@ -69,6 +76,28 @@ class OfflineVoiceTest {
         assertEquals("de-at", chooseOfflineVoice(FakeEngine(listOf(german, austrian), "de-at"), germany)?.name)
         assertEquals("de-de-better", chooseOfflineVoice(FakeEngine(listOf(austrian, german, better)), germany)?.name)
         assertEquals("de-at", chooseOfflineVoice(FakeEngine(listOf(austrian, german)), Locale.GERMAN)?.name)
+    }
+
+    @Test
+    fun `matches a voice whose engine reports three-letter codes`() {
+        val engine = FakeEngine(listOf(VoiceCandidate("pol-local", threeLetter("pol", "POL"), false, quality = 300)))
+        assertEquals("pol-local", chooseOfflineVoice(engine, polish)?.name)
+    }
+
+    @Test
+    fun `prefers the language's own country under its three-letter code too`() {
+        val belgian = VoiceCandidate("nld-bel", threeLetter("nld", "BEL"), false, quality = 400)
+        val dutch = VoiceCandidate("nld-nld", threeLetter("nld", "NLD"), false, quality = 200)
+        assertEquals(
+            "nld-nld",
+            chooseOfflineVoice(FakeEngine(listOf(belgian, dutch)), Locale.forLanguageTag("nl-NL"))?.name,
+        )
+    }
+
+    @Test
+    fun `a three-letter code of another language is still refused`() {
+        val czech = VoiceCandidate("ces-local", threeLetter("ces", "CZE"), false)
+        assertNull(chooseOfflineVoice(FakeEngine(listOf(czech)), polish))
     }
 
     @Test

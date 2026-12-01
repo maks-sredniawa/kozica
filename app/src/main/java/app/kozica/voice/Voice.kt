@@ -92,7 +92,7 @@ class PhoneVoice(
     private var engine: TextToSpeech? = null
     private var ready = false
     private var kept = false
-    private var speaking = 0
+    private val speaking = Utterances()
     private var utterances = 0
     private var binds = 0
 
@@ -111,7 +111,7 @@ class PhoneVoice(
 
     override fun close() {
         kept = false
-        if (speaking == 0) release()
+        if (speaking.idle) release()
     }
 
     override fun say(
@@ -135,13 +135,14 @@ class PhoneVoice(
                                 "false",
                             )
                         }
-                    speaking++
-                    if (tts.speak(sentence, TextToSpeech.QUEUE_ADD, params, "kozica-${utterances++}") ==
-                        TextToSpeech.SUCCESS
-                    ) {
+                    val id = "kozica-${utterances++}"
+                    speaking.started(id)
+                    if (tts.speak(sentence, TextToSpeech.QUEUE_ADD, params, id) == TextToSpeech.SUCCESS) {
+                        // An engine that dies mid-sentence calls nothing back, and the focus would be held for good.
+                        main.postDelayed({ finished(id) }, STALLED_MILLIS)
                         "said"
                     } else {
-                        finished()
+                        finished(id)
                         "failed"
                     }
                 }
@@ -151,8 +152,7 @@ class PhoneVoice(
 
     override fun hush() {
         engine?.stop()
-        speaking = 0
-        audio.abandonAudioFocusRequest(focus)
+        stopped()
     }
 
     private fun bind() {
@@ -169,6 +169,8 @@ class PhoneVoice(
                         _availability.value = VoiceAvailability.UNAVAILABLE
                         engine?.shutdown()
                         engine = null
+                        ready = false
+                        stopped()
                     }
                 }
             }
@@ -178,12 +180,26 @@ class PhoneVoice(
                 override fun onStart(utteranceId: String?) = Unit
 
                 override fun onDone(utteranceId: String?) {
-                    main.post(::finished)
+                    main.post { finished(utteranceId) }
                 }
 
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
-                    main.post(::finished)
+                    main.post { finished(utteranceId) }
+                }
+
+                override fun onError(
+                    utteranceId: String?,
+                    errorCode: Int,
+                ) {
+                    main.post { finished(utteranceId) }
+                }
+
+                override fun onStop(
+                    utteranceId: String?,
+                    interrupted: Boolean,
+                ) {
+                    main.post { finished(utteranceId) }
                 }
             },
         )
@@ -209,21 +225,41 @@ class PhoneVoice(
         if (!kept) release()
     }
 
-    private fun finished() {
-        speaking = (speaking - 1).coerceAtLeast(0)
-        if (speaking > 0) return
+    private fun finished(id: String?) {
+        if (speaking.ended(id)) stopped()
+    }
+
+    private fun stopped() {
+        speaking.clear()
         audio.abandonAudioFocusRequest(focus)
         if (!kept) release()
     }
 
     private fun release() {
-        if (kept || speaking > 0) return
+        if (kept || !speaking.idle) return
         engine?.shutdown()
         engine = null
         ready = false
-        speaking = 0
     }
 }
+
+/** The sentences handed to the engine and not yet over, each ended once whichever callback or timeout comes first. */
+internal class Utterances {
+    private val pending = mutableSetOf<String>()
+
+    val idle: Boolean get() = pending.isEmpty()
+
+    fun started(id: String) {
+        pending += id
+    }
+
+    /** Whether [id] was the last one still pending. */
+    fun ended(id: String?): Boolean = id != null && pending.remove(id) && pending.isEmpty()
+
+    fun clear() = pending.clear()
+}
+
+private const val STALLED_MILLIS = 30_000L
 
 private fun engineOf(
     voices: Collection<Voice>,
