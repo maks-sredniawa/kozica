@@ -184,9 +184,10 @@ jobs:
       # left to download.
       - name: Install the emulator and its system image
         run: |
-          yes | sdkmanager --licenses > /dev/null
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
           for attempt in 1 2 3; do
-            if sdkmanager --install emulator --channel=0 "system-images;android-${{ matrix.api-level }};${{ matrix.target }};x86_64" > /dev/null; then
+            if "$sdkmanager" --install emulator --channel=0 "system-images;android-${{ matrix.api-level }};${{ matrix.target }};x86_64" > /dev/null; then
               exit 0
             fi
             echo "sdkmanager attempt $attempt of 3 failed" >&2
@@ -320,9 +321,10 @@ jobs:
       # left to download.
       - name: Install the emulator and its system image
         run: |
-          yes | sdkmanager --licenses > /dev/null
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
           for attempt in 1 2 3; do
-            if sdkmanager --install emulator --channel=0 "system-images;android-${{ matrix.api-level }};${{ matrix.target }};x86_64" > /dev/null; then
+            if "$sdkmanager" --install emulator --channel=0 "system-images;android-${{ matrix.api-level }};${{ matrix.target }};x86_64" > /dev/null; then
               exit 0
             fi
             echo "sdkmanager attempt $attempt of 3 failed" >&2
