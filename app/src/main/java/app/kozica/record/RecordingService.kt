@@ -29,12 +29,19 @@ import app.kozica.data.Mode
 import app.kozica.data.hikes.TRACK_WORST_ACCURACY_METRES
 import app.kozica.data.hikes.TrackPoint
 import app.kozica.data.hikes.metres
+import app.kozica.data.routes.Due
+import app.kozica.data.routes.FollowFix
+import app.kozica.data.routes.FollowingSession
+import app.kozica.data.routes.LegBack
+import app.kozica.data.routes.RoutePoint
 import app.kozica.data.routes.Router
+import app.kozica.data.routes.toFollowFix
 import app.kozica.data.schemaBlocksBackgroundWork
 import app.kozica.ui.map.distance
 import app.kozica.ui.settings.inAppLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -69,6 +76,10 @@ class RecordingService : Service() {
     private var stretch = 0
     private var last: TrackPoint? = null
     private var lastNotified = 0L
+    private var fast = false
+    private var lastFix: FollowFix? = null
+    private var planningBack: Job? = null
+    private var voiceKept = false
 
     private val app get() = application as MainApplication
     private val recorder get() = app.container.recorder
@@ -77,7 +88,11 @@ class RecordingService : Service() {
     private val listener =
         object : LocationListenerCompat {
             override fun onLocationChanged(location: Location) {
-                serially { store(location) }
+                val fix = location.toFollowFix()
+                serially {
+                    follow(fix)
+                    store(location)
+                }
             }
 
             override fun onProviderEnabled(provider: String) = locationOff(false)
@@ -99,6 +114,7 @@ class RecordingService : Service() {
         locations = getSystemService(LocationManager::class.java)
         sensors = getSystemService(SensorManager::class.java)
         followAutoResume()
+        followHandOver()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -125,11 +141,13 @@ class RecordingService : Service() {
             action == ACTION_PAUSE -> serially { pause() }
             action == ACTION_RESUME -> serially { resume(byMotion = false) }
             action == ACTION_STOP -> serially { stop() }
+            action == ACTION_LEG_BACK -> serially { legBack() }
         }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        if (voiceKept) app.voice.close(this)
         LocationManagerCompat.removeUpdates(locations, listener)
         motionSensor()?.let { sensors.cancelTriggerSensor(motion, it) }
         scope.cancel()
@@ -196,6 +214,8 @@ class RecordingService : Service() {
         val recording = state ?: return
         if (recording.paused || !fix.hasAccuracy() || fix.accuracy > TRACK_WORST_ACCURACY_METRES) return
         val point = TrackPoint(fix.time, fix.latitude, fix.longitude, if (fix.hasAltitude()) fix.altitude else null)
+        // Only at 2 s: at 5 s a fix arriving a moment early would be dropped, thinning a Hike's Track.
+        if (fast && !keptInTrack(last, point)) return
         app.container.outings.addPoint(recording.outingId, stretch, point)
         val step = last?.let { Router.metres(it.latitude, it.longitude, point.latitude, point.longitude) } ?: 0.0
         last = point
@@ -209,7 +229,91 @@ class RecordingService : Service() {
         LocationManagerCompat.removeUpdates(locations, listener)
         if (app.preferences.autoResume.first()) motionSensor()?.let { sensors.requestTriggerSensor(motion, it) }
         recorder.report(recording.copy(paused = true, resumedByMotion = false))
+        paceFixes()
         notifyState(force = true)
+    }
+
+    /**
+     * docs/phase-7d.md § 5: while a Ride is recorded the map's Following is fed here, every fix before the Track's
+     * filter, and the voice speaks from here, so both go on with the screen off.
+     */
+    private suspend fun follow(fix: FollowFix) {
+        val session = held()
+        keepVoice(session)
+        if (session == null) return
+        lastFix = fix
+        val fixed = session.fix(fix)
+        speak(session, fixed.due)
+        reportFollowing(session)
+        if (session.state.ended) paceFixes()
+    }
+
+    private fun held(): FollowingSession? =
+        recorder.following.value?.takeIf { state?.holdsFollowing == true && !it.state.ended }
+
+    private fun followHandOver() {
+        scope.launch { recorder.following.collect { serially { paceFixes() } } }
+    }
+
+    /** Fixes every 2 s while Following is fed here, 5 s otherwise; the map's view of it cleared once it is not. */
+    private suspend fun paceFixes() {
+        val recording = state ?: return
+        val session = held()
+        keepVoice(session)
+        if (session == null && recording.following != null) recorder.report(recording.copy(following = null))
+        if (recording.paused || (session != null) == fast) return
+        try {
+            requestFixes()
+        } catch (_: SecurityException) {
+            stop()
+        }
+    }
+
+    private fun reportFollowing(session: FollowingSession) {
+        val recording = state ?: return
+        recorder.report(recording.copy(following = session.state))
+    }
+
+    /** The phone's voice, kept while a Route in Cycling is followed here with the voice on. */
+    private suspend fun keepVoice(session: FollowingSession?) {
+        val wanted = session?.planned?.mode == Mode.CYCLING && app.preferences.voiceDirections.first()
+        if (wanted == voiceKept) return
+        voiceKept = wanted
+        withContext(Dispatchers.Main) {
+            if (wanted) app.voice.open(this@RecordingService) else app.voice.close(this@RecordingService)
+        }
+    }
+
+    private suspend fun speak(
+        session: FollowingSession,
+        due: List<Due>,
+    ) {
+        if (due.isEmpty()) return
+        val aloud = app.preferences.voiceDirections.first() && !session.state.muted
+        withContext(Dispatchers.Main) { for (it in due) app.voice.say(it.announcement, it.metres, aloud) }
+    }
+
+    /** "Back to the Route", asked for on the screen and planned here from the last fix Following was given. */
+    private fun legBack() {
+        val session = held() ?: return
+        val fix = lastFix ?: return
+        val rejoin = session.legBackFrom(fix)
+        reportFollowing(session)
+        val stored = session.route
+        planningBack?.cancel()
+        planningBack =
+            scope.launch(Dispatchers.Default) {
+                val back =
+                    app.container
+                        .planRoute(
+                            listOf(RoutePoint(fix.latitude, fix.longitude), rejoin),
+                            stored.mode,
+                            stored.bikeRouteFilter,
+                        )?.takeIf { it.complete }
+                        ?.let { LegBack.Found(it, app.container.junctions(it, stored.bikeRouteFilter)) }
+                        ?: LegBack.NoWay
+                serially { if (session.legBackPlanned(back) && held() === session) reportFollowing(session) }
+            }
     }
 
     private fun followAutoResume() {
@@ -238,6 +342,8 @@ class RecordingService : Service() {
     }
 
     private suspend fun stop() {
+        planningBack?.cancel()
+        keepVoice(null)
         LocationManagerCompat.removeUpdates(locations, listener)
         motionSensor()?.let { sensors.cancelTriggerSensor(motion, it) }
         state?.let { recorder.finish(it.outingId, Instant.now()) }
@@ -261,13 +367,15 @@ class RecordingService : Service() {
         scope.launch { lock.withLock { handler() } }
     }
 
-    private suspend fun requestFixes() =
+    private suspend fun requestFixes() {
+        fast = held() != null
+        val interval = if (fast) FOLLOWING_INTERVAL_MS else INTERVAL_MS
         withContext(Dispatchers.Main) {
             LocationManagerCompat.requestLocationUpdates(
                 locations,
                 LocationManager.GPS_PROVIDER,
                 LocationRequestCompat
-                    .Builder(INTERVAL_MS)
+                    .Builder(interval)
                     .setMinUpdateDistanceMeters(MIN_METRES)
                     .setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY)
                     .build(),
@@ -275,6 +383,7 @@ class RecordingService : Service() {
                 listener,
             )
         }
+    }
 
     private fun motionSensor(): Sensor? = sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION)
 
@@ -369,11 +478,13 @@ class RecordingService : Service() {
         internal const val ACTION_PAUSE = "app.kozica.record.PAUSE"
         internal const val ACTION_RESUME = "app.kozica.record.RESUME"
         internal const val ACTION_STOP = "app.kozica.record.STOP"
+        internal const val ACTION_LEG_BACK = "app.kozica.record.LEG_BACK"
         private const val EXTRA_OUTING = "outing"
         private const val EXTRA_MODE = "mode"
         private const val CHANNEL_ID = "hike_recording"
         private const val NOTIFICATION_ID = 1
         private const val INTERVAL_MS = 5_000L
+        private const val FOLLOWING_INTERVAL_MS = 2_000L
         private const val MIN_METRES = 5f
         private const val NOTIFY_EVERY_MS = 30_000L
 

@@ -382,6 +382,28 @@ recording, hands it back to the screen.
 - On HyperOS the service needs autostart and the battery exemption as phase 6's recording does; nothing
   new is asked.
 
+Decided while building checkpoint C (2026-12-01), where the above is silent:
+
+- **One Following, handed over, never copied.** `FollowingSession` (`data/routes/`) holds what the map's
+  `ViewModel` held: the line, leaving, the leg back and the voice's calls. The map makes it at Follow and hands
+  it to `Recorder.handOver`; the service feeds that same object while `Recording.holdsFollowing`, and the map
+  feeds it only otherwise. The map shows each state the service reports in `Recording.following`, ordered by a
+  revision so a late report never undoes a newer change of the map's own. Handing back is the map feeding it
+  again.
+- **A paused Ride hands Following back to the screen.** Pausing stops the service's fixes, as in phase 6, so
+  the map's fixes feed it until Resume.
+- **The mute and "Find me on the Route" act on the shared Following from the screen**; only the leg back goes
+  through the service, as above. The service plans it from the last fix it gave Following, so the command
+  carries nothing.
+- **The voice has a keeper each**: `Speaker.open` and `close` name who keeps the engine, the map or the
+  service, so Back on the map does not let go of the engine the service speaks through.
+- **A map opened again while a recording follows a Route takes that Following back as it is**, its Progress,
+  Junctions and calls, rather than planning the stored Route again. With no recording running, a Following
+  left behind is let go and the stored Route resumes as in 6b.
+- **The Track's filter runs only at 2 s fixes**: at 5 s a fix arriving a moment early would be dropped, so a
+  recording without Following stores what it did before. At 2 s it keeps about one fix in 6 s.
+- **2 s while any Route is followed during a Ride**; the voice speaks only for one planned in Cycling.
+
 ## 6. Sharp-bend warnings (checkpoint D)
 
 From the Route's own line, since OpenStreetMap marks almost no bends off roads
@@ -439,6 +461,9 @@ metre on the line); a real ride decides the thresholds.
 - **The colour is the Bike route's, not the paint on the post.** Where OSM's `colour` differs from the
   marking on the ground, the voice is wrong in the way the map is.
 - **With the screen off, no leg back is planned** (§ 5).
+- **With the app closed, the stored Route's Progress stands still** while the recording follows it: the map
+  writes it, as in 6b. A process lost then resumes from where the app was closed, and the window reaches on
+  with the time since.
 - **In the dark theme a black Bike route's or Trail's marking sits on a dark ground**: the card keeps the
   sheets' `BikeRoutePlate` and `TrailMark`, whose ground is `surfaceBright` there, so the colour word
   carries it.

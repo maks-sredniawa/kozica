@@ -25,7 +25,9 @@ import app.kozica.data.routes.BikeRouteKind
 import app.kozica.data.routes.FOLLOWED_KEPT_MILLIS
 import app.kozica.data.routes.FollowFix
 import app.kozica.data.routes.FollowedRoute
+import app.kozica.data.routes.FollowingSession
 import app.kozica.data.routes.Junction
+import app.kozica.data.routes.LegBack
 import app.kozica.data.routes.Place
 import app.kozica.data.routes.PlaceKind
 import app.kozica.data.routes.PlaceSearch
@@ -41,6 +43,7 @@ import app.kozica.data.routes.TrailNetwork
 import app.kozica.data.routes.TrailPoint
 import app.kozica.data.routes.Turn
 import app.kozica.data.routes.bikeRouteFacts
+import app.kozica.record.Recording
 import app.kozica.voice.Speaker
 import app.kozica.voice.VoiceAvailability
 import kotlinx.coroutines.CompletableDeferred
@@ -395,6 +398,92 @@ class MapViewModelTest {
             viewModel.stopFollowing()
             settled(viewModel) { it.route.following == null }
             withContext(Dispatchers.Default) { withTimeout(5.seconds) { while (speaker.closed < 2) delay(10) } }
+        }
+
+    @Test
+    fun `while a Ride is recorded the recording feeds Following and the map shows what it reports`() =
+        runTest {
+            val recording = MutableStateFlow<Recording?>(null)
+            var handed: FollowingSession? = null
+            var legBacks = 0
+            val viewModel =
+                routingViewModel(
+                    recording = recording,
+                    handOver = { handed = it },
+                    askLegBack = { legBacks++ },
+                )
+            viewModel.addPoint(49.0, 20.0)
+            viewModel.addPoint(49.0, 20.02)
+            val line =
+                settled(
+                    viewModel,
+                ) { it.route.planned?.complete == true && !it.route.planning }.route.planned!!.line
+            viewModel.follow()
+            val session = handed!!
+            val ride = Recording("ride", Instant.EPOCH, mode = Mode.CYCLING)
+            recording.value = ride
+
+            val quarter = line[line.size / 4]
+            viewModel.followFix(FollowFix(quarter.latitude, quarter.longitude, 10.0, 0, 0))
+            assertNull(settled(viewModel) { true }.route.following!!.progress)
+
+            session.fix(FollowFix(quarter.latitude, quarter.longitude, 10.0, 0, 0))
+            val reported = session.state
+            recording.value = ride.copy(following = reported)
+            assertEquals(
+                reported.progress,
+                settled(viewModel) { it.route.following?.progress != null }.route.following!!.progress,
+            )
+
+            recording.value = ride.copy(following = reported.copy(progress = null, revision = 0))
+            assertEquals(reported.progress, settled(viewModel) { true }.route.following!!.progress)
+
+            viewModel.backToRoute(FollowFix(quarter.latitude, quarter.longitude, 10.0, 0, 5_000))
+            assertEquals(1, legBacks)
+            assertNull(settled(viewModel) { true }.route.following!!.back)
+
+            recording.value = null
+            val midway = line[line.size / 2]
+            viewModel.followFix(FollowFix(midway.latitude, midway.longitude, 10.0, 0, 600_000))
+            val moved = settled(viewModel) { it.route.following!!.progress != reported.progress }.route.following!!
+            assertEquals(session.state.progress, moved.progress)
+
+            recording.value = ride
+            val end = line.last()
+            session.fix(FollowFix(end.latitude, end.longitude, 10.0, 0, 1_200_000))
+            recording.value = ride.copy(following = session.state)
+            assertEquals(FollowingNote.ENDED, settled(viewModel) { it.route.following == null }.route.followingNote)
+            assertNull(handed)
+        }
+
+    @Test
+    fun `a map opened while a recording follows a Route takes that Following back as it is`() =
+        runTest {
+            val points = listOf(RoutePoint(49.0, 20.0), RoutePoint(49.0, 20.02))
+            val planned = RoutePlanner(fixture).plan(points)
+            val live = FollowingSession(planned, FollowedRoute(points, name = "Ride"), Progress(planned.metres / 2, 0))
+            val viewModel =
+                routingViewModel(
+                    recording = flowOf(Recording("ride", Instant.EPOCH, mode = Mode.CYCLING)),
+                    handedOver = { live },
+                )
+
+            val route = settled(viewModel) { it.route.following != null }.route
+            assertEquals(points, route.points)
+            assertEquals("Ride", route.name)
+            assertEquals(live.state.progress, route.following!!.progress)
+        }
+
+    @Test
+    fun `with no recording a Following left from before is let go, not taken back`() =
+        runTest {
+            val points = listOf(RoutePoint(49.0, 20.0), RoutePoint(49.0, 20.02))
+            val planned = RoutePlanner(fixture).plan(points)
+            var handed: FollowingSession? = FollowingSession(planned, FollowedRoute(points), null)
+            val viewModel = routingViewModel(handOver = { handed = it }, handedOver = { handed })
+
+            assertNull(settled(viewModel) { true }.route.following)
+            assertNull(handed)
         }
 
     @Test
@@ -2030,6 +2119,10 @@ private fun routingViewModel(
     observeOuting: (String) -> Flow<OutingEntity?> = { flowOf(null) },
     junctionsOf: (PlannedRoute, BikeRouteFilter) -> List<Junction> = { _, _ -> emptyList() },
     speaker: Speaker = Speaker.None,
+    recording: Flow<Recording?> = flowOf(null),
+    handOver: (FollowingSession?) -> Unit = {},
+    handedOver: () -> FollowingSession? = { null },
+    askLegBack: () -> Unit = {},
 ) = MapViewModel(
     regions = flowOf(emptyList()),
     preferences = preferences,
@@ -2059,6 +2152,10 @@ private fun routingViewModel(
     bikeRouteWhole = bikeRouteWhole,
     now = now,
     speaker = speaker,
+    recording = recording,
+    handOver = handOver,
+    handedOver = handedOver,
+    askLegBack = askLegBack,
 ).tracked()
 
 private class RecordingSpeaker : Speaker {
@@ -2070,11 +2167,11 @@ private class RecordingSpeaker : Speaker {
 
     override fun check() = Unit
 
-    override fun open() {
+    override fun open(keeper: Any) {
         opened++
     }
 
-    override fun close() {
+    override fun close(keeper: Any) {
         closed++
     }
 

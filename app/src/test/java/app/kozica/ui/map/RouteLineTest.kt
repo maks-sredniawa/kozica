@@ -2,7 +2,9 @@ package app.kozica.ui.map
 
 import app.kozica.data.Mode
 import app.kozica.data.routes.Ahead
+import app.kozica.data.routes.FollowingState
 import app.kozica.data.routes.Left
+import app.kozica.data.routes.LegBack
 import app.kozica.data.routes.RoutePlanner
 import app.kozica.data.routes.RoutePoint
 import app.kozica.data.routes.TrailNetwork
@@ -17,7 +19,7 @@ class RouteLineTest {
     private val route = RouteUiState(points = points, planned = planned)
     private val ahead = Ahead(metres = 1_000.0, ascent = 100.0, seconds = 900.0)
 
-    private fun followingTo(nextPoint: Int) = FollowingUiState(left = Left(nextPoint, ahead, ahead))
+    private fun followingTo(nextPoint: Int) = FollowingState(left = Left(nextPoint, ahead, ahead))
 
     @Test
     fun `a planned Route shows its totals`() {
