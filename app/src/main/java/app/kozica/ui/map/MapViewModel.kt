@@ -685,12 +685,15 @@ class MapViewModel(
         viewModelScope.launch {
             val stored = preferences.readFollowedRoute()
             applicationScope.launch { writeFollowed(stored) }
-            val live = handedOver()?.takeIf { !it.state.ended && recording.first() != null }
-            if (live != null) {
-                adopt(live)
-            } else {
-                if (followed == null) handOver(null)
-                stored?.let { resume(it) }
+            val handed = handedOver()
+            val live = handed?.takeIf { !it.state.ended && recording.first() != null }
+            when {
+                live != null -> adopt(live)
+                handed?.state?.ended == true -> handOver(null)
+                else -> {
+                    if (followed == null) handOver(null)
+                    stored?.let { resume(it) }
+                }
             }
             keepFollowed()
         }

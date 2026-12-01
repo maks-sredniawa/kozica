@@ -487,6 +487,35 @@ class MapViewModelTest {
         }
 
     @Test
+    fun `a Following the recording ended while the map was closed is not followed again`() =
+        runTest {
+            val preferences = AppPreferences(MemoryPreferences())
+            val points = listOf(RoutePoint(49.0, 20.0), RoutePoint(49.0, 20.02))
+            val planned = RoutePlanner(fixture).plan(points)
+            val midway = Progress(planned.metres / 2, 0)
+            preferences.setFollowedRoute(FollowedRoute(points, progress = midway, touchedAtMillis = 0))
+            val ended = FollowingSession(planned, FollowedRoute(points), midway)
+            val end = planned.line.last()
+            ended.fix(FollowFix(end.latitude, end.longitude, 10.0, 0, 1_200_000))
+            assertTrue(ended.state.ended)
+            var handed: FollowingSession? = ended
+            val viewModel =
+                routingViewModel(
+                    preferences = preferences,
+                    now = { 5_000 },
+                    recording = flowOf(Recording("ride", Instant.EPOCH, mode = Mode.CYCLING)),
+                    handOver = { handed = it },
+                    handedOver = { handed },
+                )
+
+            stored(preferences) { it == null }
+            val route = settled(viewModel) { it.camera != null }.route
+            assertNull(route.following)
+            assertEquals(emptyList<RoutePoint>(), route.points)
+            assertNull(handed)
+        }
+
+    @Test
     fun `Hiking stays silent`() =
         runTest {
             val speaker = RecordingSpeaker()
