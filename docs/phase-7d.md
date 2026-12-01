@@ -307,6 +307,46 @@ in Cycling. Uses the phone's own voice, with no connection." beneath it.
 separate app; Kozica sends it only the sentence to speak and asks only for an offline voice, so nothing
 of the user's leaves the phone through it, and a phone with only online voices gets none.
 
+Decided while building checkpoint B (2026-12-01), where the above is silent:
+
+- **The voice's language is the language of the app's strings**: the first of the app's locales (the
+  per-app one, else the system's) that the app ships, else English, as Android picks the strings. A
+  phone set to German speaks the English sentences, so it needs an English voice. "No offline voice in
+  …" names each strings file's own language rather than taking a language name as an argument.
+- **A voice whose data is not on the phone yet** (`KEY_FEATURE_NOT_INSTALLED`) is refused with the online
+  ones. Of the rest, the engine's default voice first, then one of the language's own country, then
+  quality. `OfflineVoiceTest` holds it against a fake engine.
+- **A Junction's calls are settled on the first Progress after it becomes the next one**: inside 150 m
+  it loses the 150 m call, inside 30 m both. A Progress that jumps from beyond 150 m to inside 30 m says
+  only the 30 m call; one that jumps past a Junction says nothing of it afterwards.
+- **"Then" names only the next Junction's turn** ("then right", "then bear left", "then straight on"),
+  not its Bike route. A next Junction 30–60 m on still gets its own 30 m call once the first is passed.
+- **"Back on the Route" is said when Progress moves forward after "You've left the Route"**, or at the
+  first Progress where the leaving rule fired before any; leaving again before then says nothing.
+- **A via point's name is its label on the Route sheet** (the place name the planner put there). Only the
+  farthest one passed in a single Progress step is named, so a jump by "Find me on the Route" names one,
+  not each; one already behind the first Progress (a Route resumed part-way) is not named.
+- **"You've arrived" is said alone**: a call due on the same fix is dropped, and nothing follows it.
+- **A leg back's Junctions are called from its own Progress**; a leg back planned again starts its calls
+  over.
+- **The mute segment shows in Cycling while Settings' switch is on and the voice is not known to be
+  missing**; with the switch off or no offline voice there is nothing to mute. It reads "Mute" or
+  "Unmute" beside the speaker or crossed-out speaker; TalkBack hears "Mute voice directions" or "Unmute
+  voice directions", checked while muted. Muting also stops a sentence already being spoken.
+- **The engine is bound only while it is needed**: while a Route is Followed in Cycling with the switch on
+  (checked again at each start), and for a check whenever Settings is shown, which covers the return
+  from installing a voice. It is let go once what is queued has been said, so "You've arrived" is not
+  cut off. Audio focus is asked per sentence and given back when nothing is queued.
+- **The engine lives beside the preferences in `MainApplication`**, not in the container, since Settings
+  checks it and Settings is reachable while the schema gate is shut.
+- **The card says "In 150 m"; the voice says "In 150 metres"**, a plural, since a unit symbol is not
+  spoken.
+- **`KozicaVoice` is debug-only** (`src/debug/…/voice/VoiceLog.kt`): one line per sentence with its
+  metre and whether it was said, or why not (`silent`, `unavailable`, `refused`, `failed`), so an
+  emulator with no voice still reads every sentence.
+- **Polish copy**, gender-neutral: "Jesteś poza trasą", "Z powrotem na trasie", "Osiągnięto: *name*"
+  (a name cannot be inflected) and "Jesteś na miejscu".
+
 ## 5. With the screen off (checkpoint C)
 
 While a recording runs in Cycling and a Route is Followed, Following lives in `RecordingService`: it is

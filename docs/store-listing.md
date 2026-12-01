@@ -579,3 +579,17 @@ While you follow a Route, a card at the top of the map now shows the next juncti
 ```
 Gdy prowadzi cię trasa, karta u góry mapy pokazuje teraz następne skrzyżowanie: w którą stronę skręcić, jak daleko do niego i, gdy trasa wchodzi na inny szlak lub szlak rowerowy, jego kolor. Działa pieszo i rowerem, także na pełnym ekranie, a TalkBack ją odczytuje. Rowerem ekran nie gaśnie teraz, gdy prowadzi cię trasa lub nagrywasz wycieczkę; wyłączysz to w Ustawieniach w sekcji Rowerem.
 ```
+
+### 0.26.0 — a voice at the junctions
+
+**English** — 446/500:
+
+```
+In Cycling, Kozica now speaks the way while you follow a Route: about 150 m and again about 30 m before each junction, with the colour of the bike route you turn onto. It also says when you have left the Route and when you are back on it, names each via point as you pass it and says when you have arrived. It uses your phone's own offline voice, never the internet. The speaker button on the card mutes it; turn it off in Settings under Cycling.
+```
+
+**Polish** — 443/500:
+
+```
+Rowerem Kozica mówi teraz, którędy jechać, gdy prowadzi cię trasa: około 150 m i jeszcze raz około 30 m przed każdym skrzyżowaniem, z kolorem szlaku rowerowego, na który skręcasz. Mówi też, gdy zjedziesz z trasy i gdy na nią wrócisz, nazywa mijane punkty pośrednie i mówi, gdy jesteś na miejscu. Korzysta z głosu offline twojego telefonu, nigdy z internetu. Przycisk głośnika na karcie go wycisza; wyłączysz go w Ustawieniach w sekcji Rowerem.
+```
