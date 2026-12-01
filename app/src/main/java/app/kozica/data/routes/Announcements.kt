@@ -164,11 +164,7 @@ private class Calls(
     }
 }
 
-/**
- * The warning of each sharp bend, once, about [BEND_WARNING_METRES] before it; those within that at the first
- * Progress are not warned, as a Junction inside 150 m loses its first call. A bend past the next Junction waits
- * until that Junction is passed, so warnings and calls come in the line's order, a bend before its Junction's call.
- */
+/** When each sharp bend is warned of: docs/phase-7d.md § 6. */
 private class BendWarnings(
     private val bends: List<Bend>,
     private val junctions: List<Junction>,

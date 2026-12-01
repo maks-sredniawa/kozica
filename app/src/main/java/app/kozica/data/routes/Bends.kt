@@ -12,11 +12,7 @@ data class Bend(
     val turn: Turn,
 )
 
-/**
- * Every sharp bend of [planned], in order, in Cycling only: where the line's bearing turns [BEND_DEGREES] or more
- * within [BEND_WITHIN_METRES], on a descent of [BEND_DESCENT] or more over the [BEND_DESCENT_OVER_METRES] before it,
- * and not within [BEARING_REACH_METRES] of one of [junctions], whose own call covers it.
- */
+/** Every sharp bend of [planned], as docs/phase-7d.md § 6 defines one. */
 fun bendsOf(
     planned: PlannedRoute,
     junctions: List<Junction>,
@@ -73,11 +69,6 @@ private fun shortestTurnTo(
     return -1
 }
 
-/**
- * The last corner of the bend from [start] to [end]: it goes on while each next corner is within
- * [BEND_WITHIN_METRES] of the last and the stretch reaching it still turns a bend's worth the same way, so a long
- * hairpin is one bend and two corners a straight apart are two.
- */
 private fun turningOn(
     corners: List<Corner>,
     start: Int,
@@ -98,7 +89,6 @@ private fun turningOn(
     return last
 }
 
-/** A bend under [BEND_DESCENT_OVER_METRES] from the line's start has no descent to measure, and is none. */
 private fun descends(
     line: List<RouteSample>,
     metres: Double,
@@ -150,5 +140,4 @@ internal const val BEND_WITHIN_METRES = 25.0
 internal const val BEND_DESCENT = 0.06
 internal const val BEND_DESCENT_OVER_METRES = 100.0
 
-/** "About 50 m before" (§ 6): the warning's distance. */
 internal const val BEND_WARNING_METRES = 50.0

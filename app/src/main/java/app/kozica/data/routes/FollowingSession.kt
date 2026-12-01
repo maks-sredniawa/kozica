@@ -37,10 +37,6 @@ data class FollowingState(
             }
         }
 
-    /**
-     * What the card shows: the next Junction, or with [bendsShown] the next sharp bend where it is nearer
-     * (docs/phase-7d.md § 6). A leg back's bends are not read.
-     */
     fun cue(bendsShown: Boolean): Cue? {
         val junction = nextJunction
         if (!bendsShown || back is LegBack.Found) return junction
@@ -271,6 +267,5 @@ fun Location.toFollowFix() =
         atMillis = time,
     )
 
-/** [this] without its sharp-bend warnings unless Settings' switch is [on] (docs/phase-7d.md § 6). */
 fun List<Due>.withBendWarnings(on: Boolean): List<Due> =
     if (on) this else filterNot { it.announcement is Announcement.SharpBend }
