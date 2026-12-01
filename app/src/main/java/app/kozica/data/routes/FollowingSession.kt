@@ -35,7 +35,6 @@ data class FollowingState(
             }
         }
 
-    /** Whether this is a newer state of the same Following than [other]. */
     fun newerThan(other: FollowingState): Boolean = session == other.session && revision > other.revision
 }
 

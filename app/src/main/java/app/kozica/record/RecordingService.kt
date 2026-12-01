@@ -214,7 +214,7 @@ class RecordingService : Service() {
         val recording = state ?: return
         if (recording.paused || !fix.hasAccuracy() || fix.accuracy > TRACK_WORST_ACCURACY_METRES) return
         val point = TrackPoint(fix.time, fix.latitude, fix.longitude, if (fix.hasAltitude()) fix.altitude else null)
-        // Only at 2 s: at 5 s a fix arriving a moment early would be dropped, thinning a Hike's Track.
+        // docs/phase-7d.md § 5, Decisions
         if (fast && !keptInTrack(last, point)) return
         app.container.outings.addPoint(recording.outingId, stretch, point)
         val step = last?.let { Router.metres(it.latitude, it.longitude, point.latitude, point.longitude) } ?: 0.0
@@ -275,7 +275,6 @@ class RecordingService : Service() {
         recorder.report(recording.copy(following = session.state))
     }
 
-    /** The phone's voice, kept while a Route in Cycling is followed here with the voice on. */
     private suspend fun keepVoice(session: FollowingSession?) {
         val wanted = session?.planned?.mode == Mode.CYCLING && app.preferences.voiceDirections.first()
         if (wanted == voiceKept) return
