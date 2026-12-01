@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.27.0](https://github.com/maks-sredniawa/kozica/compare/v0.26.0...v0.27.0) (2026-12-01)
+
+
+### Features
+
+* keep Following and the voice in the recording service with the screen off ([2f62f22](https://github.com/maks-sredniawa/kozica/commit/2f62f228a1d031d3ab10d06bfac2f6641cf77428))
+
+
+### Bug Fixes
+
+* forget the recording's last fix on Pause, so a leg back never plans from the paused spot ([40e7460](https://github.com/maks-sredniawa/kozica/commit/40e7460f65b445acfadc58726b28c7f623c000bc))
+* let a Following the recording ended go instead of resuming its stored Route ([aa657ca](https://github.com/maks-sredniawa/kozica/commit/aa657cacf89e073f9c86988a2d9924ba795f3c1f))
+
 ## [0.26.0](https://github.com/maks-sredniawa/kozica/compare/v0.25.0...v0.26.0) (2026-12-01)
 
 
