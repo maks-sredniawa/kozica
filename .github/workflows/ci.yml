@@ -179,6 +179,21 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # sdkmanager now and then unpacks a corrupt download ("Error reading Zip content") and the
+      # emulator action fails before any test runs; installed here with retries, it finds nothing
+      # left to download.
+      - name: Install the emulator and its system image
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          for attempt in 1 2 3; do
+            if sdkmanager --install emulator --channel=0 "system-images;android-${{ matrix.api-level }};${{ matrix.target }};x86_64" > /dev/null; then
+              exit 0
+            fi
+            echo "sdkmanager attempt $attempt of 3 failed" >&2
+            sleep 15
+          done
+          exit 1
+
       - name: Run instrumented tests
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
@@ -299,6 +314,21 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
+      # sdkmanager now and then unpacks a corrupt download ("Error reading Zip content") and the
+      # emulator action fails before any test runs; installed here with retries, it finds nothing
+      # left to download.
+      - name: Install the emulator and its system image
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          for attempt in 1 2 3; do
+            if sdkmanager --install emulator --channel=0 "system-images;android-${{ matrix.api-level }};${{ matrix.target }};x86_64" > /dev/null; then
+              exit 0
+            fi
+            echo "sdkmanager attempt $attempt of 3 failed" >&2
+            sleep 15
+          done
+          exit 1
 
       # The debug build has no Trail network or name index of its own; the scenes over search and
       # planning read the current version's, as a phone does with them hand-pushed. The version's
