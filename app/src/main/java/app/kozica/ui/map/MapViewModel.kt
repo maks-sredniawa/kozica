@@ -150,7 +150,6 @@ data class MapUiState(
     val voice: VoiceAvailability = VoiceAvailability.UNKNOWN,
     val sharpBends: Boolean = false,
 ) {
-    /** The junction card's cue: sharp bends only in Cycling with their switch on (docs/phase-7d.md § 6). */
     val cue: Cue?
         get() = route.following?.cue(bendsShown = sharpBends && route.mode == Mode.CYCLING)
 
@@ -580,13 +579,14 @@ class MapViewModel(
             val (bikePace, bikes) = riding
             val (trail, bikeRoute) = selection
             val (mode, bikeRouteFilter, shown) = chosen
-            val (orientation, keepScreenOn, voice) = shown
+            val (orientation, keepScreenOn, cycling) = shown
+            val (voiceDirections, availability, sharpBends) = cycling
             map.copy(
                 orientation = orientation,
                 keepScreenOn = keepScreenOn,
-                voiceDirections = voice.first,
-                voice = voice.second,
-                sharpBends = voice.third,
+                voiceDirections = voiceDirections,
+                voice = availability,
+                sharpBends = sharpBends,
                 mode = mode,
                 bikeRouteFilter = bikeRouteFilter,
                 search = if (route.following != null) search.copy(otherModeMatches = 0) else search,

@@ -5,8 +5,10 @@ import app.kozica.data.routes.Bend
 import app.kozica.data.routes.FollowingState
 import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Left
+import app.kozica.data.routes.LegBack
 import app.kozica.data.routes.NextBend
 import app.kozica.data.routes.NextJunction
+import app.kozica.data.routes.PlannedRoute
 import app.kozica.data.routes.Progress
 import app.kozica.data.routes.Turn
 import app.kozica.data.routes.nextJunctionOf
@@ -76,6 +78,25 @@ class JunctionCardTest {
             )
         assertEquals(second, (following.cue(bendsShown = true) as NextJunction).junction)
         assertEquals(bend, (following.copy(progress = Progress(450.0, 0)).cue(bendsShown = true) as NextBend).bend)
+    }
+
+    @Test
+    fun `while a leg back is followed the card shows its Junction, never a nearer Route bend`() {
+        val bend = Bend(200.0, Turn.RIGHT)
+        val back = Junction(4, 300.0, Turn.SHARP_LEFT, leaves = false, onto = null)
+        val leg = PlannedRoute(emptyList(), emptyList(), 0.0, 0.0, 0.0, emptyList(), emptyList())
+        val following =
+            FollowingState(
+                progress = Progress(100.0, 0),
+                left = nowhere,
+                junctions = listOf(second),
+                bends = listOf(bend),
+                seenFrom = 0.0,
+                back = LegBack.Found(leg, junctions = listOf(back), progress = Progress(100.0, 0), seenFrom = 0.0),
+            )
+        assertEquals(back, (following.cue(bendsShown = true) as NextJunction).junction)
+        val pastLast = following.copy(back = LegBack.Found(leg, progress = Progress(100.0, 0), seenFrom = 0.0))
+        assertNull(pastLast.cue(bendsShown = true))
     }
 
     @Test
