@@ -801,7 +801,7 @@ fun MapScreen(
                         .onSizeChanged { overlayHeight = it.height },
                 ) {
                     Column(Modifier.fillMaxWidth().onSizeChanged { rowsHeight = it.height }) {
-                        val nextJunction = state.route.following?.nextJunction
+                        val cue = state.cue
                         val cardVoice =
                             state.route.following
                                 ?.takeIf { state.voiceMutable }
@@ -809,7 +809,7 @@ fun MapScreen(
                         if (fullScreen) {
                             Row(Modifier.padding(Spacing.tight)) {
                                 Box(Modifier.weight(1f)) {
-                                    nextJunction?.let {
+                                    cue?.let {
                                         JunctionCard(
                                             it,
                                             state.route.mode,
@@ -850,9 +850,9 @@ fun MapScreen(
                                 }
                             }
                         }
-                        if (!fullScreen && nextJunction != null) {
+                        if (!fullScreen && cue != null) {
                             JunctionCard(
-                                nextJunction,
+                                cue,
                                 state.route.mode,
                                 mapHeight - searchRowHeight,
                                 aboveControls - searchRowHeight,

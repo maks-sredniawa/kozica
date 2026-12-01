@@ -1,6 +1,13 @@
 package app.kozica.ui.map
 
+import app.kozica.data.routes.Ahead
+import app.kozica.data.routes.Bend
+import app.kozica.data.routes.FollowingState
 import app.kozica.data.routes.Junction
+import app.kozica.data.routes.Left
+import app.kozica.data.routes.NextBend
+import app.kozica.data.routes.NextJunction
+import app.kozica.data.routes.Progress
 import app.kozica.data.routes.Turn
 import app.kozica.data.routes.nextJunctionOf
 import app.kozica.data.routes.roundedMetres
@@ -13,6 +20,7 @@ import org.junit.Test
 class JunctionCardTest {
     private val first = Junction(1, 20.0, Turn.SLIGHT_RIGHT, leaves = false, onto = null)
     private val second = Junction(2, 400.0, Turn.LEFT, leaves = false, onto = null)
+    private val nowhere = Left(0, Ahead(0.0, 0.0, 0.0), Ahead(0.0, 0.0, 0.0))
 
     @Test
     fun `a Junction within 30 m of where Following starts is never shown, as the voice never says it`() {
@@ -35,6 +43,39 @@ class JunctionCardTest {
     fun `a Junction just after the start one, but beyond 30 m of the start, is shown`() {
         val close = Junction(3, 45.0, Turn.RIGHT, leaves = false, onto = null)
         assertEquals(close, nextJunctionOf(listOf(first, close), at = 21.0, seenFrom = 0.0)?.junction)
+    }
+
+    @Test
+    fun `a sharp bend nearer than the next Junction takes the card, with its switch on`() {
+        val bend = Bend(200.0, Turn.RIGHT)
+        val following =
+            FollowingState(
+                progress = Progress(100.0, 0),
+                left = nowhere,
+                junctions = listOf(second),
+                bends = listOf(bend),
+                seenFrom = 0.0,
+            )
+        assertEquals(NextBend(bend, 100.0), following.cue(bendsShown = true))
+        assertEquals(second, (following.cue(bendsShown = false) as NextJunction).junction)
+        val past = following.copy(progress = Progress(250.0, 0))
+        assertEquals(second, (past.cue(bendsShown = true) as NextJunction).junction)
+    }
+
+    @Test
+    fun `past the last Junction a bend still shows, and one within 50 m of the start never does`() {
+        val start = Bend(40.0, Turn.LEFT)
+        val bend = Bend(600.0, Turn.SHARP_LEFT)
+        val following =
+            FollowingState(
+                progress = Progress(10.0, 0),
+                left = nowhere,
+                junctions = listOf(second),
+                bends = listOf(start, bend),
+                seenFrom = 0.0,
+            )
+        assertEquals(second, (following.cue(bendsShown = true) as NextJunction).junction)
+        assertEquals(bend, (following.copy(progress = Progress(450.0, 0)).cue(bendsShown = true) as NextBend).bend)
     }
 
     @Test

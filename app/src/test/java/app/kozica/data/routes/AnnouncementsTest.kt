@@ -6,6 +6,7 @@ import app.kozica.data.routes.Announcement.BackOnRoute
 import app.kozica.data.routes.Announcement.LeftRoute
 import app.kozica.data.routes.Announcement.Now
 import app.kozica.data.routes.Announcement.Reached
+import app.kozica.data.routes.Announcement.SharpBend
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -163,6 +164,49 @@ class AnnouncementsTest {
                 RoutePoint(0.0, 0.0, label = "End"),
             )
         assertEquals(listOf(ViaPoint(600.0, "Szczyrk")), viaPointsOf(planned, points))
+    }
+
+    @Test
+    fun `a sharp bend is warned once, about 50 m before`() {
+        val bend = Bend(300.0, Turn.LEFT)
+        val said =
+            Announcements(emptyList(), emptyList(), listOf(bend)).along(0.0, 200.0, 240.0, 252.0, 260.0, 290.0, 310.0)
+        assertEquals(listOf(252.0 to SharpBend(bend, 50)), said)
+    }
+
+    @Test
+    fun `Following that starts within 50 m of a bend does not warn of it`() {
+        val near = Bend(300.0, Turn.RIGHT)
+        val later = Bend(600.0, Turn.SHARP_LEFT)
+        val said = Announcements(emptyList(), emptyList(), listOf(near, later)).along(270.0, 290.0, 560.0)
+        assertEquals(listOf(560.0 to SharpBend(later, 40)), said)
+    }
+
+    @Test
+    fun `a bend before a Junction is warned before that Junction's call on the same fix`() {
+        val bend = Bend(400.0, Turn.RIGHT)
+        val said = Announcements(listOf(left), emptyList(), listOf(bend)).along(0.0, 352.0)
+        assertEquals(listOf(352.0 to SharpBend(bend, 50), 352.0 to Ahead(left, 150)), said)
+    }
+
+    @Test
+    fun `a bend past the next Junction waits until that Junction is passed`() {
+        val bend = Bend(520.0, Turn.LEFT)
+        val said = Announcements(listOf(left), emptyList(), listOf(bend)).along(0.0, 360.0, 475.0, 501.0, 510.0)
+        assertEquals(
+            listOf(360.0 to Ahead(left, 140), 475.0 to Now(left, null), 501.0 to SharpBend(bend, 20)),
+            said,
+        )
+    }
+
+    @Test
+    fun `with the switch off no bend is said, and Junction calls are unchanged`() {
+        val bend = Bend(400.0, Turn.RIGHT)
+        val announcements = Announcements(listOf(left), emptyList(), listOf(bend))
+        announcements.progress(0.0)
+        val due = announcements.progress(352.0).map { Due(it, 352.0) }
+        assertEquals(listOf(Ahead(left, 150)), due.withBendWarnings(false).map { it.announcement })
+        assertEquals(2, due.withBendWarnings(true).size)
     }
 
     @Test

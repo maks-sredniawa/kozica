@@ -39,6 +39,7 @@ import app.kozica.data.hikes.trim
 import app.kozica.data.regions.Region
 import app.kozica.data.regions.RegionState
 import app.kozica.data.routes.BikeRouteDetail
+import app.kozica.data.routes.Cue
 import app.kozica.data.routes.DemandingStretch
 import app.kozica.data.routes.Due
 import app.kozica.data.routes.FOLLOWED_KEPT_MILLIS
@@ -55,8 +56,10 @@ import app.kozica.data.routes.Progress
 import app.kozica.data.routes.RoutePoint
 import app.kozica.data.routes.SearchResult
 import app.kozica.data.routes.TrailDetail
+import app.kozica.data.routes.bendsOf
 import app.kozica.data.routes.boxAway
 import app.kozica.data.routes.chipFrom
+import app.kozica.data.routes.withBendWarnings
 import app.kozica.record.Recording
 import app.kozica.ui.bikes.BikeRow
 import app.kozica.ui.bikes.toRows
@@ -119,6 +122,7 @@ import kotlin.time.Duration
  * @param bikes every Bike, for the Route sheet's Bike chip.
  * @param keepScreenOn Settings' switch for the screen kept on while riding (docs/phase-7d.md § 1).
  * @param voiceDirections Settings' switch for the voice, with [voice] whether the phone has one (docs/phase-7d.md § 4).
+ * @param sharpBends Settings' switch for sharp-bend warnings (docs/phase-7d.md § 6).
  */
 data class MapUiState(
     val regions: List<Region>? = null,
@@ -144,7 +148,12 @@ data class MapUiState(
     val keepScreenOn: Boolean = true,
     val voiceDirections: Boolean = true,
     val voice: VoiceAvailability = VoiceAvailability.UNKNOWN,
+    val sharpBends: Boolean = false,
 ) {
+    /** The junction card's cue: sharp bends only in Cycling with their switch on (docs/phase-7d.md § 6). */
+    val cue: Cue?
+        get() = route.following?.cue(bendsShown = sharpBends && route.mode == Mode.CYCLING)
+
     /** docs/phase-7d.md § 2: whether the voice speaks the card's sentence, so the card need not be a live region. */
     val voiceSpeaks: Boolean
         get() =
@@ -540,6 +549,7 @@ class MapViewModel(
     private var searchText = ""
     private val bikeRouteFilter = MutableStateFlow(BikeRouteFilter.ALL)
     private val voiceOn = preferences.voiceDirections.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    private val bendsOn = preferences.sharpBends.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     private var chipChosen = false
 
     val state: StateFlow<MapUiState> =
@@ -555,7 +565,7 @@ class MapViewModel(
                     combine(
                         preferences.mapOrientation,
                         preferences.keepScreenOn,
-                        combine(voiceOn, speaker.availability, ::Pair),
+                        combine(voiceOn, speaker.availability, bendsOn, ::Triple),
                         ::Triple,
                     ),
                     ::Triple,
@@ -576,6 +586,7 @@ class MapViewModel(
                 keepScreenOn = keepScreenOn,
                 voiceDirections = voice.first,
                 voice = voice.second,
+                sharpBends = voice.third,
                 mode = mode,
                 bikeRouteFilter = bikeRouteFilter,
                 search = if (route.following != null) search.copy(otherModeMatches = 0) else search,
@@ -1359,9 +1370,13 @@ class MapViewModel(
         readingJunctions?.cancel()
         readingJunctions =
             viewModelScope.launch {
-                val junctions = withContext(compute) { junctionsOf(session.planned, session.route.bikeRouteFilter) }
+                val (junctions, bends) =
+                    withContext(compute) {
+                        val junctions = junctionsOf(session.planned, session.route.bikeRouteFilter)
+                        junctions to bendsOf(session.planned, junctions)
+                    }
                 if (followed !== session) return@launch
-                announce(session.junctionsRead(junctions))
+                announce(session.junctionsRead(junctions, bends))
                 show(session.state)
             }
     }
@@ -1491,7 +1506,7 @@ class MapViewModel(
     private fun announce(due: List<Due>) {
         if (due.isEmpty()) return
         val aloud = voiceOn.value && followed?.state?.muted != true
-        for (it in due) speaker.say(it.announcement, it.metres, aloud)
+        for (it in due.withBendWarnings(bendsOn.value)) speaker.say(it.announcement, it.metres, aloud)
     }
 
     fun dismissFollowingNote() {

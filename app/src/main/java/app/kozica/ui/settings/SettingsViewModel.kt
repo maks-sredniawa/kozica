@@ -24,6 +24,7 @@ data class SettingsUiState(
     val autoResume: Boolean = false,
     val keepScreenOn: Boolean = true,
     val voiceDirections: Boolean = true,
+    val sharpBends: Boolean = false,
     val voice: VoiceAvailability = VoiceAvailability.UNKNOWN,
 )
 
@@ -36,10 +37,10 @@ class SettingsViewModel(
             preferences.themeMode,
             preferences.materialYou,
             preferences.autoResume,
-            combine(preferences.keepScreenOn, preferences.voiceDirections, ::Pair),
+            combine(preferences.keepScreenOn, preferences.voiceDirections, preferences.sharpBends, ::Triple),
             voice.availability,
-        ) { theme, materialYou, autoResume, (keepScreenOn, voiceDirections), availability ->
-            SettingsUiState(theme, materialYou, autoResume, keepScreenOn, voiceDirections, availability)
+        ) { theme, materialYou, autoResume, (keepScreenOn, voiceDirections, sharpBends), availability ->
+            SettingsUiState(theme, materialYou, autoResume, keepScreenOn, voiceDirections, sharpBends, availability)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     /**
@@ -65,6 +66,10 @@ class SettingsViewModel(
 
     fun setVoiceDirections(enabled: Boolean) {
         viewModelScope.launch { preferences.setVoiceDirections(enabled) }
+    }
+
+    fun setSharpBends(enabled: Boolean) {
+        viewModelScope.launch { preferences.setSharpBends(enabled) }
     }
 
     fun checkVoice() = voice.check()
