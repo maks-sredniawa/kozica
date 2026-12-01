@@ -608,3 +608,17 @@ In Cycling, the voice now keeps guiding you with the screen off while you record
 Rowerem głos prowadzi cię teraz także przy wygaszonym ekranie, gdy nagrywasz wycieczkę: Kozica śledzi trasę w tle, sprawdza położenie co 2 sekundy zamiast co 5 i mówi na skrzyżowaniach, gdy zjedziesz z trasy i gdy jesteś na miejscu, nawet z telefonem w kieszeni. O drogę powrotną na trasę poproś na ekranie; przy wygaszonym ekranie usłyszysz, że jesteś poza trasą. Nagrana wycieczka jest tak samo szczegółowa jak wcześniej.
 ```
 
+### 0.28.0 — sharp-bend warnings, experimental
+
+**English** — 455/500:
+
+```
+In Cycling, Kozica can now warn of a sharp bend on a descent while you follow a Route: about 50 m before it the voice says "Sharp bend left in 50 metres", and the card shows the bend when it comes before the next junction. The bends are read from the map's own shape, which is drawn roughly off roads, so expect some warnings where there is no bend and silence at some that are. It is experimental and off by default: turn it on in Settings under Cycling.
+```
+
+**Polish** — 490/500:
+
+```
+Rowerem Kozica może teraz ostrzegać przed ostrym zakrętem na zjeździe, gdy prowadzi cię trasa: około 50 m przed nim głos mówi „Ostry zakręt w lewo za 50 metrów”, a karta pokazuje zakręt, gdy jest bliżej niż następne skrzyżowanie. Zakręty są brane z kształtu mapy, która poza drogami jest rysowana z grubsza, więc spodziewaj się ostrzeżeń tam, gdzie zakrętu nie ma, i ciszy przy niektórych, które są. Funkcja eksperymentalna, domyślnie wyłączona: włączysz ją w Ustawieniach w sekcji Rowerem.
+```
+

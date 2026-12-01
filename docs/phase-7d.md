@@ -420,6 +420,27 @@ map's shape, which is drawn roughly off roads: expect warnings where there is no
 some that are." Its thresholds are provisional; real rides (R7) set them, and a reading that warns more
 often wrongly than rightly keeps it off by default.
 
+Decided while building checkpoint D (2026-12-01), where the above is silent:
+
+- **`bendsOf` also takes the Route's Junctions**, read with them, since the line marks none. A bend within
+  20 m of one, the reach its turn is measured over (§ 3), is that Junction's.
+- **The turn is the sum of the line's corners**, and a bend is the shortest stretch whose corners reach 60°
+  within 25 m. It is placed where that stretch starts to turn, and goes on while the turning goes on the same
+  way, so a hairpin is one bend, two corners the same way within 25 m are one, and two a straight apart are
+  two. A corner where a dashed join meets the network is none. Its arrow is a plain turn up to 120° and a
+  sharp one beyond, as a Junction's; the voice says "sharp bend" either way.
+- **The descent is the line's own heights**, from 100 m before the bend's start to the start. A bend under
+  100 m from the Route's start has no descent to measure and is none.
+- **Each bend is warned once**, on the first Progress within 50 m, at that distance rounded to 10 m. One within
+  50 m of the Progress where Following first saw its bends is never warned or shown, as a Junction inside
+  150 m loses its first call. A bend past the next Junction waits until that Junction is passed, so the voice
+  speaks in the line's order: a bend due on the same fix as a Junction's call comes first.
+- **The card shows a bend whenever it is nearer than the next Junction**, and past the last Junction too, with
+  "Sharp bend left in 50 m" for TalkBack. A leg back's bends are not read.
+- **The switch is read at each sentence and each frame**, by the map and by the service alike: off, the bends
+  are still passed in order but nothing is said or shown, so turning it on mid-ride warns of the ones still
+  ahead. The voice's own switch and the mute silence a warning as any other sentence.
+
 ---
 
 ## Tests
