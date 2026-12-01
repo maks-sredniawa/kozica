@@ -108,7 +108,8 @@ import app.kozica.R
 import app.kozica.data.MapCamera
 import app.kozica.data.MapOrientation
 import app.kozica.data.Mode
-import app.kozica.data.routes.FollowFix
+import app.kozica.data.routes.LegBack
+import app.kozica.data.routes.toFollowFix
 import app.kozica.theme.LocalDarkTheme
 import app.kozica.theme.Spacing
 import app.kozica.ui.appViewModelExtras
@@ -1431,16 +1432,6 @@ private fun MapLibreMap.clearPadding() {
             .build()
     moveCamera(CameraUpdateFactory.newCameraPosition(unpadded))
 }
-
-/** Freshness by the arrival's clock, the window by the fix's own `time` (docs/phase-6b.md, Readings). */
-private fun Location.toFollowFix() =
-    FollowFix(
-        latitude = latitude,
-        longitude = longitude,
-        accuracyMetres = if (hasAccuracy()) accuracy.toDouble() else Double.MAX_VALUE,
-        ageMillis = (SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000,
-        atMillis = time,
-    )
 
 private fun filterOf(layer: Layer): Expression? =
     when (layer) {

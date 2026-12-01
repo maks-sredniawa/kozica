@@ -7,6 +7,8 @@ import app.kozica.R
 import app.kozica.data.Mode
 import app.kozica.data.OutingRepository
 import app.kozica.data.hikes.TrackPoint
+import app.kozica.data.routes.FollowingSession
+import app.kozica.data.routes.FollowingState
 import app.kozica.data.routes.PlaceSearch
 import app.kozica.ui.settings.inAppLanguage
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +28,7 @@ import java.time.format.FormatStyle
  *
  * @param resumedByMotion whether the last resume was the motion sensor's rather than the user's.
  * @param mode Cycling for a Ride (docs/phase-7c.md § 4).
+ * @param following the followed Route's state while this recording feeds it its fixes (docs/phase-7d.md § 5).
  */
 data class Recording(
     val outingId: String,
@@ -35,7 +38,11 @@ data class Recording(
     val locationOff: Boolean = false,
     val resumedByMotion: Boolean = false,
     val mode: Mode = Mode.HIKING,
-)
+    val following: FollowingState? = null,
+) {
+    /** docs/phase-7d.md § 5: a Ride being recorded feeds Following its own fixes, so it goes on with the screen off. */
+    val holdsFollowing: Boolean get() = mode == Mode.CYCLING && !paused
+}
 
 /** What the screens see of the recording, and how they drive it (docs/phase-6.md § 2–3). */
 class Recorder(
@@ -53,6 +60,15 @@ class Recorder(
         current.value = recording
     }
 
+    private val handed = MutableStateFlow<FollowingSession?>(null)
+
+    /** The map's Following, which the recording feeds while it [Recording.holdsFollowing]; null when none. */
+    val following: StateFlow<FollowingSession?> = handed.asStateFlow()
+
+    fun handOver(following: FollowingSession?) {
+        handed.value = following
+    }
+
     /**
      * Starts a new Outing in [mode], a Ride on the current Bike in Cycling, or resumes [outingId] in a new stretch
      * in its own. Only from the visible app.
@@ -67,6 +83,9 @@ class Recorder(
     fun resume() = RecordingService.send(context, RecordingService.ACTION_RESUME)
 
     fun stop() = RecordingService.send(context, RecordingService.ACTION_STOP)
+
+    /** "Back to the Route" while the recording feeds Following: it plans the leg back from its own fix. */
+    fun legBack() = RecordingService.send(context, RecordingService.ACTION_LEG_BACK)
 
     /**
      * Ends [outingId] at its last point and names it, or discards it if it kept no point; Stop's ending,

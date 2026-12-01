@@ -38,18 +38,16 @@ import app.kozica.data.hikes.profileOf
 import app.kozica.data.hikes.trim
 import app.kozica.data.regions.Region
 import app.kozica.data.regions.RegionState
-import app.kozica.data.routes.Announcement
-import app.kozica.data.routes.Announcements
 import app.kozica.data.routes.BikeRouteDetail
 import app.kozica.data.routes.DemandingStretch
+import app.kozica.data.routes.Due
 import app.kozica.data.routes.FOLLOWED_KEPT_MILLIS
 import app.kozica.data.routes.FollowFix
-import app.kozica.data.routes.FollowedLine
 import app.kozica.data.routes.FollowedRoute
+import app.kozica.data.routes.FollowingSession
+import app.kozica.data.routes.FollowingState
 import app.kozica.data.routes.Junction
-import app.kozica.data.routes.Leaving
-import app.kozica.data.routes.Left
-import app.kozica.data.routes.NOW_METRES
+import app.kozica.data.routes.LegBack
 import app.kozica.data.routes.Place
 import app.kozica.data.routes.PlaceSearch
 import app.kozica.data.routes.PlannedRoute
@@ -57,10 +55,8 @@ import app.kozica.data.routes.Progress
 import app.kozica.data.routes.RoutePoint
 import app.kozica.data.routes.SearchResult
 import app.kozica.data.routes.TrailDetail
-import app.kozica.data.routes.after
 import app.kozica.data.routes.boxAway
 import app.kozica.data.routes.chipFrom
-import app.kozica.data.routes.viaPointsOf
 import app.kozica.record.Recording
 import app.kozica.ui.bikes.BikeRow
 import app.kozica.ui.bikes.toRows
@@ -306,7 +302,7 @@ data class RouteUiState(
     val name: String? = null,
     val naming: Boolean = false,
     val suggestedName: String? = null,
-    val following: FollowingUiState? = null,
+    val following: FollowingState? = null,
     val followingNote: FollowingNote? = null,
     val opening: Int = 0,
     val mode: Mode = Mode.HIKING,
@@ -315,70 +311,6 @@ data class RouteUiState(
     val reverseAlong: List<RoutePoint>? = null,
     val undoable: RouteUiState? = null,
 )
-
-/**
- * docs/phase-6b.md § 3: what is left from [progress], which is null until the first fix that counts;
- * § 4: whether the user is leaving the Route, and the leg back to it once asked for; docs/phase-7d.md
- * § 3: the Route's Junctions, empty until read, and [seenFrom] the Progress they were first seen at; § 4: whether
- * the card's mute segment has silenced the voice.
- */
-data class FollowingUiState(
-    val progress: Progress? = null,
-    val left: Left,
-    val leaving: Leaving? = null,
-    val back: LegBack? = null,
-    val junctions: List<Junction> = emptyList(),
-    val muted: Boolean = false,
-    val seenFrom: Double? = null,
-) {
-    /** docs/phase-7d.md § 2: the leg back's next Junction while one is followed, else the Route's; null past the last. */
-    val nextJunction: NextJunction?
-        get() {
-            val found = back as? LegBack.Found
-            return if (found != null) {
-                nextJunctionOf(found.junctions, found.progress?.metres, found.seenFrom)
-            } else {
-                nextJunctionOf(junctions, progress?.metres, seenFrom)
-            }
-        }
-}
-
-/**
- * The first of [junctions] ahead of [at], skipping those the voice never announces (docs/phase-7d.md § 4): within
- * [NOW_METRES] of [seenFrom], where Following, or the leg back, first saw them. Before then, [at] stands in for it.
- */
-internal fun nextJunctionOf(
-    junctions: List<Junction>,
-    at: Double?,
-    seenFrom: Double?,
-): NextJunction? {
-    val metres = at ?: 0.0
-    val start = seenFrom ?: metres
-    return junctions
-        .firstOrNull { it.metres > metres && it.metres - start > NOW_METRES }
-        ?.let { NextJunction(it, it.metres - metres) }
-}
-
-/** The Junction the card shows, [metres] ahead along the line. */
-data class NextJunction(
-    val junction: Junction,
-    val metres: Double,
-)
-
-/** The leg back to the Route, planned by the router as it is and never part of the Route. */
-sealed interface LegBack {
-    data object Planning : LegBack
-
-    /** [progress] is along the leg back, null until a fix that counts is matched to it, and [seenFrom] the first. */
-    data class Found(
-        val planned: PlannedRoute,
-        val junctions: List<Junction> = emptyList(),
-        val progress: Progress? = null,
-        val seenFrom: Double? = null,
-    ) : LegBack
-
-    data object NoWay : LegBack
-}
 
 /** What the sheet says about following, until the next change: why it ended, or that "Find me" found nothing. */
 enum class FollowingNote { ENDED, ROUTE_CHANGED, NOT_FOUND }
@@ -478,6 +410,9 @@ class MapViewModel(
     private val saveOutingBike: suspend (id: String, bikeId: String?) -> Unit = { _, _ -> },
     private val saveOutingMode: suspend (id: String, mode: Mode) -> Unit = { _, _ -> },
     private val speaker: Speaker = Speaker.None,
+    private val handOver: (FollowingSession?) -> Unit = {},
+    private val handedOver: () -> FollowingSession? = { null },
+    private val askLegBack: () -> Unit = {},
 ) : ViewModel() {
     // Paired before stateIn, so the style is never built from Regions whose relief has not been read yet.
     private val packs: StateFlow<Pair<List<Region>, Region?>?> =
@@ -530,19 +465,17 @@ class MapViewModel(
 
     private val route = MutableStateFlow(RouteUiState())
 
+    private val recordingNow = recording.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     private var searching: Job? = null
 
     private var planning: Job? = null
 
     private var undoExpiry: Job? = null
 
-    private var followed: FollowedLine? = null
-
-    private var followedBack: Pair<PlannedRoute, FollowedLine>? = null
+    private var followed: FollowingSession? = null
 
     private var readingJunctions: Job? = null
-
-    private var announcements: Announcements? = null
 
     private var planningBack: Job? = null
 
@@ -741,12 +674,24 @@ class MapViewModel(
                 voiceOn,
             ) { riding, on -> riding && on }
                 .distinctUntilChanged()
-                .collect { if (it) speaker.open() else speaker.close() }
+                .collect { if (it) speaker.open(this@MapViewModel) else speaker.close(this@MapViewModel) }
+        }
+        viewModelScope.launch {
+            recordingNow.collect { recording ->
+                val session = followed ?: return@collect
+                show(recording?.following ?: session.state)
+            }
         }
         viewModelScope.launch {
             val stored = preferences.readFollowedRoute()
             applicationScope.launch { writeFollowed(stored) }
-            stored?.let { resume(it) }
+            val live = handedOver()?.takeIf { !it.state.ended && recording.first() != null }
+            if (live != null) {
+                adopt(live)
+            } else {
+                if (followed == null) handOver(null)
+                stored?.let { resume(it) }
+            }
             keepFollowed()
         }
         // Play fetches fast-follow packs by itself; this covers one it has not started and a Region a
@@ -1400,34 +1345,21 @@ class MapViewModel(
     private fun startFollowing(progress: Progress?) {
         val current = route.value
         val planned = current.planned?.takeIf { it.complete && !current.planning } ?: return
-        val line = FollowedLine(planned).also { followed = it }
-        val kept = progress?.let { it.copy(metres = it.metres.coerceIn(0.0, line.metres)) }
-        route.update {
-            it.copy(
-                following = FollowingUiState(progress = kept, left = line.left(kept ?: Progress(0.0, 0))),
-                followingNote = null,
-            )
-        }
-        val filter = current.bikeRouteFilter
+        val session = FollowingSession(planned, storedOf(current, null), progress)
+        followed = session
+        handOver(session)
+        route.update { it.copy(following = session.state, followingNote = null) }
+        readJunctions(session)
+    }
+
+    private fun readJunctions(session: FollowingSession) {
         readingJunctions?.cancel()
         readingJunctions =
             viewModelScope.launch {
-                val junctions = withContext(compute) { junctionsOf(planned, filter) }
-                if (followed !== line) return@launch
-                val at =
-                    route.value.following
-                        ?.progress
-                        ?.metres
-                // Settled at the same Progress as the card's seenFrom, so the voice and the card skip the same Junctions.
-                if (planned.mode == Mode.CYCLING) {
-                    announcements =
-                        Announcements(junctions, viaPointsOf(planned, current.points)).also { calls ->
-                            at?.let { announce(calls.progress(it), it) }
-                        }
-                }
-                route.update { state ->
-                    state.copy(following = state.following?.copy(junctions = junctions, seenFrom = at))
-                }
+                val junctions = withContext(compute) { junctionsOf(session.planned, session.route.bikeRouteFilter) }
+                if (followed !== session) return@launch
+                announce(session.junctionsRead(junctions))
+                show(session.state)
             }
     }
 
@@ -1452,23 +1384,47 @@ class MapViewModel(
         job.join()
     }
 
+    /** docs/phase-7d.md § 5: a map opened again while a recording follows a Route takes that Following back as it is. */
+    private suspend fun adopt(session: FollowingSession) {
+        if (route.value.points.isNotEmpty() || shownOuting.value != null) return handOver(null)
+        routeGeneration++
+        val stored = session.route
+        switchMap(stored.mode, stored.bikeRouteFilter)
+        val stretches = withContext(io) { name(session.planned) }
+        route.value =
+            RouteUiState(
+                points = stored.points,
+                planned = session.planned,
+                stretches = stretches,
+                savedId = stored.savedId,
+                name = stored.name,
+                mode = stored.mode,
+                bikeRouteFilter = stored.bikeRouteFilter,
+                following = session.state,
+            )
+        followed = session
+        if (session.state.junctions.isEmpty()) readJunctions(session)
+    }
+
     /** Hands the followed Route to [writeFollowed] as it changes, and null once following ends, for [resume]. */
     private suspend fun keepFollowed() {
         keepingFollowed = true
         route.map(::followedOf).distinctUntilChanged().collect { followedWrites.trySend(it) }
     }
 
-    private fun followedOf(state: RouteUiState): FollowedRoute? =
-        state.following?.let {
-            FollowedRoute(
-                state.points,
-                state.name,
-                state.savedId,
-                it.progress,
-                mode = state.mode,
-                bikeRouteFilter = state.bikeRouteFilter,
-            )
-        }
+    private fun followedOf(state: RouteUiState): FollowedRoute? = state.following?.let { storedOf(state, it.progress) }
+
+    private fun storedOf(
+        state: RouteUiState,
+        progress: Progress?,
+    ) = FollowedRoute(
+        state.points,
+        state.name,
+        state.savedId,
+        progress,
+        mode = state.mode,
+        bikeRouteFilter = state.bikeRouteFilter,
+    )
 
     /**
      * The followed Route's only writer, in [applicationScope] so the last value lands even after the
@@ -1485,7 +1441,7 @@ class MapViewModel(
 
     // A Stop just before Back may not have reached keepFollowed's collector before its scope was cancelled.
     override fun onCleared() {
-        speaker.close()
+        speaker.close(this)
         if (keepingFollowed) followedWrites.trySend(followedOf(route.value))
         followedWrites.close()
     }
@@ -1497,55 +1453,60 @@ class MapViewModel(
 
     private fun unfollow() {
         followed = null
-        followedBack = null
-        announcements = null
+        handOver(null)
         readingJunctions?.cancel()
         planningBack?.cancel()
         resuming?.cancel()
     }
 
-    /** The card's mute segment: silent until Stop or the end of Following, or until unmuted (docs/phase-7d.md § 4). */
-    fun setVoiceMuted(muted: Boolean) {
-        if (muted) speaker.hush()
-        route.update { state -> state.copy(following = state.following?.copy(muted = muted)) }
+    /** docs/phase-7d.md § 5: while a Ride is recorded, the recording feeds Following its fixes and the map only shows it. */
+    private val recordingFollows: Boolean get() = recordingNow.value?.holdsFollowing == true
+
+    /** [now] on the map unless the map already shows it or a newer state; its end ends it here too. */
+    private fun show(now: FollowingState) {
+        val shown = route.value.following ?: return
+        if (!now.newerThan(shown)) return
+        if (now.ended) {
+            unfollow()
+            route.update { it.copy(following = null, followingNote = FollowingNote.ENDED) }
+            return
+        }
+        if (now.back == null) planningBack?.cancel()
+        route.update {
+            it.copy(following = now, followingNote = if (now.progress != shown.progress) null else it.followingNote)
+        }
     }
 
-    private fun announce(
-        due: List<Announcement>,
-        metres: Double?,
-    ) {
+    /** The card's mute segment: silent until Stop or the end of Following, or until unmuted (docs/phase-7d.md § 4). */
+    fun setVoiceMuted(muted: Boolean) {
+        val session = followed ?: return
+        if (muted) speaker.hush()
+        session.mute(muted)
+        show(session.state)
+    }
+
+    private fun announce(due: List<Due>) {
         if (due.isEmpty()) return
-        val aloud = voiceOn.value && route.value.following?.muted != true
-        for (announcement in due) speaker.say(announcement, metres, aloud)
+        val aloud = voiceOn.value && followed?.state?.muted != true
+        for (it in due) speaker.say(it.announcement, it.metres, aloud)
     }
 
     fun dismissFollowingNote() {
         route.update { it.copy(followingNote = null) }
     }
 
-    /** Each fix while the map is on screen; one that does not count moves nothing (docs/phase-6b.md § 3). */
+    /** Each fix while the map is on screen, unless a recording feeds Following its own (docs/phase-7d.md § 5). */
     fun followFix(fix: FollowFix) {
-        val line = followed ?: return
-        val current = route.value.following ?: return
-        val metres = line.distance(fix)
-        val leaving = current.leaving.after(fix, metres)
-        if (leaving != current.leaving) {
-            if (leaving == null) planningBack?.cancel()
-            route.update { state ->
-                state.copy(
-                    following =
-                        state.following?.let { it.copy(leaving = leaving, back = it.back.takeIf { leaving != null }) },
-                )
-            }
-        }
-        announcements?.let { announce(it.leaving(leaving?.shown == true), current.progress?.metres) }
-        followBack(fix)
-        line.follow(current.progress, fix)?.let { moveTo(line, it, fix) }
+        val session = followed ?: return
+        if (recordingFollows) return
+        val fixed = session.fix(fix)
+        announce(fixed.due)
+        show(session.state)
         logFollow(
             fix,
-            current.progress,
-            metres,
-            line.reach(current.progress, fix),
+            fixed.before,
+            fixed.metres,
+            fixed.reach,
             route.value.following,
             route.value.followingNote,
             state.value.pace,
@@ -1554,94 +1515,40 @@ class MapViewModel(
         )
     }
 
-    /** Progress along a found leg back, which only its Junctions read. */
-    private fun followBack(fix: FollowFix) {
-        val found = route.value.following?.back as? LegBack.Found ?: return
-        val line =
-            followedBack?.takeIf { it.first === found.planned }?.second
-                ?: FollowedLine(found.planned).also { followedBack = found.planned to it }
-        val progress = line.follow(found.progress, fix)
-        if (progress == found.progress) return
-        if (progress !=
-            null
-        ) {
-            announcements?.let {
-                announce(
-                    it.legBack(found.planned, found.junctions, progress.metres),
-                    progress.metres,
-                )
-            }
-        }
-        route.update { state ->
-            val following = state.following ?: return@update state
-            val now = (following.back as? LegBack.Found)?.takeIf { it.planned === found.planned } ?: return@update state
-            val seenFrom = now.seenFrom ?: progress?.metres
-            state.copy(following = following.copy(back = now.copy(progress = progress, seenFrom = seenFrom)))
-        }
-    }
-
-    /** "Back to the Route": a leg from [fix] to where § 4's rule rejoins the line, planned again on each ask. */
+    /**
+     * "Back to the Route": a leg from [fix] to where § 4's rule rejoins the line, planned again on each ask; while a
+     * recording feeds Following, it plans the leg back from its own fix (docs/phase-7d.md § 5).
+     */
     fun backToRoute(fix: FollowFix?) {
-        val line = followed ?: return
-        val following = route.value.following ?: return
+        val session = followed ?: return
+        if (recordingFollows) return askLegBack()
         if (fix == null) return
-        val rejoin = line.rejoin(following.progress, fix)
+        val rejoin = session.legBackFrom(fix)
+        show(session.state)
         planningBack?.cancel()
-        route.update { state -> state.copy(following = state.following?.copy(back = LegBack.Planning)) }
-        val (planMode, planFilter) = route.value.mode to route.value.bikeRouteFilter
+        val stored = session.route
         planningBack =
             viewModelScope.launch {
                 val ends = listOf(RoutePoint(fix.latitude, fix.longitude), rejoin)
                 val back =
                     withContext(compute) {
-                        planRoute(ends, planMode, planFilter)
+                        planRoute(ends, stored.mode, stored.bikeRouteFilter)
                             ?.takeIf { it.complete }
-                            ?.let { LegBack.Found(it, junctionsOf(it, planFilter)) }
+                            ?.let { LegBack.Found(it, junctionsOf(it, stored.bikeRouteFilter)) }
                     } ?: LegBack.NoWay
-                route.update { state ->
-                    val now = state.following?.takeIf { it.back == LegBack.Planning } ?: return@update state
-                    state.copy(following = now.copy(back = back))
-                }
+                if (session.legBackPlanned(back)) show(session.state)
             }
     }
 
     /** "Find me on the Route", from the latest fix, if any; says so when it finds nothing. */
     fun findMeOnRoute(fix: FollowFix?) {
-        val line = followed ?: return
-        val found = fix?.let { line.findMe(route.value.following?.progress, it) }
-        if (fix == null || found == null) {
+        val session = followed ?: return
+        val due = session.findMe(fix)
+        if (due == null) {
             route.update { it.copy(followingNote = FollowingNote.NOT_FOUND) }
         } else {
-            moveTo(line, found, fix)
-        }
-    }
-
-    private fun moveTo(
-        line: FollowedLine,
-        progress: Progress,
-        fix: FollowFix,
-    ) {
-        val current = route.value.following ?: return
-        if (fix.counts && line.ended(progress, fix)) {
-            announcements?.let { announce(it.arrived(), progress.metres) }
-            unfollow()
-            route.update { it.copy(following = null, followingNote = FollowingNote.ENDED) }
-        } else if (progress != current.progress) {
-            announcements?.let { announce(it.progress(progress.metres), progress.metres) }
-            route.update { state ->
-                state.copy(
-                    following =
-                        state.following?.let { following ->
-                            following.copy(
-                                progress = progress,
-                                left = line.left(progress),
-                                seenFrom =
-                                    following.seenFrom ?: progress.metres.takeIf { following.junctions.isNotEmpty() },
-                            )
-                        },
-                    followingNote = null,
-                )
-            }
+            announce(due)
+            show(session.state)
         }
     }
 
@@ -1796,6 +1703,9 @@ class MapViewModel(
                             },
                         saveOutingBike = app.container.outings::setBike,
                         speaker = app.voice,
+                        handOver = app.container.recorder::handOver,
+                        handedOver = { app.container.recorder.following.value },
+                        askLegBack = app.container.recorder::legBack,
                         saveOutingMode = { id, mode ->
                             app.container.outings.setMode(
                                 id,

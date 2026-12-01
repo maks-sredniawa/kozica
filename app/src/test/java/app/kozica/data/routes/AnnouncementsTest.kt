@@ -6,7 +6,6 @@ import app.kozica.data.routes.Announcement.BackOnRoute
 import app.kozica.data.routes.Announcement.LeftRoute
 import app.kozica.data.routes.Announcement.Now
 import app.kozica.data.routes.Announcement.Reached
-import app.kozica.ui.map.nextJunctionOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

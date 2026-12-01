@@ -7,6 +7,7 @@ import app.kozica.data.hikes.RidePace
 import app.kozica.data.routes.FIX_OLDEST_MILLIS
 import app.kozica.data.routes.FIX_WORST_ACCURACY_METRES
 import app.kozica.data.routes.FollowFix
+import app.kozica.data.routes.FollowingState
 import app.kozica.data.routes.Progress
 import java.util.Locale
 
@@ -21,7 +22,7 @@ fun logFollow(
     before: Progress?,
     metres: Double,
     reach: Double,
-    following: FollowingUiState?,
+    following: FollowingState?,
     note: FollowingNote?,
     pace: Pace?,
     ridePace: RidePace?,

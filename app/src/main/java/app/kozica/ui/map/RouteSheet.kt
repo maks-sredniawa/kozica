@@ -61,6 +61,8 @@ import app.kozica.data.hikes.ProfilePoint
 import app.kozica.data.hikes.RidePace
 import app.kozica.data.hikes.minutes
 import app.kozica.data.routes.Approach
+import app.kozica.data.routes.FollowingState
+import app.kozica.data.routes.LegBack
 import app.kozica.data.routes.PlannedRoute
 import app.kozica.data.routes.RideGrade
 import app.kozica.data.routes.RoutePoint
@@ -480,7 +482,7 @@ private fun Total(
 @Composable
 private fun Following(
     route: RouteUiState,
-    following: FollowingUiState,
+    following: FollowingState,
     pace: Pace?,
     bikePace: BikePace,
     planned: PlannedRoute,

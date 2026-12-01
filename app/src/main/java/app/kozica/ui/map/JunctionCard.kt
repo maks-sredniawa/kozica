@@ -56,6 +56,7 @@ import app.kozica.R
 import app.kozica.data.Mode
 import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Marking
+import app.kozica.data.routes.NextJunction
 import app.kozica.data.routes.TrailColour
 import app.kozica.data.routes.Turn
 import app.kozica.data.routes.roundedMetres

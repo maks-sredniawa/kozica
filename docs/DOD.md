@@ -173,7 +173,9 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       compact card with its mute cap at 360 dp and font scale 2.0 passed on 2026-12-01:
       [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
-      phone with autostart read first; battery per hour at 2 s fixes.
+      phone with autostart read first; battery per hour at 2 s fixes. First on an emulator: the hand-over
+      to the service at Record and back at Stop and Pause, the leg back asked for on screen. The code is in
+      (checkpoint C), the Track's filter held by `TrackFilterTest` and the hand-over by `MapViewModelTest`.
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
       rule at riding speed. Change 40 m / 30 s only by this reading.
 - [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.

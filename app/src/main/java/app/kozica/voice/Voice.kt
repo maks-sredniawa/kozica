@@ -29,11 +29,14 @@ interface Speaker {
     /** Checks for an offline voice again, without keeping the engine. */
     fun check()
 
-    /** Keeps the engine while a Route is Followed in Cycling with the voice on, checking it again. */
-    fun open()
+    /**
+     * Keeps the engine for [keeper] while it follows a Route in Cycling with the voice on, checking it again; the map
+     * and the recording each keep it on their own, so either can let go first.
+     */
+    fun open(keeper: Any)
 
-    /** Lets the engine go once what is queued has been said. */
-    fun close()
+    /** Lets the engine go once no keeper is left and what is queued has been said. */
+    fun close(keeper: Any)
 
     /** Says [announcement] if [aloud], and logs it either way with the line's [metres]. */
     fun say(
@@ -50,9 +53,9 @@ interface Speaker {
 
         override fun check() = Unit
 
-        override fun open() = Unit
+        override fun open(keeper: Any) = Unit
 
-        override fun close() = Unit
+        override fun close(keeper: Any) = Unit
 
         override fun say(
             announcement: Announcement,
@@ -91,7 +94,8 @@ class PhoneVoice(
 
     private var engine: TextToSpeech? = null
     private var ready = false
-    private var kept = false
+    private val keepers = mutableSetOf<Any>()
+    private val kept get() = keepers.isNotEmpty()
     private val speaking = Utterances()
     private var utterances = 0
     private var binds = 0
@@ -104,13 +108,13 @@ class PhoneVoice(
         }
     }
 
-    override fun open() {
-        kept = true
+    override fun open(keeper: Any) {
+        keepers += keeper
         check()
     }
 
-    override fun close() {
-        kept = false
+    override fun close(keeper: Any) {
+        keepers -= keeper
         if (speaking.idle) release()
     }
 

@@ -2,6 +2,7 @@ package app.kozica.ui.map
 
 import app.kozica.data.routes.Junction
 import app.kozica.data.routes.Turn
+import app.kozica.data.routes.nextJunctionOf
 import app.kozica.data.routes.roundedMetres
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
