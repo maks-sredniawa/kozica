@@ -180,6 +180,11 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
       rule at riding speed. Change 40 m / 30 s only by this reading.
 - [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
+- [ ] **Fix the compact card at 360 dp and font scale 2.0**: the word ("Bend", the colour) shown without a
+      scroll, the arrow in its row, no overlap with Record, the OpenStreetMap credit uncovered, the full-screen
+      button usable and "Stop" unbroken while Recording. Found 2026-12-01: [`phase-7d.md`](phase-7d.md) R9.
+- [ ] **After Stop, the card is gone while "You've left the Route" shows**, until the next fix.
+      Found 2026-12-01: [`phase-7d.md`](phase-7d.md) R5.
 - [ ] **Read the card on a real hike** (R8): Junctions where the signposts are, colours right.
 
 ## Standing checks that never close
