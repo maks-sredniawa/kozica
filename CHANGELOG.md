@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.26.0](https://github.com/maks-sredniawa/kozica/compare/v0.25.0...v0.26.0) (2026-12-01)
+
+
+### Features
+
+* speak the next Junction while following a Route in Cycling ([9313a82](https://github.com/maks-sredniawa/kozica/commit/9313a821803b8ba7f97e0a2a8949dc5f273f6f59))
+
+
+### Bug Fixes
+
+* share the Junction sentence between card and voice, make the mute a switch, and let a dead engine go ([cc4de4f](https://github.com/maks-sredniawa/kozica/commit/cc4de4f9d78e57112f9a94395d731f745d28aa38))
+
 ## [0.25.0](https://github.com/maks-sredniawa/kozica/compare/v0.24.1...v0.25.0) (2026-11-30)
 
 
