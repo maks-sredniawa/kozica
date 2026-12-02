@@ -319,6 +319,9 @@ fun MapScreen(
     var mapTop by remember { mutableIntStateOf(0) }
     var recordRowTop by remember { mutableIntStateOf(0) }
     var fullScreenTop by remember { mutableIntStateOf(0) }
+    var controlsHeight by remember { mutableIntStateOf(0) }
+    var cardWhole by remember { mutableIntStateOf(0) }
+    var followingSheet by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val compassRim = with(density) { CompassDrawable.RIM.roundToPx() }
     val gap = with(density) { Spacing.tight.roundToPx() }
@@ -783,6 +786,19 @@ fun MapScreen(
     BoxWithConstraints(modifier.fillMaxSize()) {
         // A share of the height rather than a fixed one, so landscape and a large font still leave the map.
         val sheetHeight = maxHeight / 2
+        val folds =
+            !fullScreen &&
+                state.cue != null &&
+                foldsRouteSheet(
+                    screen = constraints.maxHeight,
+                    sheet = followingSheet,
+                    above = searchRowHeight,
+                    card = cardWhole,
+                    below = controlsHeight,
+                    gap = gap,
+                )
+        // The banners and results stack under the card, so its room ends above them.
+        val belowCard = (overlayHeight - rowsHeight).coerceAtLeast(0)
         Column(Modifier.fillMaxSize()) {
             Box(
                 Modifier
@@ -814,9 +830,10 @@ fun MapScreen(
                                             it,
                                             state.route.mode,
                                             mapHeight,
-                                            aboveControls - gap,
+                                            aboveControls - gap - belowCard,
                                             voice = cardVoice,
                                             spoken = state.voiceSpeaks,
+                                            onWhole = { cardWhole = it },
                                         )
                                     }
                                 }
@@ -855,10 +872,11 @@ fun MapScreen(
                                 cue,
                                 state.route.mode,
                                 mapHeight - searchRowHeight,
-                                aboveControls - searchRowHeight,
+                                aboveControls - searchRowHeight - belowCard,
                                 Modifier.padding(horizontal = Spacing.tight),
                                 voice = cardVoice,
                                 spoken = state.voiceSpeaks,
+                                onWhole = { cardWhole = it },
                             )
                         }
                         if (!fullScreen && searchText.isBlank() && state.route.following == null) {
@@ -955,7 +973,12 @@ fun MapScreen(
                 Column(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(Spacing.tight),
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(Spacing.tight),
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .onSizeChanged { controlsHeight = it.height }
+                            .padding(Spacing.tight),
                 ) {
                     FullScreenButton(
                         fullScreen,
@@ -1086,6 +1109,8 @@ fun MapScreen(
                     onExpanded = { routeSheetExpanded = it },
                     fullScreen = fullScreen,
                     onLeaveFullScreen = { onFullScreen(false) },
+                    folded = folds,
+                    onFollowingHeight = { followingSheet = it },
                 )
             } else if (state.route.undoable != null) {
                 ClosedRouteBar(onUndo = viewModel::undoCloseRoute)
