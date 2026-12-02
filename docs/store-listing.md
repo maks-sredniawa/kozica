@@ -622,3 +622,17 @@ In Cycling, Kozica can now warn of a sharp bend on a descent while you follow a 
 Rowerem Kozica może teraz ostrzegać przed ostrym zakrętem na zjeździe, gdy prowadzi cię trasa: około 50 m przed nim głos mówi „Ostry zakręt w lewo za 50 metrów”, a karta pokazuje zakręt, gdy jest bliżej niż następne skrzyżowanie. Zakręty są brane z kształtu mapy, która poza drogami jest rysowana z grubsza, więc spodziewaj się ostrzeżeń tam, gdzie zakrętu nie ma, i ciszy przy niektórych, które są. Funkcja eksperymentalna, domyślnie wyłączona: włączysz ją w Ustawieniach w sekcji Rowerem.
 ```
 
+### 0.28.1 — the junction card at large text sizes
+
+**English** — 371/500:
+
+```
+With very large text on a narrow phone, the junction card no longer covers the Record button or the map's credit, and it shows the trail's colour without scrolling: while you follow a Route and the card would not fit, the Route's panel shrinks to one line. Tap the line to open it; its handle folds it again. The Stop button on that panel no longer breaks over two lines.
+```
+
+**Polish** — 379/500:
+
+```
+Przy bardzo dużym tekście na wąskim telefonie karta skrzyżowania nie zasłania już przycisku Nagraj ani podpisu mapy i pokazuje kolor szlaku bez przewijania: gdy prowadzi cię trasa, a karta by się nie zmieściła, panel trasy zwija się do jednego wiersza. Stuknij wiersz, żeby go rozwinąć; uchwyt zwija go z powrotem. Przycisk Zakończ na tym panelu nie łamie się już na dwa wiersze.
+```
+
