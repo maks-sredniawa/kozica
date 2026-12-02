@@ -187,8 +187,9 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       scroll, the arrow in its row, no overlap with Record, the OpenStreetMap credit uncovered, the full-screen
       button usable and "Stop" unbroken while Recording. Found 2026-12-01; the Route sheet now folds to one
       line where the card cannot fit, read on the emulator 2026-12-02: [`phase-7d.md`](phase-7d.md) § 3, R9.
-- [ ] **Keep the card after Stop while "You've left the Route" shows.** Found 2026-12-01 gone until the
-      next fix: [`phase-7d.md`](phase-7d.md) R5.
+- [x] **Keep the card after Stop while "You've left the Route" shows.** Found 2026-12-01 gone until the
+      next fix. Read again 2026-12-02: Stop keeps the card; a leg back with no Junctions empties it, as § 2
+      says, and the owner kept that: [`phase-7d.md`](phase-7d.md) R5.
 - [ ] **Read whether a display size or density change freezes the app on a real phone** while Recording
       and Following. On the emulator, changing the density froze it (an ANR in MapLibre's surface resize);
       the relaunch offered "Resume recording" and Following resumed: [`phase-7d.md`](phase-7d.md) R9.
