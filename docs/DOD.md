@@ -183,9 +183,10 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
       rule at riding speed. Change 40 m / 30 s only by this reading.
 - [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
-- [ ] **Fix the compact card at 360 dp and font scale 2.0**: the word ("Bend", the colour) shown without a
+- [x] **Fix the compact card at 360 dp and font scale 2.0**: the word ("Bend", the colour) shown without a
       scroll, the arrow in its row, no overlap with Record, the OpenStreetMap credit uncovered, the full-screen
-      button usable and "Stop" unbroken while Recording. Found 2026-12-01: [`phase-7d.md`](phase-7d.md) R9.
+      button usable and "Stop" unbroken while Recording. Found 2026-12-01; the Route sheet now folds to one
+      line where the card cannot fit, read on the emulator 2026-12-02: [`phase-7d.md`](phase-7d.md) § 3, R9.
 - [ ] **Keep the card after Stop while "You've left the Route" shows.** Found 2026-12-01 gone until the
       next fix: [`phase-7d.md`](phase-7d.md) R5.
 - [ ] **Read whether a display size or density change freezes the app on a real phone** while Recording
