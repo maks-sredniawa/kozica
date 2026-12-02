@@ -845,9 +845,8 @@ fun MapScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier =
                                     Modifier
-                                        .padding(
-                                            Spacing.tight,
-                                        ).onSizeChanged { searchRowHeight = it.height },
+                                        .onSizeChanged { searchRowHeight = it.height }
+                                        .padding(Spacing.tight),
                             ) {
                                 SearchField(
                                     text = searchText,

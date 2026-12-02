@@ -150,18 +150,17 @@ internal fun JunctionCard(
                     }
                 }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height } ?: 0
             }
-        // Measured likewise, unscrolled: the least the card may be given and what the Route sheet folds for.
-        val whole =
+        val wholeCompactHeight =
             subcompose(Form.WHOLE) {
                 for (probe in everyWord) {
                     CompactCard(turn, STAND_IN, mode, distance, probe, Modifier.clearAndSetSemantics {}, voice, false)
                 }
             }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height } ?: 0
-        onWhole(whole)
+        onWhole(wholeCompactHeight)
         val compact = isCompact(tall, mapHeight, room, forced)
         val bounded =
             if (mapHeight > 0) {
-                loose.copy(maxHeight = heightBound(room, whole, loose.maxHeight))
+                loose.copy(maxHeight = heightBound(room, wholeCompactHeight, loose.maxHeight))
             } else {
                 loose
             }
@@ -218,11 +217,7 @@ internal fun roomAbove(
     return placed.minOrNull()?.let { it - mapTop - gap } ?: Int.MAX_VALUE
 }
 
-/**
- * docs/phase-7d.md § 3: the Route sheet folds to one line where, beside the Following [sheet] at rest, the
- * [screen] would leave the map too short for the rows [above] the card, the whole compact [card], the controls
- * [below] it and a [gap]. The sheet is measured only while unfolded, so folding never unfolds it.
- */
+/** docs/phase-7d.md § 3. */
 internal fun foldsRouteSheet(
     screen: Int,
     sheet: Int,
