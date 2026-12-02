@@ -265,7 +265,7 @@ Decided while building checkpoint A (2026-11-29), where the above is silent:
   Route sheet folds to the one line it shows in full screen (phase 6d § 5): a tap opens it, the handle or
   Back folds it again (the owner, 2026-12-01, on the design pass's recommendation over docking the card as
   the sheet's head or entering full screen by itself). It folds where, beside the Following sheet at rest,
-  the map would be shorter than the search row, the whole compact card, the controls below it and 4 dp.
+  the map would be shorter than the search row, the whole compact card, the controls below it and 8 dp.
   The sheet is measured only while unfolded, so folding never unfolds it; measured against the sheet's cap
   instead, it folded at 1.3 too (R9). The sheet's button rows wrap whole buttons, so "Stop" never breaks.
 
