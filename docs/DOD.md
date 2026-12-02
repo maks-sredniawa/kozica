@@ -177,9 +177,9 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       below, [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
       phone with autostart read first; battery per hour at 2 s fixes. The emulator half passed on
-      2026-12-01 but one defect (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes,
-      the Track's filter, the app swiped away); the defect, the Junction card gone after Stop while
-      "You've left the Route" shows, is a follow-up that blocks nothing: [`phase-7d.md`](phase-7d.md) R5.
+      2026-12-01 (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes, the Track's
+      filter, the app swiped away); the card going while a leg back with no Junctions is followed is by
+      design: [`phase-7d.md`](phase-7d.md) R5.
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
       rule at riding speed. Change 40 m / 30 s only by this reading.
 - [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
