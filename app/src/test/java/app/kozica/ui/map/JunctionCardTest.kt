@@ -129,7 +129,7 @@ class JunctionCardTest {
     }
 
     @Test
-    fun `bounded by the room, but never under one compact row nor over the most`() {
+    fun `bounded by the room, but never under the whole compact card nor over the most`() {
         assertEquals(300, heightBound(room = 300, least = 100, most = 800))
         assertEquals(100, heightBound(room = 20, least = 100, most = 800))
         assertEquals(100, heightBound(room = -40, least = 100, most = 800))
@@ -146,5 +146,17 @@ class JunctionCardTest {
     fun `no bound until a control is placed, then only the placed ones count`() {
         assertEquals(Int.MAX_VALUE, roomAbove(mapTop = 200, gap = 8, 0, 0))
         assertEquals(1600 - 200 - 8, roomAbove(mapTop = 200, gap = 8, 1600, 0))
+    }
+
+    @Test
+    fun `folds where the map beside the resting Following sheet is shorter than the card and its rows`() {
+        assertTrue(foldsRouteSheet(screen = 1400, sheet = 700, above = 180, card = 230, below = 300, gap = 8))
+        assertFalse(foldsRouteSheet(screen = 1400, sheet = 700, above = 130, card = 200, below = 300, gap = 8))
+    }
+
+    @Test
+    fun `never folds without a card, nor before the Following sheet is measured`() {
+        assertFalse(foldsRouteSheet(screen = 1400, sheet = 700, above = 1000, card = 0, below = 300, gap = 8))
+        assertFalse(foldsRouteSheet(screen = 1400, sheet = 0, above = 1000, card = 230, below = 300, gap = 8))
     }
 }

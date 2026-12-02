@@ -70,10 +70,10 @@ import java.util.Locale
 /**
  * docs/phase-7d.md § 2: the next Junction's arrow, distance and, where the Route leaves onto another Bike route
  * or Trail, its plate or stripe and colour word. Compact by [isCompact]; bounded by [heightBound] to [room] pixels,
- * the space above the Record button's row and the full-screen button, the compact card scrolling within it where
- * even that is too tall. [voice] is the mute segment, in Cycling only; [spoken] whether the voice says the
- * sentence, when the card is no live region (§ 2). A sharp bend nearer than the Junction shows as its arrow and
- * "Bend" (§ 6).
+ * the space above the Record button's row and the full-screen button, but never under the whole compact card,
+ * whose height goes to [onWhole] so the Route sheet can fold to make room for it (§ 3). [voice] is the mute
+ * segment, in Cycling only; [spoken] whether the voice says the sentence, when the card is no live region (§ 2).
+ * A sharp bend nearer than the Junction shows as its arrow and "Bend" (§ 6).
  */
 @Composable
 internal fun JunctionCard(
@@ -84,6 +84,7 @@ internal fun JunctionCard(
     modifier: Modifier = Modifier,
     voice: CardVoice? = null,
     spoken: Boolean = false,
+    onWhole: (Int) -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val distance = distance(roundedMetres(cue.metres).toDouble(), locale)
@@ -125,7 +126,7 @@ internal fun JunctionCard(
             if (live && !spoken) liveRegion = LiveRegionMode.Polite
         }
     val forced = LocalDensity.current.fontScale >= COMPACT_FONT_SCALE
-    val everyWord = EVERY_MARKING.map { markingWord(it, mode) }.distinct()
+    val everyWord = (EVERY_MARKING.map { markingWord(it, mode) } + stringResource(R.string.bend)).distinct()
 
     SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
@@ -149,10 +150,18 @@ internal fun JunctionCard(
                     }
                 }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height } ?: 0
             }
+        // Measured likewise, unscrolled: the least the card may be given and what the Route sheet folds for.
+        val whole =
+            subcompose(Form.WHOLE) {
+                for (probe in everyWord) {
+                    CompactCard(turn, STAND_IN, mode, distance, probe, Modifier.clearAndSetSemantics {}, voice, false)
+                }
+            }.maxOfOrNull { it.measure(loose.copy(maxHeight = Constraints.Infinity)).height } ?: 0
+        onWhole(whole)
         val compact = isCompact(tall, mapHeight, room, forced)
         val bounded =
             if (mapHeight > 0) {
-                loose.copy(maxHeight = heightBound(room, COMPACT_ROW.roundToPx(), loose.maxHeight))
+                loose.copy(maxHeight = heightBound(room, whole, loose.maxHeight))
             } else {
                 loose
             }
@@ -170,7 +179,7 @@ internal fun JunctionCard(
     }
 }
 
-private enum class Form { PROBE, TALL, COMPACT }
+private enum class Form { PROBE, WHOLE, TALL, COMPACT }
 
 internal data class CardVoice(
     val muted: Boolean,
@@ -189,7 +198,7 @@ internal fun isCompact(
     forced: Boolean,
 ): Boolean = forced || mapHeight > 0 && (tall > mapHeight * COMPACT_SHARE || tall > room)
 
-/** Never under [least], one compact row, so where [room] is less the card scrolls rather than vanishes. */
+/** Never under [least], the whole compact card, so where [room] is less nothing of it is hidden; under [most] it scrolls. */
 internal fun heightBound(
     room: Int,
     least: Int,
@@ -208,6 +217,20 @@ internal fun roomAbove(
     val placed = controlTops.filter { it > mapTop }
     return placed.minOrNull()?.let { it - mapTop - gap } ?: Int.MAX_VALUE
 }
+
+/**
+ * docs/phase-7d.md § 3: the Route sheet folds to one line where, beside the Following [sheet] at rest, the
+ * [screen] would leave the map too short for the rows [above] the card, the whole compact [card], the controls
+ * [below] it and a [gap]. The sheet is measured only while unfolded, so folding never unfolds it.
+ */
+internal fun foldsRouteSheet(
+    screen: Int,
+    sheet: Int,
+    above: Int,
+    card: Int,
+    below: Int,
+    gap: Int,
+): Boolean = sheet > 0 && card > 0 && screen - sheet < above + card + below + gap
 
 private val EVERY_MARKING = TrailColour.entries.flatMap { listOf(Marking(it), Marking(it, mtb = true)) }
 
@@ -279,11 +302,20 @@ private fun CompactCard(
     word: String?,
     described: Modifier,
     voice: CardVoice?,
+    scrolls: Boolean = true,
 ) {
     CardSurface(Modifier) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             // Weighted so the end cap keeps its width however wide the sign would grow.
-            CompactSign(turn, onto, mode, distance, word, Modifier.weight(1f, fill = false).then(described))
+            CompactSign(
+                turn,
+                onto,
+                mode,
+                distance,
+                word,
+                Modifier.weight(1f, fill = false).then(described),
+                scrolls,
+            )
             if (voice != null) {
                 VerticalDivider()
                 MuteSegment(voice, Modifier.width(MUTE_CAP).fillMaxHeight(), labelled = false)
@@ -301,12 +333,14 @@ private fun CompactSign(
     distance: String,
     word: String?,
     described: Modifier,
+    scrolls: Boolean,
 ) {
+    val scroll = rememberScrollState()
+    // A probe measured at an unbounded height cannot scroll: Compose refuses it.
     Row(
-        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.snug),
         modifier =
-            described.verticalScroll(rememberScrollState()).padding(
+            described.then(if (scrolls) Modifier.verticalScroll(scroll) else Modifier).padding(
                 start = Spacing.snug,
                 end = Spacing.base,
                 top = Spacing.tight,
@@ -478,7 +512,6 @@ private const val ARROW_UNITS = 48f
 private const val ARROW_STROKE = 5.5f
 private val TALL_ARROW = 64.dp
 private val COMPACT_ARROW = 48.dp
-private val COMPACT_ROW = COMPACT_ARROW + Spacing.tight * 2
 private val TALL_LEAST_WIDTH = 112.dp
 
 private val MUTE_LEAST = 48.dp

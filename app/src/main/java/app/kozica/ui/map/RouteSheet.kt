@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -42,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -74,7 +77,10 @@ import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/** docs/phase-5.md § 4: the totals and warnings always, the points, the profile and Reverse on a tap. */
+/**
+ * docs/phase-5.md § 4: the totals and warnings always, the points, the profile and Reverse on a tap. [folded]
+ * where the map is too short for the Junction card: one line until tapped open (docs/phase-7d.md § 3).
+ */
 @Composable
 internal fun RouteSheet(
     route: RouteUiState,
@@ -96,6 +102,8 @@ internal fun RouteSheet(
     onExpanded: (Boolean) -> Unit = {},
     fullScreen: Boolean = false,
     onLeaveFullScreen: () -> Unit = {},
+    folded: Boolean = false,
+    onFollowingHeight: (Int) -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -106,8 +114,29 @@ internal fun RouteSheet(
         onDispose { currentOnExpanded(false) }
     }
     BackHandler(enabled = shownExpanded && route.points.size >= 2) { expanded = false }
+    LaunchedEffect(folded) { if (folded) expanded = false }
     if (fullScreen) {
-        RouteLine(route, pace, bikePace, onLeaveFullScreen, locale, modifier)
+        RouteLine(
+            route,
+            pace,
+            bikePace,
+            stringResource(R.string.map_full_screen_leave),
+            onLeaveFullScreen,
+            locale,
+            modifier,
+        )
+        return
+    }
+    if (folded && !expanded) {
+        RouteLine(
+            route,
+            pace,
+            bikePace,
+            stringResource(R.string.route_details_show),
+            { expanded = true },
+            locale,
+            modifier,
+        )
         return
     }
     // Set as the dialog opens, so a draft restored after the Route itself was lost is never shown.
@@ -119,7 +148,10 @@ internal fun RouteSheet(
     Surface(
         shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0)),
         tonalElevation = 1.dp,
-        modifier = modifier.fillMaxWidth(),
+        modifier =
+            modifier.fillMaxWidth().onSizeChanged {
+                if (route.following != null && !expanded) onFollowingHeight(it.height)
+            },
     ) {
         Column(
             Modifier
@@ -180,12 +212,12 @@ internal fun RouteSheet(
                 }
             }
             if (route.following != null) {
-                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                FlowRow(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     TextButton(onClick = onFindMe) { Text(stringResource(R.string.following_find_me)) }
                     TextButton(onClick = onStopFollowing) { Text(stringResource(R.string.following_stop)) }
                 }
             } else if (route.points.size >= 2) {
-                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                FlowRow(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     if (planned?.complete == true && !route.planning) {
                         TextButton(onClick = onFollow) { Text(stringResource(R.string.following_follow)) }
                     }
@@ -257,6 +289,7 @@ private fun RouteLine(
     route: RouteUiState,
     pace: Pace?,
     bikePace: BikePace,
+    tapLabel: String,
     onTap: () -> Unit,
     locale: Locale,
     modifier: Modifier = Modifier,
@@ -316,7 +349,7 @@ private fun RouteLine(
             modifier
                 .fillMaxWidth()
                 .clickable(
-                    onClickLabel = stringResource(R.string.map_full_screen_leave),
+                    onClickLabel = tapLabel,
                     role = Role.Button,
                     onClick = onTap,
                 ),
