@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.28.1](https://github.com/maks-sredniawa/kozica/compare/v0.28.0...v0.28.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* fold the Route sheet where the compact Junction card cannot fit ([0b66f24](https://github.com/maks-sredniawa/kozica/commit/0b66f2436c1b0f2084153fd7d999c60368ccb2da))
+* keep a gap between figures before the row wraps ([ac1bbde](https://github.com/maks-sredniawa/kozica/commit/ac1bbde5b3f387e2d6f5d02468aab933083606cd))
+* keep the dot's cone when the map returns to the foreground mid-Recording ([0092053](https://github.com/maks-sredniawa/kozica/commit/00920538025505a21b9e93ed785e0ff1e32a891c))
+* let four figures share a line at 360 dp with a 12 dp gap ([e011994](https://github.com/maks-sredniawa/kozica/commit/e0119949e78570ef78daa7004aa5e23cbcc126bb))
+* make each Settings switch one labelled switch to TalkBack ([eb3edba](https://github.com/maks-sredniawa/kozica/commit/eb3edba6094e25bd2900cc19f3e47812fa6d37b0))
+* measure the search row with its padding for the Route sheet's fold ([3e530e3](https://github.com/maks-sredniawa/kozica/commit/3e530e3aacf36a7e49a94c1b38f4c1d8e51d1e0f))
+* wrap the sheets' figures onto a second line where they cannot fit ([7153d7b](https://github.com/maks-sredniawa/kozica/commit/7153d7b0ba5a253b0807c8c1383c179852870769))
+
 ## [0.28.0](https://github.com/maks-sredniawa/kozica/compare/v0.27.0...v0.28.0) (2026-12-01)
 
 
