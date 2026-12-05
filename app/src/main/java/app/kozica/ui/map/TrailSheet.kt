@@ -70,7 +70,11 @@ internal fun TrailSheet(
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.trail_close))
             }
         }
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(Spacing.tight),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             val metres = length(facts.metres, locale)
             Total(
                 stringResource(R.string.route_length),

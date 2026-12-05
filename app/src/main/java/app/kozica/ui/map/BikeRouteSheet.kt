@@ -99,8 +99,9 @@ internal fun BikeRouteSheet(
                 modifier = Modifier.padding(top = Spacing.hair),
             )
         }
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(Spacing.tight),
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.tight),
         ) {
             val metres = length(facts.metres, locale)

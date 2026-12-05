@@ -281,14 +281,22 @@ private fun Totals(
         verticalArrangement = Arrangement.spacedBy(Spacing.tight),
         modifier = Modifier.padding(top = Spacing.tight),
     ) {
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(Spacing.tight),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Total(stringResource(R.string.hike_distance), length(outing.metres, locale))
             if (climb != null) {
                 Total(stringResource(R.string.route_ascent), climbMetres(climb.ascent, fromGps, locale))
                 Total(stringResource(R.string.route_descent), climbMetres(climb.descent, fromGps, locale))
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.block), modifier = Modifier.fillMaxWidth()) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.block),
+            verticalArrangement = Arrangement.spacedBy(Spacing.tight),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Total(stringResource(R.string.hike_moving_time), outing.movingSeconds.seconds.short(locale))
             Total(
                 stringResource(R.string.hike_total_time),
