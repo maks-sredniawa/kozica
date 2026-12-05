@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.29.0](https://github.com/maks-sredniawa/kozica/compare/v0.28.1...v0.29.0) (2026-12-05)
+
+
+### Features
+
+* give the map room in landscape with a rail and a side pane ([ca7fb7e](https://github.com/maks-sredniawa/kozica/commit/ca7fb7e17906ae900331df68f1439969dc2288ef))
+
+
+### Bug Fixes
+
+* keep the map column's controls apart in the side pane ([b09f650](https://github.com/maks-sredniawa/kozica/commit/b09f650a84aaac083d9ce1fe6a41e4f43f34b3d5))
+* wrap the side pane's recording bar instead of ellipsising its measures ([18dbb4d](https://github.com/maks-sredniawa/kozica/commit/18dbb4da7279eaca5a78eaeec069893c4c32c96a))
+
 ## [0.28.1](https://github.com/maks-sredniawa/kozica/compare/v0.28.0...v0.28.1) (2026-12-05)
 
 
