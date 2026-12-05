@@ -125,9 +125,13 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       the relief. § 1's verdict 3, decided with the owner on 2026-11-01: the format stays, and the
       relief, the largest pack and sent whole every time, keeps whole metres instead of tenths, 86 MB
       instead of 257 MB with no visible change (ADR-0009's 2026-11-01 amendment).
-- [ ] **Keep the Route sheet's figures row whole at font scale 2.0.** At 360 dp and 2.0 the row breaks
-      ("Riding time" one character per line) and pushes Follow off the screen. Seen on `pixel-api37`
-      on 2026-12-01 during phase 7d's readings; older than 7d, which did not touch the sheet.
+- [x] **Keep the Route sheet's figures row whole at font scale 2.0.** At 360 dp and 2.0 the row broke
+      ("Riding time" one character per line) and pushed Follow off the screen. Seen on `pixel-api37`
+      on 2026-12-01 during phase 7d's readings; older than 7d, which did not touch the sheet. The figures
+      of the Route, Trail, Bike route and Outing sheets now wrap whole onto a second line. Read on
+      `pixel-api37` on 2026-12-05 at 360 dp and 2.0: the Route sheet puts the time on its own line in
+      Hiking and Cycling, with Follow one scroll down; the Bike route sheet puts "60.2 km · with gaps"
+      on its own line; the Trail and Outing sheets fit on one line each. At 1.0 the four figures share one line.
 - [ ] **Turn on the weekly CI run once the app is live on Play.** Add
       `schedule: [{cron: '47 1 * * 0'}]` under `on:` in `.github/workflows/ci.yml`. Until then
       edge-to-edge runs only from the Run workflow button. GitHub's schedule is best-effort, so a
