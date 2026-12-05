@@ -3,6 +3,7 @@ package app.kozica.ui.record
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -54,7 +55,8 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * Under every tab while an Outing records: what it has so far, and Pause, Resume, the camera and Stop; on a Ride,
  * once a Bike exists, its Bike chip (docs/phase-7c.md § 4). In full screen, [oneRow]: the distance and time beside the
- * buttons (docs/phase-6d.md § 5). [lowest] when nothing is below it, so it keeps clear of the system's navigation.
+ * buttons (docs/phase-6d.md § 5); with [wraps], in the side pane, the measures wrap and move above the buttons once
+ * they no longer fit beside them. [lowest] when nothing is below it, so it keeps clear of the system's navigation.
  */
 @Composable
 fun RecordingBar(
@@ -70,6 +72,7 @@ fun RecordingBar(
     onPickBike: (bikeId: String?) -> Unit = {},
     onOpenBikes: () -> Unit = {},
     oneRow: Boolean = false,
+    wraps: Boolean = false,
     lowest: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -97,6 +100,29 @@ fun RecordingBar(
         }
     val elapsed = (now - recording.startedAt.toEpochMilli()).coerceAtLeast(0).milliseconds
     val measures = "${distance(recording.metres, locale)} · ${elapsed.inWholeSeconds.seconds.short(locale)}"
+    val buttons: @Composable () -> Unit = {
+        if (recording.paused) {
+            FilledTonalIconButton(onClick = onResume) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.record_resume))
+            }
+        } else {
+            FilledTonalIconButton(onClick = onPause) {
+                Icon(
+                    painterResource(R.drawable.ic_pause),
+                    contentDescription = stringResource(R.string.record_pause),
+                )
+            }
+        }
+        FilledTonalIconButton(onClick = onTakePhoto) {
+            Icon(
+                painterResource(R.drawable.ic_photo_camera),
+                contentDescription = stringResource(R.string.hike_take_photo),
+            )
+        }
+        FilledTonalIconButton(onClick = onStop) {
+            Icon(painterResource(R.drawable.ic_stop), contentDescription = stringResource(R.string.record_stop))
+        }
+    }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Column(
             Modifier
@@ -105,67 +131,62 @@ fun RecordingBar(
         ) {
             if (recording.locationOff) WarningBanner(title = stringResource(R.string.record_location_off))
             if (!notificationsOn) WarningBanner(title = stringResource(R.string.record_no_notifications))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-            ) {
-                if (oneRow) {
-                    Text(
-                        measures,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+            if (oneRow && wraps) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(measures, style = MaterialTheme.typography.bodyMedium)
+                    // Weighted, so the buttons keep to the end whether they share the measures' line or take their own.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.End),
                         modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    Column(Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                        ) {
-                            Icon(
-                                painterResource(recording.mode.icon),
-                                contentDescription = null,
-                                modifier = Modifier.size(TITLE_ICON_SIZE),
-                            )
-                            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                        }
+                    ) { buttons() }
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                ) {
+                    if (oneRow) {
                         Text(
                             measures,
                             style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
                         )
-                        if (byHand != null) {
+                    } else {
+                        Column(Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                            ) {
+                                Icon(
+                                    painterResource(recording.mode.icon),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(TITLE_ICON_SIZE),
+                                )
+                                Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                            }
                             Text(
-                                stringResource(byHand),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                measures,
+                                style = MaterialTheme.typography.bodyMedium,
                             )
+                            if (byHand != null) {
+                                Text(
+                                    stringResource(byHand),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (recording.mode == Mode.CYCLING && bikes.isNotEmpty()) {
+                                BikeChip(bikes = bikes, bikeId = bikeId, onPick = onPickBike, onOpenBikes = onOpenBikes)
+                            }
                         }
-                        if (recording.mode == Mode.CYCLING && bikes.isNotEmpty()) {
-                            BikeChip(bikes = bikes, bikeId = bikeId, onPick = onPickBike, onOpenBikes = onOpenBikes)
-                        }
                     }
-                }
-                if (recording.paused) {
-                    FilledTonalIconButton(onClick = onResume) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.record_resume))
-                    }
-                } else {
-                    FilledTonalIconButton(onClick = onPause) {
-                        Icon(
-                            painterResource(R.drawable.ic_pause),
-                            contentDescription = stringResource(R.string.record_pause),
-                        )
-                    }
-                }
-                FilledTonalIconButton(onClick = onTakePhoto) {
-                    Icon(
-                        painterResource(R.drawable.ic_photo_camera),
-                        contentDescription = stringResource(R.string.hike_take_photo),
-                    )
-                }
-                FilledTonalIconButton(onClick = onStop) {
-                    Icon(painterResource(R.drawable.ic_stop), contentDescription = stringResource(R.string.record_stop))
+                    buttons()
                 }
             }
         }
