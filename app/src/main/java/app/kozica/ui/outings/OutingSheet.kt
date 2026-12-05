@@ -48,6 +48,7 @@ import app.kozica.ui.bikes.BikeChip
 import app.kozica.ui.common.GpxExport
 import app.kozica.ui.common.GpxFailureNotice
 import app.kozica.ui.common.either
+import app.kozica.ui.map.FiguresArrangement
 import app.kozica.ui.map.OutingUiState
 import app.kozica.ui.map.Profile
 import app.kozica.ui.map.RouteNameDialog
@@ -282,7 +283,7 @@ private fun Totals(
         modifier = Modifier.padding(top = Spacing.tight),
     ) {
         FlowRow(
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = FiguresArrangement,
             verticalArrangement = Arrangement.spacedBy(Spacing.tight),
             modifier = Modifier.fillMaxWidth(),
         ) {

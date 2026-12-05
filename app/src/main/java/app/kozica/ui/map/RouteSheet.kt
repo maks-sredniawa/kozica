@@ -479,7 +479,7 @@ private fun Totals(
     val time = shownTime(planned.seconds, planned.mode, pace, ridePace)
     val signposts = planned.minutes
     FlowRow(
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = FiguresArrangement,
         verticalArrangement = Arrangement.spacedBy(Spacing.tight),
         modifier = Modifier.fillMaxWidth(),
     ) {

@@ -100,7 +100,7 @@ internal fun BikeRouteSheet(
             )
         }
         FlowRow(
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = FiguresArrangement,
             verticalArrangement = Arrangement.spacedBy(Spacing.tight),
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.tight),
         ) {
