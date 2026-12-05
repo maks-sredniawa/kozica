@@ -227,6 +227,17 @@ internal fun foldsRouteSheet(
     gap: Int,
 ): Boolean = sheet > 0 && card > 0 && screen - sheet < above + card + below + gap
 
+/**
+ * docs/phase-6d.md § 6: in the side pane, the card leaves the map for the pane where the [map] column is shorter than
+ * the [card] below its row's top [gap], a [gap] and the bottom controls [below] it.
+ */
+internal fun pinsCardInPane(
+    map: Int,
+    card: Int,
+    below: Int,
+    gap: Int,
+): Boolean = map > 0 && card > 0 && map < gap + card + gap + below
+
 private val EVERY_MARKING = TrailColour.entries.flatMap { listOf(Marking(it), Marking(it, mtb = true)) }
 
 /** Every plate and stripe is as tall as this one. */

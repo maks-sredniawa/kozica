@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -820,10 +821,11 @@ fun MapScreen(
             state.route.following
                 ?.takeIf { state.voiceMutable }
                 ?.let { CardVoice(it.muted, viewModel::setVoiceMuted) }
+        val pinned = sidePane && cue != null && pinsCardInPane(mapHeight, cardWhole, controlsHeight, gap)
         val cardRow: @Composable () -> Unit = {
             Row(Modifier.padding(Spacing.tight)) {
                 Box(Modifier.weight(1f)) {
-                    cue?.let {
+                    cue?.takeUnless { pinned }?.let {
                         JunctionCard(
                             it,
                             state.route.mode,
@@ -991,18 +993,14 @@ fun MapScreen(
                             .onSizeChanged { controlsHeight = it.height }
                             .padding(Spacing.tight),
                 ) {
-                    FullScreenButton(
-                        fullScreen,
-                        onClick = { onFullScreen(!fullScreen) },
-                        modifier = Modifier.onGloballyPositioned { fullScreenTop = it.positionInRoot().y.toInt() },
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .onGloballyPositioned { recordRowTop = it.positionInRoot().y.toInt() },
-                    ) {
+                    val fullScreenButton: @Composable () -> Unit = {
+                        FullScreenButton(
+                            fullScreen,
+                            onClick = { onFullScreen(!fullScreen) },
+                            modifier = Modifier.onGloballyPositioned { fullScreenTop = it.positionInRoot().y.toInt() },
+                        )
+                    }
+                    val recordButton: @Composable () -> Unit = {
                         if (state.recording == null) {
                             val recordDescription = stringResource(state.mode.recordName)
                             FilledTonalButton(
@@ -1017,12 +1015,38 @@ fun MapScreen(
                                 Text(stringResource(R.string.record), Modifier.clearAndSetSemantics {})
                             }
                         }
-                        Spacer(Modifier.weight(1f))
+                    }
+                    val positionButton: @Composable () -> Unit = {
                         PositionButton(
                             mode = camera.mode,
                             approximateOnly = approximateOnly,
                             onClick = showPosition,
                         )
+                    }
+                    val recordRow =
+                        Modifier.fillMaxWidth().onGloballyPositioned {
+                            recordRowTop =
+                                it.positionInRoot().y.toInt()
+                        }
+                    if (sidePane) {
+                        // A short map column has no height for the full-screen button stacked above the rest.
+                        FlowRow(itemVerticalAlignment = Alignment.CenterVertically, modifier = recordRow) {
+                            recordButton()
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.End),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                fullScreenButton()
+                                positionButton()
+                            }
+                        }
+                    } else {
+                        fullScreenButton()
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = recordRow) {
+                            recordButton()
+                            Spacer(Modifier.weight(1f))
+                            positionButton()
+                        }
                     }
                     OsmCredit(state.osmDate, relief = state.reliefShown)
                 }
@@ -1140,6 +1164,17 @@ fun MapScreen(
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                         val paneHeight = maxHeight
                         Column(Modifier.fillMaxSize()) {
+                            if (!typing && pinned && cue != null) {
+                                JunctionCard(
+                                    cue,
+                                    state.route.mode,
+                                    mapHeight,
+                                    with(density) { paneHeight.roundToPx() },
+                                    Modifier.padding(Spacing.tight),
+                                    voice = cardVoice,
+                                    spoken = state.voiceSpeaks,
+                                )
+                            }
                             // Capped, so a large font's banners still leave the sheet a scrollable strip.
                             if (!typing) {
                                 Column(

@@ -159,4 +159,16 @@ class JunctionCardTest {
         assertFalse(foldsRouteSheet(screen = 1400, sheet = 700, above = 1000, card = 0, below = 300, gap = 8))
         assertFalse(foldsRouteSheet(screen = 1400, sheet = 0, above = 1000, card = 230, below = 300, gap = 8))
     }
+
+    @Test
+    fun `the card leaves the map for the pane where the map column is shorter than the card and the controls`() {
+        assertTrue(pinsCardInPane(map = 745, card = 280, below = 450, gap = 21))
+        assertFalse(pinsCardInPane(map = 745, card = 280, below = 400, gap = 21))
+    }
+
+    @Test
+    fun `the card stays on the map without a card, or before the map is measured`() {
+        assertFalse(pinsCardInPane(map = 745, card = 0, below = 450, gap = 21))
+        assertFalse(pinsCardInPane(map = 0, card = 280, below = 450, gap = 21))
+    }
 }
