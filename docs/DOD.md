@@ -163,7 +163,10 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [x] **Read the screen kept on** (R1, checkpoint A) on an emulator with `dumpsys window`: on while
       Following and Recording in Cycling, off in Hiking, after Stop and with the switch off. Passed
       2026-11-30 on `pixel-api37`: [`phase-7d.md`](phase-7d.md) R1.
-- [ ] **Read Junctions on replayed Routes** (R2) and set § 3's thresholds by them.
+- [x] **Read Junctions on replayed Routes** (R2) and set § 3's thresholds by them. Read 2026-11-30;
+      the bends over 45° with no card were checked against the network on 2026-12-05: degree-2 nodes
+      or a point within one way, so no card is right. The thresholds stay until R6, which decides
+      them: [`phase-7d.md`](phase-7d.md) R2.
 - [ ] **Read the voice offline on the test phone** (R3) with its offline Polish voice: airplane mode,
       each sentence in Polish, music heard ducked. Every sentence of § 4 passed on `pixel-api37` in
       English on 2026-12-01: [`phase-7d.md`](phase-7d.md) R3.
@@ -175,12 +178,12 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       `pixel-api37`, its overlap with the Record button fixed. On 2026-12-01 at checkpoint D, at 360 dp
       and font scale 2.0 with Record's row higher on the screen, the compact card overlapped Record again
       by 4 px: owed in *Fix the compact card* below, [`phase-7d.md`](phase-7d.md) R9.
-- [ ] **Read the rest of R9 with TalkBack running**: the live region with the voice muted, off and
-      unavailable, the traversal order, the mute switch reachable on its own as "Mute voice directions"
-      with its on/off state and its icon in light and dark, a black marking in the dark theme. The
-      compact card with its mute cap at 360 dp and font scale 2.0 cleared Record at checkpoint B on
-      2026-12-01, but not at checkpoint D the same day with Record's row higher: *Fix the compact card*
-      below, [`phase-7d.md`](phase-7d.md) R9.
+- [ ] **Hear the rest of R9 with TalkBack on a phone**: the card's sentence spoken as one node and the
+      swipe order (sentence, then the mute switch), and a black-marked Junction in the dark theme.
+      On `pixel-api36` on 2026-12-05 the live region passed muted, off and unavailable (only the
+      Junction's change is announced), and the mute switch read "Off, Mute voice directions, Switch",
+      its icon readable in light and dark; TalkBack there ignored injected swipes, so the sentence and
+      the order were read only from the tree: [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
       phone with autostart read first; battery per hour at 2 s fixes. The emulator half passed on
       2026-12-01 (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes, the Track's
