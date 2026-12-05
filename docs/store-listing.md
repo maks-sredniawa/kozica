@@ -636,3 +636,16 @@ With very large text on a narrow phone, the junction card no longer covers the R
 Przy bardzo dużym tekście na wąskim telefonie karta skrzyżowania nie zasłania już przycisku Nagraj ani podpisu mapy i pokazuje kolor szlaku bez przewijania: gdy prowadzi cię trasa, a karta by się nie zmieściła, panel trasy zwija się do jednego wiersza. Stuknij wiersz, żeby go rozwinąć; uchwyt zwija go z powrotem. Przycisk Zakończ na tym panelu nie łamie się już na dwa wiersze.
 ```
 
+### 0.29.0 — the map sideways
+
+**English** — 398/500:
+
+```
+Turn your phone sideways and the map keeps most of the screen: the tabs move to a rail on the left, and the search, the banners, the Route's panel and the recording controls move to a panel on the right. While you follow a Route and record, the junction card, the "You've left the Route" banner and the map's credit are no longer cut off. Full screen hides the rail and the search; the panel stays.
+```
+
+**Polish** — 351/500:
+
+```
+Obróć telefon poziomo, a mapa zajmie większość ekranu: zakładki przechodzą na pasek po lewej, a wyszukiwanie, komunikaty, panel trasy i przyciski nagrywania na panel po prawej. Gdy prowadzi cię trasa i nagrywasz, karta skrzyżowania, komunikat „Jesteś poza trasą” i podpis mapy nie są już ucinane. Pełny ekran chowa pasek i wyszukiwanie; panel zostaje.
+```

@@ -196,6 +196,31 @@ Decided while building it (2026-11-29), where the above is silent:
   does not.
 - **Entering full screen closes the keyboard**, since the search field it belonged to is gone.
 
+## 6. Landscape
+
+Decided by the owner on 2026-12-05 after a design review. In landscape, Recording and Following, the
+stack left the map a strip of about 110 dp: the Junction card clipped, the off-Route banner never
+shown, the full-screen button under Settings, no room for the credit. The orientation stays unlocked.
+
+- **The rule:** `usesSidePane` in `Navigation.kt`, from the window's size, not Home's box (the
+  keyboard shrinks that): under 480 dp tall and at least 600 dp wide. A short, narrow split-screen
+  window keeps the stack. `SidePaneTest`.
+- **The tabs** become a `NavigationRail` at the start, on Routes and Outings too.
+- **The map keeps** the Junction card at the top start (its compact and tall rule unchanged), Safety,
+  the full-screen and position buttons, Record when not recording, and the credit. The map gets
+  narrower; nothing covers it.
+- **A pane at the end**, 340 dp or 45% of Home's width, whichever is less, so a 640 dp window still
+  fits the card beside Safety. Top to bottom: the off-Route banner, the location banners, the
+  download progress, pinned and capped at two thirds of the pane; then the search row with Settings,
+  the Mode switch, the search's results, a searched place, and whichever sheet is shown, scrolling
+  together, the search row giving way before a sheet's own content scrolls; the recording bar, one
+  row, at the bottom. While the keyboard is up the pane holds only the search row and its results.
+- **The Route sheet never folds** here (`foldsRouteSheet` is not asked); the pane has the room.
+- **Full screen** hides the rail and the search row and folds the Route sheet to its one line; the
+  pane stays.
+- **Elsewhere at that size** the recording bar is one row at the bottom, beside the rail.
+- Portrait is unchanged.
+
 ---
 
 ## Tests
@@ -240,6 +265,8 @@ provider the map and the recorder both read. A real walk decides the thresholds 
 | R3 | Back to the foreground while Recording, the camera jumps to the user | `adb shell input keyevent KEYCODE_HOME`, then the app's launcher intent | **Pass**, the same two emulators: a pan, Home, 6–7 m of fixes in the background (the recording took them), the launcher intent 7–8 s after the pan: the camera is on the user within a second, in course-up, under both 15 s and 25 m, so not the return. On pixel-api37 the dot's direction cone was missing for three fixes after it, as if the Course were dropped on resume: a follow-up, not this reading's. 2026-12-05, `pixel-api37`, `-gpu host`, Recording a Hike in Szczyrk: twelve fixes 3 m north 2 s apart, Home, five fixes of 1.4 m over 11 s, the launcher intent, five fixes of 3 m. `main` at `90ac549`: the cone in the foreground, none at the return or any of the five fixes. With the fix: the cone at the return and at every fix after |
 | R4 | On a real hike: course-up turns at corners and not on a straight path; the pocket case | the owner's phone, a recorded Hike | |
 | R5 | Full screen (B) | screenshots in Hiking, Following and Recording | 2026-11-29, `pixel-api37` (API 37, headless), Hiking. Home loses the tabs, the search row, Settings and the Mode switch; Safety stays alone at the top end, the full-screen button above the position button, the credit and the download banner stay. A planned Route folds to "0.9 km · ↑ 65 m · ↓ 1 m · 25 min"; Followed, to "Next: Boczań · 0.9 km · ↑ 63 m · 25 min"; Recording over it, one row "0 m · 4 sec" with pause, photo and stop. The line, the button and Back each leave it; Back from Safety returns to full screen, where Safety showed the whole recording bar. At 360 dp and font scale 1.3 the line ellipsises. That reading found the recording bar under the gesture handle wherever no tab bar is below it, Safety included before this phase: it now pads for the navigation bar there |
+
+| R6 | Landscape (§ 6) | the debug Route receiver from Szczyrk, Follow, Record, `adb emu geo fix` off the Route; `user_rotation 1`; font scale 1.0, 1.3, 2.0; `wm size 945x1680` | **Pass**, 2026-12-05, `pixel-api37`, `-gpu host` with a window, Hiking and Cycling. At 800 × 360 dp the map is 450 × 335 dp beside an 80 dp rail and a 340 dp pane: the card whole at the top start, the off-Route banner whole at the pane's top, the credit, the full-screen and position buttons clear of each other; the Route sheet, a tapped Trail's sheet, a Ride's sheet and the closed-Route bar in the pane, scrolled to with the search row giving way first; the recording bar one row at the bottom; the rail opens Routes and Outings, each with the one-row recording bar at the bottom. Full screen hides the rail and the search row and leaves the Route's one line. At 1.3 the banner stays whole; at 2.0 its action shows and its last padding scrolls, and the recording bar's time ellipsises. At 640 × 360 dp the card stays whole beside Safety and the recording bar's distance ellipsises. Portrait: every node's bounds identical to `main`'s in the same state |
 
 R1–R3 were not taken with checkpoint A's pull request (2026-11-29): the owner's phone joined adb over
 wireless debugging while `pixel-api37` was booting, and device work stopped there by rule. They stay
