@@ -478,7 +478,11 @@ private fun Totals(
 ) {
     val time = shownTime(planned.seconds, planned.mode, pace, ridePace)
     val signposts = planned.minutes
-    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+    FlowRow(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(Spacing.tight),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Total(stringResource(R.string.route_length), length(planned.metres, locale))
         Total(stringResource(R.string.route_ascent), wholeMetres(planned.ascent, locale))
         Total(stringResource(R.string.route_descent), wholeMetres(planned.descent, locale))
