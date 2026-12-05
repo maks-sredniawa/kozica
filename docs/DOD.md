@@ -145,11 +145,13 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       keeps up north up; course-up turns at a 90° corner and holds at a stop; a pan lets go and the
       camera comes back after 15 s and 25 m, not before; back from the home screen it jumps to the user.
       2026-11-29 on `pixel-api37` and `pixel-api36`: [`phase-6d.md`](phase-6d.md) R1–R3.
-- [ ] **Keep the dot's cone across a return to the foreground while Recording**
+- [x] **Keep the dot's cone across a return to the foreground while Recording**
       ([`phase-6d.md`](phase-6d.md) R3): on `pixel-api37` the direction cone was missing for three
       fixes after the resume while the user was still moving, against § 3 (shown whenever the last
       20 m took under 60 s). Find why the Course, or the moving state, is dropped when the app comes
       back to the foreground mid-Recording, and fix it.
+      2026-12-05: the map's fixes started over with its subscription; the Track's last minute now fills
+      the gap (§ 2). On `pixel-api37` the cone shows from the return on: [`phase-6d.md`](phase-6d.md) R3.
 - [ ] **Read course-up and the pocket on a real hike** (R4): the map turns at corners and not on a
       straight path, and taking the phone out of the pocket shows the user. If it turns on wobble or
       too late at switchbacks, move the 20 m or the 15° in `ui/map/Course.kt`, nothing else.
