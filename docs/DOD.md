@@ -128,10 +128,12 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [x] **Keep the Route sheet's figures row whole at font scale 2.0.** At 360 dp and 2.0 the row broke
       ("Riding time" one character per line) and pushed Follow off the screen. Seen on `pixel-api37`
       on 2026-12-01 during phase 7d's readings; older than 7d, which did not touch the sheet. The figures
-      of the Route, Trail, Bike route and Outing sheets now wrap whole onto a second line. Read on
-      `pixel-api37` on 2026-12-05 at 360 dp and 2.0: the Route sheet puts the time on its own line in
-      Hiking and Cycling, with Follow one scroll down; the Bike route sheet puts "60.2 km · with gaps"
-      on its own line; the Trail and Outing sheets fit on one line each. At 1.0 the four figures share one line.
+      of the Route, Trail, Bike route and Outing sheets now wrap whole onto a second line, keeping at least
+      12 dp between figures. Read on `pixel-api37` on 2026-12-05 at 360 dp: at 2.0 the Cycling Route's
+      figures sit two by two, the walking time on a line of its own in Hiking, Follow one scroll down;
+      the Bike route sheet puts "60.2 km · with gaps" on its own line, the Trail and Outing sheets fit
+      one line. At 1.0 the four figures share one line, 17 dp apart; at 1.3 in Polish the time wraps
+      and "Długość", "Podejścia" and "Zejścia" stand apart.
 - [ ] **Turn on the weekly CI run once the app is live on Play.** Add
       `schedule: [{cron: '47 1 * * 0'}]` under `on:` in `.github/workflows/ci.yml`. Until then
       edge-to-edge runs only from the Run workflow button. GitHub's schedule is best-effort, so a
