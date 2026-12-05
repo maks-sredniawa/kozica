@@ -1,5 +1,6 @@
 package app.kozica.ui.map
 
+import app.kozica.data.hikes.Track
 import app.kozica.data.routes.Router
 import kotlin.math.PI
 import kotlin.math.abs
@@ -23,10 +24,12 @@ data class Course(
 /**
  * The fixes with [fix] added that [courseOf] needs, now and at the next fix: the newest one at least [COURSE_METRES]
  * from it and those of the last [MOVING_MILLIS], so standing still keeps the last Course (docs/phase-6d.md § 2) and
- * the list stays bounded. A gap longer than [MOVING_MILLIS] starts it over, so an old last-known fix never counts.
+ * the list stays bounded. A gap longer than [MOVING_MILLIS] starts it over, so an old last-known fix never counts,
+ * and a fix no newer than the last, such as the last-known one handed again when the reader restarts, is left out.
  */
 fun List<CourseFix>.withFix(fix: CourseFix): List<CourseFix> {
     val previous = lastOrNull()
+    if (previous != null && fix.atMillis <= previous.atMillis) return this
     if (previous != null && fix.atMillis - previous.atMillis > MOVING_MILLIS) return listOf(fix)
     val fixes = this + fix
     val anchor = anchorIndex(fixes)
@@ -37,6 +40,29 @@ fun List<CourseFix>.withFix(fix: CourseFix): List<CourseFix> {
     } else {
         listOf(fixes[anchor]) + fixes.subList(recent, fixes.size)
     }
+}
+
+/**
+ * [courseOf] with the points of [track]'s last stretch from the minute before [fixes] in front of them: the map's own
+ * fixes start over each time it comes back to the foreground, and the Track holds what it did not see meanwhile.
+ * [offsetMillis] takes a point's wall-clock time to the fixes' monotonic one.
+ */
+fun courseOf(
+    fixes: List<CourseFix>,
+    track: Track,
+    offsetMillis: Long,
+): Course? {
+    val first = fixes.firstOrNull() ?: return null
+    val since = fixes.last().atMillis - MOVING_MILLIS
+    val recorded =
+        track
+            .lastOrNull()
+            .orEmpty()
+            .takeLastWhile { it.timeMillis + offsetMillis >= since }
+            .map { CourseFix(it.latitude, it.longitude, it.timeMillis + offsetMillis) }
+            .filter { it.atMillis < first.atMillis }
+    if (recorded.isEmpty()) return courseOf(fixes)
+    return courseOf((recorded + fixes).fold(emptyList<CourseFix>()) { kept, fix -> kept.withFix(fix) })
 }
 
 /** The bearing from the newest fix at least [COURSE_METRES] back to the newest, or null before the user has gone that far. */
