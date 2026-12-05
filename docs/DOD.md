@@ -204,7 +204,8 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [x] **Read whether a display size or density change freezes the app on a real phone** while Recording
       and Following. On the emulator, changing the density froze it (an ANR in MapLibre's surface resize).
       The owner's phone did not freeze on 2026-12-05: density 400, 560 and back, and a size change and
-      back, each redrawn with no ANR, so the freeze is the emulator's: [`phase-7d.md`](phase-7d.md) R9.
+      back, each redrawn with no ANR, so the emulator's freeze did not reproduce on the owner's phone
+      (API 36); its cause is unknown: [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the card on a real hike** (R8): Junctions where the signposts are, colours right.
 
 ## Standing checks that never close
