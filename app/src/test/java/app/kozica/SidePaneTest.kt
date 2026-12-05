@@ -27,6 +27,10 @@ class SidePaneTest {
     @Test
     fun `a wide window tall enough for the stack keeps it`() {
         assertFalse(usesSidePane(width = 840.dp, height = 480.dp))
+    }
+
+    @Test
+    fun `the pane starts at 600 dp wide and below 480 dp tall`() {
         assertTrue(usesSidePane(width = 600.dp, height = 479.dp))
     }
 }
