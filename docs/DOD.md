@@ -201,9 +201,10 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [x] **Keep the card after Stop while "You've left the Route" shows.** Found 2026-12-01 gone until the
       next fix. Read again 2026-12-02: Stop keeps the card; a leg back with no Junctions empties it, as § 2
       says, and the owner kept that: [`phase-7d.md`](phase-7d.md) R5.
-- [ ] **Read whether a display size or density change freezes the app on a real phone** while Recording
-      and Following. On the emulator, changing the density froze it (an ANR in MapLibre's surface resize);
-      the relaunch offered "Resume recording" and Following resumed: [`phase-7d.md`](phase-7d.md) R9.
+- [x] **Read whether a display size or density change freezes the app on a real phone** while Recording
+      and Following. On the emulator, changing the density froze it (an ANR in MapLibre's surface resize).
+      The owner's phone did not freeze on 2026-12-05: density 400, 560 and back, and a size change and
+      back, each redrawn with no ANR, so the freeze is the emulator's: [`phase-7d.md`](phase-7d.md) R9.
 - [ ] **Read the card on a real hike** (R8): Junctions where the signposts are, colours right.
 
 ## Standing checks that never close
