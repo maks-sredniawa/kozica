@@ -157,6 +157,10 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       too late at switchbacks, move the 20 m or the 15° in `ui/map/Course.kt`, nothing else.
 - [x] **Read full screen** (R5, checkpoint B) in Hiking, Following and Recording, with Back leaving it.
       2026-11-29 on `pixel-api37`: [`phase-6d.md`](phase-6d.md) R5.
+- [x] **Give the map room in landscape** ([`phase-6d.md`](phase-6d.md) § 6): a rail for the tabs and
+      a pane beside the map for the banners, the search, the sheets and the recording bar, from the
+      window's size; portrait unchanged. Read 2026-12-05 on `pixel-api37` in Hiking and Cycling at
+      font scale 1.0, 1.3 and 2.0 and at 640 × 360 dp: [`phase-6d.md`](phase-6d.md) R6.
 
 ## Phase 7d — following a ride
 
