@@ -22,14 +22,17 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -38,7 +41,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -68,9 +73,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -150,7 +159,10 @@ import kotlin.math.abs
 import kotlin.math.min
 import kotlin.time.Duration.Companion.seconds
 
-/** Home: the map, drawn by MapLibre from the Regions on the phone (docs/phase-2.md § 2). */
+/**
+ * Home: the map, drawn by MapLibre from the Regions on the phone (docs/phase-2.md § 2). [sidePane] moves
+ * everything but the map's own controls into a pane beside it (docs/phase-6d.md § 6).
+ */
 @Composable
 fun MapScreen(
     onRecord: (Mode) -> Unit,
@@ -160,6 +172,8 @@ fun MapScreen(
     onOpenBikes: () -> Unit = {},
     fullScreen: Boolean = false,
     onFullScreen: (Boolean) -> Unit = {},
+    sidePane: Boolean = false,
+    recordingBar: @Composable () -> Unit = {},
     viewModel: MapViewModel = viewModel(factory = MapViewModel.Factory, extras = appViewModelExtras()),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -786,8 +800,10 @@ fun MapScreen(
     BoxWithConstraints(modifier.fillMaxSize()) {
         // A share of the height rather than a fixed one, so landscape and a large font still leave the map.
         val sheetHeight = maxHeight / 2
+        val paneWidth = minOf(SIDE_PANE_WIDTH, maxWidth * SIDE_PANE_SHARE)
         val folds =
-            !fullScreen &&
+            !sidePane &&
+                !fullScreen &&
                 state.cue != null &&
                 foldsRouteSheet(
                     screen = constraints.maxHeight,
@@ -799,11 +815,141 @@ fun MapScreen(
                 )
         // The banners and results stack under the card, so its room ends above them.
         val belowCard = (overlayHeight - rowsHeight).coerceAtLeast(0)
-        Column(Modifier.fillMaxSize()) {
+        val cue = state.cue
+        val cardVoice =
+            state.route.following
+                ?.takeIf { state.voiceMutable }
+                ?.let { CardVoice(it.muted, viewModel::setVoiceMuted) }
+        val cardRow: @Composable () -> Unit = {
+            Row(Modifier.padding(Spacing.tight)) {
+                Box(Modifier.weight(1f)) {
+                    cue?.let {
+                        JunctionCard(
+                            it,
+                            state.route.mode,
+                            mapHeight,
+                            aboveControls - gap - belowCard,
+                            voice = cardVoice,
+                            spoken = state.voiceSpeaks,
+                            onWhole = { cardWhole = it },
+                        )
+                    }
+                }
+                SafetyButton(onOpenSafety)
+            }
+        }
+        val searchRow: @Composable () -> Unit = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .onSizeChanged { searchRowHeight = it.height }
+                        .padding(Spacing.tight),
+            ) {
+                SearchField(
+                    text = searchText,
+                    available = state.search.available,
+                    onText = {
+                        searchText = it
+                        viewModel.search(it)
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                if (!sidePane) SafetyButton(onOpenSafety)
+                FilledTonalIconButton(onClick = onOpenSettings) {
+                    Icon(
+                        Icons.Filled.Settings,
+                        contentDescription = stringResource(R.string.settings_title),
+                    )
+                }
+            }
+        }
+        val modeSwitch: @Composable () -> Unit = {
+            if (!fullScreen && searchText.isBlank() && state.route.following == null) {
+                ModeSwitch(
+                    mode = state.mode,
+                    filter = state.bikeRouteFilter,
+                    onMode = viewModel::setMode,
+                    onFilter = viewModel::setBikeRouteFilter,
+                    modifier = Modifier.padding(horizontal = Spacing.tight),
+                )
+            }
+        }
+        val searchFoundAny = state.search.results.isNotEmpty() || state.search.otherModeMatches > 0
+        val searchShown = !fullScreen && searchText.isNotBlank() && searchFoundAny
+        val searchResults: @Composable (Modifier) -> Unit = { resultsModifier ->
+            // A new Mode's results start at their best match, not at the old list's scroll.
+            key(state.mode) {
+                SearchResults(
+                    results = state.search.results,
+                    onPick = {
+                        searchText = ""
+                        focus.clearFocus()
+                        viewModel.pick(it)
+                    },
+                    modifier = resultsModifier.padding(horizontal = Spacing.tight),
+                    last = {
+                        OtherModeHint(
+                            mode = state.mode.other,
+                            matches = state.search.otherModeMatches,
+                            onSwitch = { viewModel.setMode(state.mode.other) },
+                        )
+                    },
+                )
+            }
+        }
+        val offeredPlace: @Composable () -> Unit = {
+            offered?.let {
+                OfferedPlace(
+                    place = it,
+                    first = state.route.points.isEmpty(),
+                    onAdd = viewModel::addOffered,
+                    modifier = Modifier.padding(horizontal = Spacing.tight),
+                )
+            }
+        }
+        val progressLine: @Composable (Modifier) -> Unit = { lineModifier ->
+            state.progress?.let {
+                ProgressLine(
+                    progress = it,
+                    onRetry = viewModel::retry,
+                    onConfirm = { viewModel.confirm(confirmation) },
+                    modifier = lineModifier.padding(horizontal = Spacing.base),
+                )
+            }
+        }
+        val locationBanners: @Composable () -> Unit = {
+            LocationBanner(
+                read = state.location,
+                age = age,
+                preciseRefused = preciseRefused,
+                onAllowPrecise = {
+                    askingForPrecise = true
+                    ask.launch(LOCATION_PERMISSIONS)
+                },
+            )
+            if (positionOutside) WarningBanner(title = stringResource(R.string.map_position_outside))
+        }
+        val leavingBanner: @Composable () -> Unit = {
+            state.route.following
+                ?.leaving
+                ?.takeIf { it.shown }
+                ?.let { leaving ->
+                    WarningBanner(
+                        title =
+                            stringResource(
+                                R.string.following_left,
+                                distance(leaving.metres, LocalConfiguration.current.locales[0]),
+                            ),
+                        actionLabel = stringResource(R.string.following_back),
+                        onAct = { viewModel.backToRoute(state.fix?.toFollowFix()) },
+                    )
+                }
+        }
+        val mapArea: @Composable (Modifier, @Composable ColumnScope.() -> Unit) -> Unit = { areaModifier, overlay ->
             Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
+                areaModifier
                     .onSizeChanged { mapHeight = it.height }
                     .onGloballyPositioned { mapTop = it.positionInRoot().y.toInt() },
             ) {
@@ -815,142 +961,8 @@ fun MapScreen(
                         .fillMaxWidth()
                         .zIndex(1f)
                         .onSizeChanged { overlayHeight = it.height },
-                ) {
-                    Column(Modifier.fillMaxWidth().onSizeChanged { rowsHeight = it.height }) {
-                        val cue = state.cue
-                        val cardVoice =
-                            state.route.following
-                                ?.takeIf { state.voiceMutable }
-                                ?.let { CardVoice(it.muted, viewModel::setVoiceMuted) }
-                        if (fullScreen) {
-                            Row(Modifier.padding(Spacing.tight)) {
-                                Box(Modifier.weight(1f)) {
-                                    cue?.let {
-                                        JunctionCard(
-                                            it,
-                                            state.route.mode,
-                                            mapHeight,
-                                            aboveControls - gap - belowCard,
-                                            voice = cardVoice,
-                                            spoken = state.voiceSpeaks,
-                                            onWhole = { cardWhole = it },
-                                        )
-                                    }
-                                }
-                                SafetyButton(onOpenSafety)
-                            }
-                        } else {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier =
-                                    Modifier
-                                        .onSizeChanged { searchRowHeight = it.height }
-                                        .padding(Spacing.tight),
-                            ) {
-                                SearchField(
-                                    text = searchText,
-                                    available = state.search.available,
-                                    onText = {
-                                        searchText = it
-                                        viewModel.search(it)
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                SafetyButton(onOpenSafety)
-                                FilledTonalIconButton(onClick = onOpenSettings) {
-                                    Icon(
-                                        Icons.Filled.Settings,
-                                        contentDescription = stringResource(R.string.settings_title),
-                                    )
-                                }
-                            }
-                        }
-                        if (!fullScreen && cue != null) {
-                            JunctionCard(
-                                cue,
-                                state.route.mode,
-                                mapHeight - searchRowHeight,
-                                aboveControls - searchRowHeight - belowCard,
-                                Modifier.padding(horizontal = Spacing.tight),
-                                voice = cardVoice,
-                                spoken = state.voiceSpeaks,
-                                onWhole = { cardWhole = it },
-                            )
-                        }
-                        if (!fullScreen && searchText.isBlank() && state.route.following == null) {
-                            ModeSwitch(
-                                mode = state.mode,
-                                filter = state.bikeRouteFilter,
-                                onMode = viewModel::setMode,
-                                onFilter = viewModel::setBikeRouteFilter,
-                                modifier = Modifier.padding(horizontal = Spacing.tight),
-                            )
-                        }
-                    }
-                    val searchFoundAny = state.search.results.isNotEmpty() || state.search.otherModeMatches > 0
-                    if (!fullScreen && searchText.isNotBlank() && searchFoundAny) {
-                        // A new Mode's results start at their best match, not at the old list's scroll.
-                        key(state.mode) {
-                            SearchResults(
-                                results = state.search.results,
-                                onPick = {
-                                    searchText = ""
-                                    focus.clearFocus()
-                                    viewModel.pick(it)
-                                },
-                                modifier = Modifier.padding(horizontal = Spacing.tight),
-                                last = {
-                                    OtherModeHint(
-                                        mode = state.mode.other,
-                                        matches = state.search.otherModeMatches,
-                                        onSwitch = { viewModel.setMode(state.mode.other) },
-                                    )
-                                },
-                            )
-                        }
-                    }
-                    offered?.let {
-                        OfferedPlace(
-                            place = it,
-                            first = state.route.points.isEmpty(),
-                            onAdd = viewModel::addOffered,
-                            modifier = Modifier.padding(horizontal = Spacing.tight),
-                        )
-                    }
-                    state.progress?.let {
-                        ProgressLine(
-                            progress = it,
-                            onRetry = viewModel::retry,
-                            onConfirm = { viewModel.confirm(confirmation) },
-                            modifier = Modifier.align(Alignment.CenterHorizontally).padding(horizontal = Spacing.base),
-                        )
-                    }
-                    LocationBanner(
-                        read = state.location,
-                        age = age,
-                        preciseRefused = preciseRefused,
-                        onAllowPrecise = {
-                            askingForPrecise = true
-                            ask.launch(LOCATION_PERMISSIONS)
-                        },
-                    )
-                    if (positionOutside) WarningBanner(title = stringResource(R.string.map_position_outside))
-                    state.route.following
-                        ?.leaving
-                        ?.takeIf { it.shown }
-                        ?.let { leaving ->
-                            WarningBanner(
-                                title =
-                                    stringResource(
-                                        R.string.following_left,
-                                        distance(leaving.metres, LocalConfiguration.current.locales[0]),
-                                    ),
-                                actionLabel = stringResource(R.string.following_back),
-                                onAct = { viewModel.backToRoute(state.fix?.toFollowFix()) },
-                            )
-                        }
-                }
+                    content = overlay,
+                )
                 if (!mapBearing.isNorth()) {
                     Compass(
                         bearing = mapBearing,
@@ -1015,17 +1027,19 @@ fun MapScreen(
                     OsmCredit(state.osmDate, relief = state.reliefShown)
                 }
             }
-            val trailWords = rememberTrailWords()
-            val bikeRouteWords = rememberBikeRouteWords()
-            val shownBikeRoute = state.bikeRoute.shown
-            val shownTrail = state.trail.shown
+        }
+        val trailWords = rememberTrailWords()
+        val bikeRouteWords = rememberBikeRouteWords()
+        val shownBikeRoute = state.bikeRoute.shown
+        val shownTrail = state.trail.shown
+        val sheet: @Composable (Modifier) -> Unit = { sheetModifier ->
             if (state.bikeRoute.choices.isNotEmpty()) {
                 BikeRouteChooser(
                     choices = state.bikeRoute.choices,
                     words = bikeRouteWords,
                     onPick = viewModel::chooseBikeRoute,
                     onDismiss = viewModel::dismissBikeRouteChoices,
-                    modifier = Modifier.heightIn(max = sheetHeight),
+                    modifier = sheetModifier,
                 )
             } else if (shownBikeRoute != null) {
                 BikeRouteSheet(
@@ -1039,7 +1053,7 @@ fun MapScreen(
                     gpx = gpx,
                     onExportGpx = viewModel::exportBikeRouteGpx,
                     onDismissGpxFailure = viewModel::dismissGpxFailure,
-                    modifier = Modifier.heightIn(max = sheetHeight),
+                    modifier = sheetModifier,
                 )
             } else if (state.trail.choices.isNotEmpty()) {
                 TrailChooser(
@@ -1047,7 +1061,7 @@ fun MapScreen(
                     words = trailWords,
                     onPick = viewModel::chooseTrail,
                     onDismiss = viewModel::dismissTrailChoices,
-                    modifier = Modifier.heightIn(max = sheetHeight),
+                    modifier = sheetModifier,
                 )
             } else if (shownTrail != null) {
                 TrailSheet(
@@ -1061,7 +1075,7 @@ fun MapScreen(
                     gpx = gpx,
                     onExportGpx = viewModel::exportTrailGpx,
                     onDismissGpxFailure = viewModel::dismissGpxFailure,
-                    modifier = Modifier.heightIn(max = sheetHeight),
+                    modifier = sheetModifier,
                 )
             } else if (outing != null) {
                 OutingSheet(
@@ -1082,7 +1096,7 @@ fun MapScreen(
                     gpx = gpx,
                     onExportGpx = viewModel::exportOutingGpx,
                     onDismissGpxFailure = viewModel::dismissGpxFailure,
-                    modifier = Modifier.heightIn(max = sheetHeight),
+                    modifier = sheetModifier,
                     onPickBike = viewModel::setOutingBike,
                     onSetMode = viewModel::setOutingMode,
                     onOpenBikes = onOpenBikes,
@@ -1104,7 +1118,7 @@ fun MapScreen(
                     onStopFollowing = viewModel::stopFollowing,
                     onFindMe = { viewModel.findMeOnRoute(state.fix?.toFollowFix()) },
                     onDismissNote = viewModel::dismissFollowingNote,
-                    modifier = Modifier.heightIn(max = sheetHeight),
+                    modifier = sheetModifier,
                     onExpanded = { routeSheetExpanded = it },
                     fullScreen = fullScreen,
                     onLeaveFullScreen = { onFullScreen(false) },
@@ -1115,8 +1129,92 @@ fun MapScreen(
                 ClosedRouteBar(onUndo = viewModel::undoCloseRoute)
             }
         }
+        if (sidePane) {
+            // The keyboard leaves the pane a strip, which the search row needs whole.
+            val typing = keyboard.getBottom(density) > 0
+            Row(Modifier.fillMaxSize()) {
+                mapArea(Modifier.weight(1f).fillMaxHeight()) {
+                    Column(Modifier.fillMaxWidth().onSizeChanged { rowsHeight = it.height }) { cardRow() }
+                }
+                Column(Modifier.width(paneWidth).fillMaxHeight()) {
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                        val paneHeight = maxHeight
+                        Column(Modifier.fillMaxSize()) {
+                            // Capped, so a large font's banners still leave the sheet a scrollable strip.
+                            if (!typing) {
+                                Column(
+                                    Modifier.heightIn(max = paneHeight * 2 / 3).verticalScroll(rememberScrollState()),
+                                ) {
+                                    leavingBanner()
+                                    locationBanners()
+                                    progressLine(Modifier.align(Alignment.CenterHorizontally))
+                                }
+                            }
+                            BoxWithConstraints(Modifier.weight(1f)) {
+                                val shown = maxHeight
+                                val scroll = rememberScrollState()
+                                Column(
+                                    Modifier
+                                        .fillMaxSize()
+                                        .nestedScroll(rememberScrollsFirst(scroll))
+                                        .verticalScroll(scroll),
+                                ) {
+                                    if (!fullScreen) {
+                                        searchRow()
+                                        modeSwitch()
+                                    }
+                                    if (searchShown) searchResults(Modifier)
+                                    offeredPlace()
+                                    sheet(Modifier.heightIn(max = shown))
+                                }
+                            }
+                        }
+                    }
+                    if (!typing) recordingBar()
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                mapArea(Modifier.weight(1f).fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().onSizeChanged { rowsHeight = it.height }) {
+                        if (fullScreen) cardRow() else searchRow()
+                        if (!fullScreen && cue != null) {
+                            JunctionCard(
+                                cue,
+                                state.route.mode,
+                                mapHeight - searchRowHeight,
+                                aboveControls - searchRowHeight - belowCard,
+                                Modifier.padding(horizontal = Spacing.tight),
+                                voice = cardVoice,
+                                spoken = state.voiceSpeaks,
+                                onWhole = { cardWhole = it },
+                            )
+                        }
+                        modeSwitch()
+                    }
+                    if (searchShown) searchResults(Modifier)
+                    offeredPlace()
+                    progressLine(Modifier.align(Alignment.CenterHorizontally))
+                    locationBanners()
+                    leavingBanner()
+                }
+                sheet(Modifier.heightIn(max = sheetHeight))
+            }
+        }
     }
 }
+
+/** Scrolls ahead of a sheet inside it, so the search row gives way before the sheet's own content moves. */
+@Composable
+private fun rememberScrollsFirst(state: ScrollState): NestedScrollConnection =
+    remember(state) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset = if (available.y < 0) Offset(0f, -state.dispatchRawDelta(-available.y)) else Offset.Zero
+        }
+    }
 
 /** The ids drawn under a finger's width around [at], from every Region's [layer] and, below zoom 10, the highlighted walk. */
 private fun MapLibreMap.routesAt(
@@ -1172,6 +1270,11 @@ private fun selectedFilter(
             *ids.distinct().map { Expression.eq(Expression.get(idProperty), Expression.literal(it)) }.toTypedArray(),
         )
     }
+
+private val SIDE_PANE_WIDTH = 340.dp
+
+/** Leaves the map room for the Junction card beside the Safety button in a 640 dp window. */
+private const val SIDE_PANE_SHARE = 0.45f
 
 private const val TRAIL_ID = "trail"
 private const val BIKE_ROUTE_ID = "bike_route"
