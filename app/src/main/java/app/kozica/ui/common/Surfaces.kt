@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import app.kozica.R
 import app.kozica.theme.Spacing
 
@@ -125,15 +127,16 @@ fun WarningBanner(
 /**
  * A title, a line of supporting text, and a switch — **and the whole row is the target**.
  *
- * A 48dp strip the width of the screen is far easier to hit than a 32dp control at the edge of it,
- * which is why this is a `Row` with a `clickable` on it rather than a `Switch` with a label beside
- * it. It lived privately inside Settings while Settings was the only caller; it is here because the
- * second caller is how the padding drifts (see [DetailScaffold]).
+ * A 48dp strip the width of the screen is far easier to hit than a 32dp control at the edge of it.
+ * The row is one `toggleable` with `Role.Switch`, so TalkBack reads a single labelled switch rather
+ * than a clickable row followed by a second, unlabelled control. It lived privately inside Settings
+ * while Settings was the only caller; it is here because the second caller is how the padding
+ * drifts (see [DetailScaffold]).
  *
  * **`enabled = false` draws the row inert rather than hiding it**, which is the part worth keeping.
  * A control the app cannot honour on this particular phone — a feature the ROM refuses, a toggle
  * that needs hardware this device lacks — leaves the user unable to tell the app from an app that
- * behaves differently on their phone than on someone else's. It disables the row's own `clickable`
+ * behaves differently on their phone than on someone else's. It disables the row's own `toggleable`
  * as well as the switch: a row that still took taps and did nothing would be worse than one that
  * says no.
  */
@@ -150,7 +153,7 @@ fun SwitchRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable(enabled = enabled) { onChange(!checked) }
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
                 .padding(horizontal = Spacing.base, vertical = Spacing.snug),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -162,7 +165,7 @@ fun SwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
