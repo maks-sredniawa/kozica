@@ -128,9 +128,9 @@ keeps are the newest one at least 20 m away and those of the last 60 s, so a use
 their last Course: it holds, it never drifts back to north, and an hour of standing keeps the list as
 short as a minute. A gap of more than 60 s between fixes starts the list over, so the last known fix
 the map is handed first, however old, never anchors a Course. While Recording, the Track's points
-from the minute before the map's first fix stand in front of its fixes, so a return from the
-background, when the map's own fixes start over, keeps the Course. With no fix 20 m back there is no
-Course yet, and the camera keeps the bearing it has.
+from the 60 s before the map's newest fix that come before its first fix stand in front of its
+fixes, so a return from the background, when the map's own fixes start over, keeps the Course. With
+no fix 20 m back there is no Course yet, and the camera keeps the bearing it has.
 
 In course-up the camera turns only when the Course differs from the map's bearing by 15° or more,
 along the shorter arc, in a 1 s ease, at most once per fix: GPS wobble on a straight path stays

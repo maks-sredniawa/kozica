@@ -43,8 +43,9 @@ fun List<CourseFix>.withFix(fix: CourseFix): List<CourseFix> {
 }
 
 /**
- * [courseOf] with the points of [track]'s last stretch from the minute before [fixes] in front of them: the map's own
- * fixes start over each time it comes back to the foreground, and the Track holds what it did not see meanwhile.
+ * [courseOf] with [fixes] led by the points of [track]'s last stretch from the 60 s before the newest fix that come
+ * before the first: the map's own fixes start over each time it comes back to the foreground, and the Track holds what
+ * it did not see meanwhile.
  * [offsetMillis] takes a point's wall-clock time to the fixes' monotonic one.
  */
 fun courseOf(
