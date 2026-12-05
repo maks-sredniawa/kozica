@@ -201,7 +201,7 @@ internal fun SheetSurface(
 
 /** Places the figures like [Arrangement.SpaceBetween]; its [spacing] is the gap FlowRow keeps before it wraps one. */
 internal object FiguresArrangement : Arrangement.Horizontal {
-    override val spacing = Spacing.block
+    override val spacing = Spacing.snug
 
     override fun Density.arrange(
         totalSize: Int,
