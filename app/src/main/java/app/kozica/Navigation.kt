@@ -150,7 +150,11 @@ fun MainNavigation(
     val bar = tabs && !sidePane
     val rail = tabs && sidePane
     val recordingInBar = recording.recording != null && !(sidePane && top == Home)
-    val recordingBar: @Composable (oneRow: Boolean, lowest: Boolean) -> Unit = { oneRow, lowest ->
+    val recordingBar: @Composable (
+        oneRow: Boolean,
+        lowest: Boolean,
+        wraps: Boolean,
+    ) -> Unit = { oneRow, lowest, wraps ->
         recording.recording?.let {
             RecordingBar(
                 recording = it,
@@ -164,6 +168,7 @@ fun MainNavigation(
                 onPickBike = recordingViewModel::chooseBike,
                 onOpenBikes = { backStack.add(Bikes) },
                 oneRow = oneRow,
+                wraps = wraps,
                 lowest = lowest,
             )
         }
@@ -218,7 +223,7 @@ fun MainNavigation(
                                     .then(if (bannerLowest) Modifier.navigationBarsPadding() else Modifier),
                         )
                     }
-                    if (recordingInBar) recordingBar(mapFullScreen || sidePane, !bar)
+                    if (recordingInBar) recordingBar(mapFullScreen || sidePane, !bar, false)
                     if (bar) {
                         NavigationBar {
                             NavigationBarItem(
@@ -277,7 +282,7 @@ fun MainNavigation(
                                 fullScreen = fullScreen.on,
                                 onFullScreen = { fullScreen.on = it },
                                 sidePane = sidePane,
-                                recordingBar = { recordingBar(true, false) },
+                                recordingBar = { recordingBar(true, false, true) },
                             )
                         }
                         entry<Routes> {
