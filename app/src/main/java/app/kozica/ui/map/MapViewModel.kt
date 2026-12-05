@@ -469,6 +469,15 @@ class MapViewModel(
                 )
         }
 
+    private fun courseWithTrack(
+        fixes: List<CourseFix>,
+        track: Track,
+        fix: Location?,
+    ): Course? {
+        val clocks = fix?.takeIf { it.time > 0 && it.elapsedRealtimeNanos > 0 } ?: return courseOf(fixes)
+        return courseOf(fixes, track, clocks.elapsedRealtimeNanos / 1_000_000 - clocks.time)
+    }
+
     private val search = MutableStateFlow(SearchUiState())
 
     private val route = MutableStateFlow(RouteUiState())
@@ -554,7 +563,7 @@ class MapViewModel(
     val state: StateFlow<MapUiState> =
         combine(
             combine(packs, style, camera, location, fixAndCourse) { packs, style, camera, location, (fix, fixes) ->
-                MapUiState(packs?.first, packs?.second, style, camera, location, fix, courseOf(fixes))
+                MapUiState(packs?.first, packs?.second, style, camera, location, fix) to fixes
             },
             combine(
                 combine(search, pace, combine(bikePace, bikes, ::Pair), ::Triple),
@@ -574,7 +583,7 @@ class MapViewModel(
             combine(route, outing.onStart { emit(null) }, combine(trail, bikeRoute, ::Pair), ::Triple),
             recording,
             track.onStart { emit(emptyList()) },
-        ) { map, (found, chosen), (route, outing, selection), recording, track ->
+        ) { (map, fixes), (found, chosen), (route, outing, selection), recording, track ->
             val (search, pace, riding) = found
             val (bikePace, bikes) = riding
             val (trail, bikeRoute) = selection
@@ -582,6 +591,7 @@ class MapViewModel(
             val (orientation, keepScreenOn, cycling) = shown
             val (voiceDirections, availability, sharpBends) = cycling
             map.copy(
+                course = courseWithTrack(fixes, track, map.fix),
                 orientation = orientation,
                 keepScreenOn = keepScreenOn,
                 voiceDirections = voiceDirections,

@@ -1,5 +1,6 @@
 package app.kozica.ui.map
 
+import app.kozica.data.hikes.TrackPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -18,6 +19,8 @@ class CourseTest {
         start.longitude + east / (METRES_PER_DEGREE * Math.cos(Math.toRadians(start.latitude))),
         seconds * 1000,
     )
+
+    private fun CourseFix.recorded() = TrackPoint(atMillis - WALL_OFFSET, latitude, longitude, null)
 
     private fun List<CourseFix>.course() = courseOf(fold(emptyList<CourseFix>()) { fixes, fix -> fixes.withFix(fix) })
 
@@ -69,6 +72,38 @@ class CourseTest {
     }
 
     @Test
+    fun `back in the foreground while Recording, the Track's last minute gives a moving Course at the first fix`() {
+        val recorded = (0..30 step 5).map { walk(it.toDouble(), 0.0, it.toLong()).recorded() }
+        val course = courseOf(listOf(walk(37.0, 0.0, 38)), listOf(recorded), WALL_OFFSET)!!
+        assertEquals(0.0, course.bearing, 0.5)
+        assertTrue(course.moving)
+    }
+
+    @Test
+    fun `a Track that ended over 60 s before the fix gives no Course`() {
+        val recorded = (0..30 step 5).map { walk(it.toDouble(), 0.0, it.toLong()).recorded() }
+        assertNull(courseOf(listOf(walk(37.0, 0.0, 91)), listOf(recorded), WALL_OFFSET))
+    }
+
+    @Test
+    fun `the Track adds nothing the map's own fixes already hold`() {
+        val north = (0..30 step 5).map { walk(it.toDouble(), 0.0, it.toLong()) }
+        val east = (5..25 step 5).map { walk(30.0, it.toDouble(), 30L + it) }
+        val kept = (north + east).fold(emptyList<CourseFix>()) { kept, fix -> kept.withFix(fix) }
+        val recorded = (north + east).map { it.recorded() }
+        assertEquals(courseOf(kept), courseOf(kept, listOf(recorded), WALL_OFFSET))
+    }
+
+    @Test
+    fun `a fix no newer than the last one is not counted`() {
+        val north = (0..30 step 5).map { walk(it.toDouble(), 0.0, it.toLong()) }
+        val east = (5..25 step 5).map { walk(30.0, it.toDouble(), 30L + it) }
+        val kept = (north + east).fold(emptyList<CourseFix>()) { kept, fix -> kept.withFix(fix) }
+        assertEquals(kept, kept.withFix(east.last()))
+        assertEquals(kept, kept.withFix(walk(30.0, 0.0, 30)))
+    }
+
+    @Test
     fun `an hour standing still at one fix a second keeps the list bounded and the Course held`() {
         val walked = (0..30 step 5).map { walk(it.toDouble(), 0.0, it.toLong()) }
         val stood = (31L..3_631L).map { walk(30.0 + (it % 3), (it % 2).toDouble(), it) }
@@ -103,5 +138,6 @@ class CourseTest {
 
     private companion object {
         const val METRES_PER_DEGREE = 111_195.0
+        const val WALL_OFFSET = -1_764_000_000_000L
     }
 }
