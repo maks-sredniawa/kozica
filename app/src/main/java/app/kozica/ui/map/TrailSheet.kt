@@ -31,6 +31,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.kozica.R
 import app.kozica.data.hikes.ProfilePoint
@@ -71,7 +73,7 @@ internal fun TrailSheet(
             }
         }
         FlowRow(
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = FiguresArrangement,
             verticalArrangement = Arrangement.spacedBy(Spacing.tight),
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -195,6 +197,18 @@ internal fun SheetSurface(
                 .padding(bottom = Spacing.base),
         ) { content() }
     }
+}
+
+/** Places the figures like [Arrangement.SpaceBetween]; its [spacing] is the gap FlowRow keeps before it wraps one. */
+internal object FiguresArrangement : Arrangement.Horizontal {
+    override val spacing = Spacing.block
+
+    override fun Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        layoutDirection: LayoutDirection,
+        outPositions: IntArray,
+    ) = with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
 }
 
 @Composable
