@@ -649,3 +649,17 @@ Turn your phone sideways and the map keeps most of the screen: the tabs move to 
 ```
 Obróć telefon poziomo, a mapa zajmie większość ekranu: zakładki przechodzą na pasek po lewej, a wyszukiwanie, komunikaty, panel trasy i przyciski nagrywania na panel po prawej. Gdy prowadzi cię trasa i nagrywasz, karta skrzyżowania, komunikat „Jesteś poza trasą” i podpis mapy nie są już ucinane. Pełny ekran chowa pasek i wyszukiwanie; panel zostaje.
 ```
+
+### 0.29.1 — the off-Route banner whole in the side panel
+
+**English** — 285/500:
+
+```
+With the phone sideways and larger text, the "You've left the Route" banner in the right-hand panel now shows whole, with its Back to the Route button, wherever the panel has room for it. At the very largest text sizes it still scrolls, and it starts from its top each time it appears.
+```
+
+**Polish** — 313/500:
+
+```
+Przy telefonie obróconym poziomo i większym tekście komunikat „Jesteś poza trasą” w panelu po prawej jest teraz widoczny w całości, razem z przyciskiem Powrót na trasę, wszędzie tam, gdzie panel ma na niego miejsce. Przy największych rozmiarach tekstu nadal się przewija i za każdym razem pojawia się od początku.
+```
