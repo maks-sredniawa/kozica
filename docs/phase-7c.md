@@ -398,8 +398,8 @@ asked first (`DOD.md`'s Play rules).
 - **The mark is the crag with the downhill bike in it** (R7), not the crag on wheels § 8 first named.
 - **The debug build's icon is the release one**; "Kozica debug" alone tells the two apart.
 - **The short descriptions gain the Bike routes too**, at 80 of 80 each. The feature graphic's tagline
-  still reads "Hiking trail map of the Polish mountains": a longer one does not clear the mark at the
-  current size, so it stays the owner's call. The privacy policy names Rides and Bikes with this
+  read "Hiking trail map of the Polish mountains" until the owner chose a two-line one with cycling on
+  2026-12-06: [`phase-n.md`](phase-n.md) § 1a. The privacy policy names Rides and Bikes with this
   release, the first that keeps them.
 
 ---
