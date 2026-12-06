@@ -1,6 +1,8 @@
 package app.kozica
 
 import androidx.compose.ui.unit.dp
+import app.kozica.ui.map.bannersCap
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,5 +34,22 @@ class SidePaneTest {
     @Test
     fun `the pane starts at 600 dp wide and below 480 dp tall`() {
         assertTrue(usesSidePane(width = 600.dp, height = 479.dp))
+    }
+
+    @Test
+    fun `the banners take two thirds of the pane without an off-Route banner`() {
+        assertEquals(400, bannersCap(pane = 600, room = 600, leaving = 0))
+    }
+
+    @Test
+    fun `the off-Route banner is never cut where the pane holds it whole`() {
+        assertEquals(550, bannersCap(pane = 600, room = 600, leaving = 550))
+        assertEquals(400, bannersCap(pane = 600, room = 600, leaving = 300))
+    }
+
+    @Test
+    fun `an off-Route banner the pane cannot hold keeps the cap, leaving the sheet its strip`() {
+        assertEquals(400, bannersCap(pane = 600, room = 600, leaving = 650))
+        assertEquals(400, bannersCap(pane = 600, room = 400, leaving = 500))
     }
 }

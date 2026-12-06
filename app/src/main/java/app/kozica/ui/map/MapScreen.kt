@@ -1162,25 +1162,40 @@ fun MapScreen(
                 }
                 Column(Modifier.width(paneWidth).fillMaxHeight()) {
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                        val paneHeight = maxHeight
+                        val paneHeight = constraints.maxHeight
+                        val cardShown = !typing && pinned && cue != null
+                        var cardHeight by remember { mutableIntStateOf(0) }
+                        var leavingHeight by remember { mutableIntStateOf(0) }
+                        val bannersScroll = rememberScrollState()
+                        val leaving =
+                            state.route.following
+                                ?.leaving
+                                ?.shown == true
+                        LaunchedEffect(leaving) { if (leaving) bannersScroll.scrollTo(0) }
                         Column(Modifier.fillMaxSize()) {
-                            if (!typing && pinned && cue != null) {
+                            if (cardShown && cue != null) {
                                 JunctionCard(
                                     cue,
                                     state.route.mode,
                                     mapHeight,
-                                    with(density) { paneHeight.roundToPx() },
-                                    Modifier.padding(Spacing.tight),
+                                    paneHeight,
+                                    Modifier.onSizeChanged { cardHeight = it.height }.padding(Spacing.tight),
                                     voice = cardVoice,
                                     spoken = state.voiceSpeaks,
                                 )
                             }
-                            // Capped, so a large font's banners still leave the sheet a scrollable strip.
                             if (!typing) {
+                                val bannersRoom = paneHeight - if (cardShown) cardHeight else 0
                                 Column(
-                                    Modifier.heightIn(max = paneHeight * 2 / 3).verticalScroll(rememberScrollState()),
+                                    Modifier
+                                        .heightIn(
+                                            max =
+                                                with(density) {
+                                                    bannersCap(paneHeight, bannersRoom, leavingHeight).toDp()
+                                                },
+                                        ).verticalScroll(bannersScroll),
                                 ) {
-                                    leavingBanner()
+                                    Box(Modifier.onSizeChanged { leavingHeight = it.height }) { leavingBanner() }
                                     locationBanners()
                                     progressLine(Modifier.align(Alignment.CenterHorizontally))
                                 }
@@ -1310,6 +1325,16 @@ private val SIDE_PANE_WIDTH = 340.dp
 
 /** Leaves the map room for the Junction card beside the Safety button in a 640 dp window. */
 private const val SIDE_PANE_SHARE = 0.45f
+
+/**
+ * docs/phase-6d.md § 6: the pane's banners take at most two thirds of the [pane], so a large font still leaves the
+ * sheet a strip, but never cut the off-Route banner where the [room] the pinned card leaves holds it whole.
+ */
+internal fun bannersCap(
+    pane: Int,
+    room: Int,
+    leaving: Int,
+): Int = if (leaving in 1..room) maxOf(pane * 2 / 3, leaving) else pane * 2 / 3
 
 private const val TRAIL_ID = "trail"
 private const val BIKE_ROUTE_ID = "bike_route"
