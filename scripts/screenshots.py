@@ -29,8 +29,8 @@ scripts yours; everything else here is about the phone, not the app.
 applicationId instead of `.debug`. The developer-only Settings section lives in `app/src/debug/`, so
 only the shipped build is free of it. That install is somebody's real app, so the flag also implies
 `--no-reseed` and the wipe refuses outright: the shots show whatever is really set up on it.
-Kozica's listing set is the exception: it is shot from the debug build, which never shows Settings
-there, and captioned by `art/make-play-screenshots.py` (docs/phase-n.md § 1).
+Kozica's listing set is the exception: it is shot from the debug build with Settings kept off screen,
+and captioned by `art/make-play-screenshots.py` (docs/phase-n.md § 1).
 
 Filenames carry the locale they were taken in — `home-pl.png`, not `home.png` — because a PNG loses
 the directory that used to carry its language the moment anyone moves it. See [locale_tag].
