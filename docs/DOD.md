@@ -176,8 +176,9 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 - [x] **Read the voice offline on a real phone** (R3) with its offline Polish voice: airplane mode,
       each sentence in Polish, music heard ducked. Every sentence of § 4 passed on `pixel-api37` in
       English on 2026-12-01. Read on the owner's phone on 2026-12-06 in airplane mode with Wi-Fi off:
-      nine Polish sentences spoken offline, music ducked under each. Not spoken in Polish: a Bike
-      route's colour, a via point, a sharp turn, "then": [`phase-7d.md`](phase-7d.md) R3.
+      nine Polish sentences spoken offline, music ducked under each. The replayed Routes had no
+      coloured, sharp or chained Junction and no via point, so those four forms move to R6 below:
+      [`phase-7d.md`](phase-7d.md) R3.
 - [x] **Read a phone with no offline voice** (R4) on an emulator: the switch says so, "Install a voice"
       opens the system's settings, the card still works. Passed 2026-12-01 on `pixel-api37` in Polish:
       [`phase-7d.md`](phase-7d.md) R4; its live region is in the TalkBack item below.
@@ -198,7 +199,8 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       filter, the app swiped away); the card going while a leg back with no Junctions is followed is by
       design: [`phase-7d.md`](phase-7d.md) R5.
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
-      rule at riding speed. Change 40 m / 30 s only by this reading.
+      rule at riding speed. In Polish, hear the four forms R3 could not: a Bike route's colour, a via
+      point, a sharp turn and a "then" pair. Change 40 m / 30 s only by this reading.
 - [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
 - [x] **Fix the compact card at 360 dp and font scale 2.0**: the word ("Bend", the colour) shown without a
       scroll, the arrow in its row, no overlap with Record, the OpenStreetMap credit uncovered, the full-screen
