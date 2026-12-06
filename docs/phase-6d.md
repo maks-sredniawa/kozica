@@ -259,13 +259,15 @@ shown, the full-screen button under Settings, no room for the credit. The orient
 ## Known gaps, deliberately
 
 - **A switchback steeper than 20 m** turns the map late, after the next 20 m. Shortening the
-  baseline turns it on GPS wobble instead; the reading on a real hike decides.
+  baseline turns it on GPS wobble instead; 20 m stays, the reading on a real hike (R4) skipped by the
+  owner on 2026-12-06.
 - **The first 20 m of a walk** have no Course, so course-up holds whatever bearing the map had.
 
 ## Readings
 
 `PLAN.md` rule 3. The emulator is enough for the camera's rules: `adb emu geo fix` feeds the GPS
-provider the map and the recorder both read. A real walk decides the thresholds (DOD).
+provider the map and the recorder both read. The thresholds stay as set, the real walk (R4) skipped by
+the owner on 2026-12-06.
 
 | # | Reading | Command | Result |
 | --- | --- | --- | --- |
