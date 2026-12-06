@@ -650,20 +650,6 @@ Turn your phone sideways and the map keeps most of the screen: the tabs move to 
 Obróć telefon poziomo, a mapa zajmie większość ekranu: zakładki przechodzą na pasek po lewej, a wyszukiwanie, komunikaty, panel trasy i przyciski nagrywania na panel po prawej. Gdy prowadzi cię trasa i nagrywasz, karta skrzyżowania, komunikat „Jesteś poza trasą” i podpis mapy nie są już ucinane. Pełny ekran chowa pasek i wyszukiwanie; panel zostaje.
 ```
 
-### 0.29.0 — the map sideways
-
-**English** — 398/500:
-
-```
-Turn your phone sideways and the map keeps most of the screen: the tabs move to a rail on the left, and the search, the banners, the Route's panel and the recording controls move to a panel on the right. While you follow a Route and record, the junction card, the "You've left the Route" banner and the map's credit are no longer cut off. Full screen hides the rail and the search; the panel stays.
-```
-
-**Polish** — 351/500:
-
-```
-Obróć telefon poziomo, a mapa zajmie większość ekranu: zakładki przechodzą na pasek po lewej, a wyszukiwanie, komunikaty, panel trasy i przyciski nagrywania na panel po prawej. Gdy prowadzi cię trasa i nagrywasz, karta skrzyżowania, komunikat „Jesteś poza trasą” i podpis mapy nie są już ucinane. Pełny ekran chowa pasek i wyszukiwanie; panel zostaje.
-```
-
 ### 0.29.1 — the off-Route banner whole in the side panel
 
 **English** — 269/500:

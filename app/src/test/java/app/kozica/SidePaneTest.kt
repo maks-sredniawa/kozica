@@ -38,18 +38,18 @@ class SidePaneTest {
 
     @Test
     fun `the banners take two thirds of the pane without an off-Route banner`() {
-        assertEquals(400, bannersCap(pane = 600, room = 600, leaving = 0))
+        assertEquals(400, bannersCap(pane = 600, room = 600, leavingBannerHeight = 0))
     }
 
     @Test
     fun `the off-Route banner is never cut where the pane holds it whole`() {
-        assertEquals(550, bannersCap(pane = 600, room = 600, leaving = 550))
-        assertEquals(400, bannersCap(pane = 600, room = 600, leaving = 300))
+        assertEquals(550, bannersCap(pane = 600, room = 600, leavingBannerHeight = 550))
+        assertEquals(400, bannersCap(pane = 600, room = 600, leavingBannerHeight = 300))
     }
 
     @Test
     fun `an off-Route banner the pane cannot hold keeps the cap, leaving the sheet its strip`() {
-        assertEquals(400, bannersCap(pane = 600, room = 600, leaving = 650))
-        assertEquals(400, bannersCap(pane = 600, room = 400, leaving = 500))
+        assertEquals(400, bannersCap(pane = 600, room = 600, leavingBannerHeight = 650))
+        assertEquals(400, bannersCap(pane = 600, room = 400, leavingBannerHeight = 500))
     }
 }
