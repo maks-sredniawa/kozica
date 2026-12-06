@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.29.1](https://github.com/maks-sredniawa/kozica/compare/v0.29.0...v0.29.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* drop 0.29.0's duplicated notes and name the banner's height ([3eea0d7](https://github.com/maks-sredniawa/kozica/commit/3eea0d72e1617e009015ba87fc49ede4846ff3ef))
+* keep the side pane's off-Route banner whole where it fits ([fcb86d7](https://github.com/maks-sredniawa/kozica/commit/fcb86d73bb74c9fc14cfe747b9501145eb5f529f))
+
 ## [0.29.0](https://github.com/maks-sredniawa/kozica/compare/v0.28.1...v0.29.0) (2026-12-05)
 
 
