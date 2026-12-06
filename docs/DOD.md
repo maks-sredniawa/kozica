@@ -109,12 +109,14 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 
 - [x] **Tell a pause from a stall in the frame log, before the next frame gate.** Done 2026-10-30;
       the rule is `frame-stats.py`'s, R3's reread is in [`phase-6c.md`](phase-6c.md).
-- [ ] **Weigh the position dot's redraws at rest against real use.** With the dot shown the map draws
+- [x] **Weigh the position dot's redraws at rest against real use.** With the dot shown the map draws
       frames with the camera at rest; the figures are in R3's row of [`phase-6c.md`](phase-6c.md), and
       the 25 frames that remain with location revoked are unexplained. Provisional until real use,
       such as a hike with the dot shown on the owner's phone, shows what it costs the battery; if it
       matters, find what about the dot draws them (its animation, compass bearing updates, or the
       fixes it is fed) before changing anything; either way, tick it and record the verdict.
+      Skipped by the owner on 2026-12-06, risk accepted: no outdoor readings before production. The
+      dot's redraws stay as they are; their battery cost is unmeasured.
 - [x] **Take R10 and R11's verdict on the map format.** Two releases that only move the pin, read
       through the internal track: 0.14.1 → 0.14.2 queued 361.7 MB 33 minutes after its upload,
       patching six Regions on the sixth request after five refused; 0.14.2 → 0.14.3 queued 562.8 MB
@@ -152,9 +154,12 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       back to the foreground mid-Recording, and fix it.
       2026-12-05: the map's fixes started over with its subscription; the Track's last minute now fills
       the gap (§ 2). On `pixel-api37` the cone shows from the return on: [`phase-6d.md`](phase-6d.md) R3.
-- [ ] **Read course-up and the pocket on a real hike** (R4): the map turns at corners and not on a
+- [x] **Read course-up and the pocket on a real hike** (R4): the map turns at corners and not on a
       straight path, and taking the phone out of the pocket shows the user. If it turns on wobble or
       too late at switchbacks, move the 20 m or the 15° in `ui/map/Course.kt`, nothing else.
+      Skipped by the owner on 2026-12-06, risk accepted: no outdoor readings before production. Risk: on
+      noisy GPS or at switchbacks the map may turn on wobble or late; the compass returns it to north
+      up.
 - [x] **Read full screen** (R5, checkpoint B) in Hiking, Following and Recording, with Back leaving it.
       2026-11-29 on `pixel-api37`: [`phase-6d.md`](phase-6d.md) R5.
 - [x] **Give the map room in landscape** ([`phase-6d.md`](phase-6d.md) § 6): a rail for the tabs and
@@ -193,15 +198,25 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       Junction's change is announced), and the mute switch read "Off, Mute voice directions, Switch",
       its icon readable in light and dark; TalkBack there ignored injected swipes, so the sentence and
       the order were read only from the tree: [`phase-7d.md`](phase-7d.md) R9.
-- [ ] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
+- [x] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
       phone with autostart read first; battery per hour at 2 s fixes. The emulator half passed on
       2026-12-01 (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes, the Track's
       filter, the app swiped away); the card going while a leg back with no Junctions is followed is by
       design: [`phase-7d.md`](phase-7d.md) R5.
-- [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
+      Skipped by the owner on 2026-12-06, risk accepted: no outdoor readings before production. Risk: on
+      HyperOS the voice with the screen off is unread, though the 2 h 13 min Hike of 2026-11-29 showed
+      the recording itself survives, and Following in Cycling keeps the screen on; the battery per hour
+      at 2 s fixes is unmeasured.
+- [x] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
       rule at riding speed. Change 40 m / 30 s only by this reading. In Polish, hear the four forms R3
       could not: a Bike route's colour, a via point, a sharp turn and a "then" pair.
-- [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
+      Skipped by the owner on 2026-12-06, risk accepted: no outdoor readings before production. The
+      owner has no bike. Risk: on real GPS a call may come late, a Junction may be false, or the leaving
+      rule may fire on a noisy stretch; 40 m / 30 s stay as set from replays, and the four Polish forms
+      stay unheard.
+- [x] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
+      Skipped by the owner on 2026-12-06, risk accepted: no outdoor readings before production. The
+      owner has no bike, so sharp-bend warnings stay off by default.
 - [x] **Fix the compact card at 360 dp and font scale 2.0**: the word ("Bend", the colour) shown without a
       scroll, the arrow in its row, no overlap with Record, the OpenStreetMap credit uncovered, the full-screen
       button usable and "Stop" unbroken while Recording. Found 2026-12-01; the Route sheet now folds to one
@@ -214,7 +229,10 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       The owner's phone did not freeze on 2026-12-05: density 400, 560 and back, and a size change and
       back, each redrawn with no ANR, so the emulator's freeze did not reproduce on the owner's phone
       (API 36); its cause is unknown: [`phase-7d.md`](phase-7d.md) R9.
-- [ ] **Read the card on a real hike** (R8): Junctions where the signposts are, colours right.
+- [x] **Read the card on a real hike** (R8): Junctions where the signposts are, colours right.
+      Skipped by the owner on 2026-12-06, risk accepted: no outdoor readings before production. Risk: a
+      Junction's place or colour may differ from the signposts on the ground; the replays matched the
+      network.
 
 ## Standing checks that never close
 
