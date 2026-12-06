@@ -53,7 +53,7 @@ every Region, the relief and the network hand-pushed, in the SystemUI demo statu
 (`scripts/edge-to-edge.py`'s `set_demo_status_bar`, plus a fixed clock and Wi-Fi). Settings is never
 on screen. The scenes are set up as follows:
 
-- **1, 3 and 7**: the camera through `CameraReceiver`, location permission revoked so no position dot
+- **1 and 3**: the camera through `CameraReceiver`, location permission revoked so no position dot
   shows.
 - **2**: planned in the app from search (Palenica Białczańska as Start, the lake Morskie Oko and Rysy as
   End) and saved under the name it offers. The Route along the Trail of the same name puts two extra
@@ -63,6 +63,7 @@ on screen. The scenes are set up as follows:
   While a recording runs, the Route is followed from the recording's own fixes, so the override no
   longer moves it.
 - **5**: the `hikes` seed, then *Add photos* with the three pictures in the system picker.
+- **6**: the Safety button on the map, the screen showing its Poland section.
 
 The emulator's host renderer crashed three times while these were taken, each time just after a
 `force-stop` of the app. Relaunching by closing the app with Back instead of force-stopping it kept it

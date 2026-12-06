@@ -75,11 +75,10 @@ def caption_layout(text, draw):
     return font, size, lines
 
 
-def rounded(capture, radius):
-    """The capture with its corners cut round, on a mask drawn at S and resized down for a soft edge."""
-    mask = Image.new("L", (capture.width * S, capture.height * S), 0)
+def rounded_mask(size, radius):
+    mask = Image.new("L", (size[0] * S, size[1] * S), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, mask.width - 1, mask.height - 1), radius * S, fill=255)
-    return mask.resize(capture.size, Image.LANCZOS)
+    return mask.resize(size, Image.LANCZOS)
 
 
 def render(tag, n, slug, text):
@@ -109,7 +108,7 @@ def render(tag, n, slug, text):
     )
     outline = outline.resize((fitted.width + 4, fitted.height + 4), Image.LANCZOS)
     canvas.paste(outline, (x - 2, y - 2), outline)
-    canvas.paste(fitted, (x, y), rounded(fitted, RADIUS))
+    canvas.paste(fitted, (x, y), rounded_mask(fitted.size, RADIUS))
 
     canvas.save(out, "PNG", optimize=True)
 
