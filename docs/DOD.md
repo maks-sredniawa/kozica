@@ -199,8 +199,8 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       filter, the app swiped away); the card going while a leg back with no Junctions is followed is by
       design: [`phase-7d.md`](phase-7d.md) R5.
 - [ ] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
-      rule at riding speed. In Polish, hear the four forms R3 could not: a Bike route's colour, a via
-      point, a sharp turn and a "then" pair. Change 40 m / 30 s only by this reading.
+      rule at riding speed. Change 40 m / 30 s only by this reading. In Polish, hear the four forms R3
+      could not: a Bike route's colour, a via point, a sharp turn and a "then" pair.
 - [ ] **Ride descents with sharp-bend warnings on** (R7) and decide whether they stay off by default.
 - [x] **Fix the compact card at 360 dp and font scale 2.0**: the word ("Bend", the colour) shown without a
       scroll, the arrow in its row, no overlap with Record, the OpenStreetMap credit uncovered, the full-screen
