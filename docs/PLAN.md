@@ -25,10 +25,10 @@ was extracted from and the first app built from it settled on exactly this split
 - [x] **Phase 3** — Safe for a stranger: the Safety screen ← **the door: closed testing opens once its list is done**
 - [x] **Phase 4** — Elevation: contours and hillshading, from the three national lidar models
 - [x] **Phase 5** — Route planning, and search by name
-- [ ] **Phase 6** — The hike log: record a hike, its photos and a note, look back, back it up, export GPX
-- [ ] **Phase 6b** — Walking a Route: following it on the way, and times from the user's own pace
+- [x] **Phase 6** — The hike log: record a hike, its photos and a note, look back, back it up, export GPX
+- [x] **Phase 6b** — Walking a Route: following it on the way, and times from the user's own pace
 - [x] **Phase 6c** — Named Trails: a whole Trail highlighted, the rest of the map fainter
-- [ ] **Phase 6d** — The map keeps up: the camera follows while recording, course-up, a full-screen map
+- [x] **Phase 6d** — The map keeps up: the camera follows while recording, course-up, a full-screen map
 - [x] **Phase 7a** — Cycling on the map: Bike routes, the Hiking/Cycling switch, search, the mark
 - [x] **Phase 7b** — Planning a ride: along Bike routes, one-way lines, riding times
 - [x] **Phase 7c** — Recording Rides: Rides in the log, My bikes, a Pace per Bike
