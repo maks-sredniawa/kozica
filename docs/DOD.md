@@ -173,10 +173,10 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       the bends over 45° with no card were checked against the network on 2026-12-05: degree-2 nodes
       or a point within one way, so no card is right. The thresholds stay until R6, which decides
       them: [`phase-7d.md`](phase-7d.md) R2.
-- [x] **Read the voice offline on the test phone** (R3) with its offline Polish voice: airplane mode,
+- [x] **Read the voice offline on a real phone** (R3) with its offline Polish voice: airplane mode,
       each sentence in Polish, music heard ducked. Every sentence of § 4 passed on `pixel-api37` in
       English on 2026-12-01. Read on the owner's phone on 2026-12-06 in airplane mode with Wi-Fi off:
-      seven Polish sentences spoken offline, music ducked under each. Not spoken in Polish: a Bike
+      nine Polish sentences spoken offline, music ducked under each. Not spoken in Polish: a Bike
       route's colour, a via point, a sharp turn, "then": [`phase-7d.md`](phase-7d.md) R3.
 - [x] **Read a phone with no offline voice** (R4) on an emulator: the switch says so, "Install a voice"
       opens the system's settings, the card still works. Passed 2026-12-01 on `pixel-api37` in Polish:
