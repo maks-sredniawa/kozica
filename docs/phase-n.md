@@ -21,7 +21,7 @@ emergency.
 | 6 | `6_safety` | Safety, Poland: 112, 985 and its fallback, the Ratunek app, the avalanche bulletins, IMGW | light | Mountain rescue numbers at hand | Numery ratunkowe w górach pod ręką |
 
 The captions follow [`play-app-content.md`](play-app-content.md): nothing about fitness, health,
-training or calories, no safety promise, and none of Play's banned preview words (*Free*, *Best*, *#1*,
+training or calories, no safety promise, and none of the words Play's preview-asset guidance discourages (*Free*, *Best*, *#1*,
 calls to action). The Polish is translated from the English per
 [`translator-brief.md`](translator-brief.md), in [`CONTEXT.md`](../CONTEXT.md)'s and the app's own
 words: *trasa*, *szlak rowerowy*, *szlak MTB*, *Rowerem*, *skrzyżowanie*, *wycieczka piesza* and
@@ -74,6 +74,15 @@ on screen. The scenes are set up as follows:
 The emulator's host renderer crashed three times while these were taken, each time just after a
 `force-stop` of the app. Relaunching by closing the app with Back instead of force-stopping it kept it
 up.
+
+## 1a. Feature graphic
+
+**The owner's choice of 2026-12-06, after a design review:** the listing's own first sentence on two
+lines in larger type, "Hiking and cycling map / of the Polish mountains" ("Mapa szlaków pieszych /
+i rowerowych polskich gór"), over "Offline · No account · No ads" ("Bez internetu · Bez konta · Bez
+reklam"), the mark larger and centred on the text. It replaces "Hiking trail map of the Polish
+mountains" with "Free", which named no cycling and used a word Play's preview-asset guidance
+discourages. `art/make-feature-graphic.py` renders both.
 
 ## 2. Production access
 

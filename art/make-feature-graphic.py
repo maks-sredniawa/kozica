@@ -36,12 +36,12 @@ ART = Path(__file__).parent
 APP_NAME = "Kozica"
 COPY = {
     ART / "play-feature-graphic.png": (
-        "Hiking trail map of the Polish mountains",
-        "Private  ·  Offline  ·  No ads  ·  Free",
+        ("Hiking and cycling map", "of the Polish mountains"),
+        "Offline  ·  No account  ·  No ads",
     ),
     ART / "play-feature-graphic-pl.png": (
-        "Mapa szlaków polskich gór",
-        "Prywatna  ·  Offline  ·  Bez reklam  ·  Darmowa",
+        ("Mapa szlaków pieszych", "i rowerowych polskich gór"),
+        "Bez internetu  ·  Bez konta  ·  Bez reklam",
     ),
 }
 BACKGROUND = ART / "feature-background.png"
@@ -56,8 +56,8 @@ CROP = round(W * (1 - (16 / 9) / (W / H)) / 2)  # 68px lost from each side
 VISIBLE_MARGIN = 40  # what a viewer of the cropped graphic should actually see
 MARGIN = CROP + VISIBLE_MARGIN  # 108px from the canvas edge to any content, both sides
 
-MARK_SIZE = 196
-MARK_CY = 215
+MARK_SIZE = 236
+MARK_CY = 250
 MIN_GAP = 24  # the copy must clear the mark by this much; render() checks it
 
 FONT_DIR = Path("/usr/share/fonts/truetype/noto")
@@ -127,28 +127,37 @@ def draw_mark(base, cx, cy, size):
     base.alpha_composite(layer)
 
 
-def render(out_path, tagline_text, features_text):
+def mark_ink_width(size):
+    """The mark's drawn width at `size` px tall: it is taller than wide, so its square box overstates it."""
+    x0, y0, x1, y1 = mark.bounds()
+    return size * (x1 - x0) / max(x1 - x0, y1 - y0)
+
+
+def render(out_path, tagline_lines, features_text):
     base = ground((W, H)).convert("RGBA").resize((W * S, H * S), Image.BICUBIC)
 
-    mark_left = W - MARGIN - MARK_SIZE
-    draw_mark(base, cx=W - MARGIN - MARK_SIZE / 2, cy=MARK_CY, size=MARK_SIZE)
+    mark_w = mark_ink_width(MARK_SIZE)
+    mark_left = round(W - MARGIN - mark_w)
+    draw_mark(base, cx=W - MARGIN - mark_w / 2, cy=MARK_CY, size=MARK_SIZE)
 
     d = ImageDraw.Draw(base)
     wordmark = ImageFont.truetype(str(FONT_BOLD), 104 * S)
-    tagline = ImageFont.truetype(str(FONT_REG), 31 * S)
-    features = ImageFont.truetype(str(FONT_REG), 25 * S)
+    tagline = ImageFont.truetype(str(FONT_REG), 40 * S)
+    features = ImageFont.truetype(str(FONT_REG), 27 * S)
 
     x = MARGIN * S
-    d.text((x, 240 * S), APP_NAME, font=wordmark, fill=INK, anchor="ls")
-    d.text((x, 296 * S), tagline_text, font=tagline, fill=TAGLINE_INK, anchor="ls")
-    d.text((x, 372 * S), features_text, font=features, fill=SUBTLE, anchor="ls")
+    d.text((x, 196 * S), APP_NAME, font=wordmark, fill=INK, anchor="ls")
+    for i, line in enumerate(tagline_lines):
+        d.text((x, (256 + 50 * i) * S), line, font=tagline, fill=INK, anchor="ls")
+    d.text((x, 374 * S), features_text, font=features, fill=TAGLINE_INK, anchor="ls")
 
     out = base.resize((W, H), Image.LANCZOS).convert("RGB")  # RGB: Play rejects alpha
     out.save(out_path, "PNG", optimize=True)
 
     # Measured, not assumed. Both of these have been wrong in a graphic generated from this file.
     widest = max(d.textlength(t, font=f) / S for t, f in
-                 ((APP_NAME, wordmark), (tagline_text, tagline), (features_text, features)))
+                 ((APP_NAME, wordmark), *((line, tagline) for line in tagline_lines),
+                  (features_text, features)))
     right = MARGIN + widest
     gap = mark_left - right
     clipped = right > W - MARGIN
