@@ -205,10 +205,11 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       design: [`phase-7d.md`](phase-7d.md) R5.
       Skipped by the owner on 2026-12-06, risk accepted. The test-phone half was not scripted: while
       Recording, Following reads the recording's own fixes, which the debug position override does not
-      reach (found 2026-12-06, R3's row); a test GPS provider, as phase 6's R4 used, might, untried. The owner's-phone half needs a real ride: no
-      outdoor readings before production. Risk: on HyperOS the voice with the screen off is unread,
-      though the 2 h 13 min Hike of 2026-11-29 showed the recording itself survives, and Following in
-      Cycling keeps the screen on; the battery per hour at 2 s fixes is unmeasured.
+      reach (found 2026-12-06, R3's row); a test GPS provider, as phase 6's R4 used, might, untried. The
+      owner's-phone half needs a real ride: no outdoor readings before production. Risk: on HyperOS the
+      voice with the screen off is unread, though the 2 h 13 min Hike of 2026-11-29 showed the recording
+      itself survives, and Following in Cycling keeps the screen on; the battery per hour at 2 s fixes
+      is unmeasured.
 - [x] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
       rule at riding speed. Change 40 m / 30 s only by this reading. In Polish, hear the four forms R3
       could not: a Bike route's colour, a via point, a sharp turn and a "then" pair.
