@@ -292,7 +292,7 @@ screen off it keeps speaking while Recording, riding on the recording's service.
 
 ## Phase N — Ship shape
 
-Screenshots, the production-access application and **1.0**: everything above, in the public's hands.
+Screenshots, the production-access application and **1.0**: everything above, in the public's hands. The screenshots were chosen with the owner on 2026-12-06 in [`phase-n.md`](phase-n.md).
 
 ## Not in this plan
 
