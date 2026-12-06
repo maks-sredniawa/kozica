@@ -31,8 +31,8 @@ before) and the switch and the new mark named as this phase's, as 7a promised.
   5 m, built and gated for walking. At 25 km/h that is a fix every 35 m, which cuts corners on
   singletrack and is what § 1 asks about.
 - **A Hike is a row in `hikes`** with its Track encoded at Stop, its photos in `hike_photos`; schema 4
-  since 7b. Phase 6's R2, the walk in a pocket, is still owed; a Ride rides on the same service and
-  inherits whatever that walk finds.
+  since 7b. Phase 6's R2, the walk in a pocket, was skipped by the owner on 2026-12-06, its verdict
+  taken on R2a and a 2 h 13 min Hike; a Ride rides on the same service and inherits that verdict.
 - **The walking Pace** (6b § 2) is a median of ratios against the signposts' rule, a `Flow` stored
   nowhere. The Ride Pace is the same shape against the riding rule.
 - **The riding rule** (7b § 2) times an edge from its surface class and `mtb:scale` bytes:

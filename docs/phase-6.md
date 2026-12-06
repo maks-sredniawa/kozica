@@ -170,25 +170,25 @@ beside a failed walk is verdict 2.
 § 3. It is absent, or does not fire with the screen off → the phone falls back to resuming by hand,
 and the pause screen says so.
 
-### The verdict, taken *(pending the walk)*
+### The verdict, taken 2026-12-06: 1, the walk skipped
 
-**Not yet taken: R2, the walk, is still owed.** What is read so far, 2026-10-26:
+**Verdict 1, on R2a and the owner's 2 h 13 min Hike of 2026-11-29**: R2, the walk, was skipped by the
+owner on 2026-12-06, risk accepted. What was read, 2026-10-26:
 
 - **The owner's phone at a window (R2a) passes the bar.** A still phone, screen locked, unplugged, no
   exemption: 2.26 h, no gap over 60 s. HyperOS kept the GPS on through an hour of deep Doze; whether
-  it does in a pocket is R2's question.
+  it does in a pocket was R2's question.
 - **The test phone (R1) fails the bar, read on heartbeats.** MIUI 12.5 held the foreground service
   through four hours of forced deep idle, but its GNSS heartbeats stopped for as long as the idle
-  lasted, about 4 h of silence, with or without the AOSP battery exemption (R1b). If the walk passes,
-  the rule above applies: no ask, and *Known gaps* records it. If the walk fails, verdict 2's hand-off
-  is the exemption, and R1b read that the AOSP one (`dumpsys deviceidle whitelist +<pkg>`) does not
-  keep MIUI 12.5's GPS on; MIUI's own battery-saver page (*No restrictions*) and autostart were not
-  read, so verdict 2 reads those first.
+  lasted, about 4 h of silence, with or without the AOSP battery exemption (R1b). With verdict 1, the
+  rule above applies: no ask, and *Known gaps* records it. Had the walk failed, verdict 2's hand-off
+  would have been the exemption, and R1b read that the AOSP one (`dumpsys deviceidle whitelist +<pkg>`)
+  does not keep MIUI 12.5's GPS on; MIUI's own battery-saver page (*No restrictions*) and autostart were
+  not read, so verdict 2 would have read those first.
 
 **B was built on R2a's reading, an exception to *A comes first***, decided with the owner on
-2026-10-26: the walk's date is not known, and B does not wait for it. Verdicts 2 and 3 still apply
-when the walk is read: a failed walk adds verdict 2's hand-off to B, and a recording that dies even
-with the exemption stops the phase, B included, until it is rethought with the owner.
+2026-10-26: the walk's date is not known, and B does not wait for it. The walk was skipped by the
+owner on 2026-12-06, so verdicts 2 and 3 were never called for.
 
 ## 2. Recording
 
@@ -500,11 +500,11 @@ target reopening the file after the ROM killed the app starts the process too.
 ## Known gaps, deliberately
 
 - **On MIUI 12.5 (API 30), deep Doze turns the GPS off under a recording**, with or without the AOSP
-  battery exemption (R1, R1b); MIUI's battery-saver page and autostart were not read. It is a gap
-  only if the walk passes (§ 1's verdict). Read indoors on a phone that never moved: a no-fix
-  heartbeat 2 s after `deviceidle unforce`. AOSP's default enters deep Doze after about half an hour
-  of stillness and leaves it on movement, not read on MIUI, so the gap would be a long rest without
-  Pause and the first walking after it, until the phone leaves idle and gets a fix.
+  battery exemption (R1, R1b); MIUI's battery-saver page and autostart were not read. It stands as a gap
+  under § 1's verdict 1, the walk skipped by the owner on 2026-12-06. Read indoors on a phone that never
+  moved: a no-fix heartbeat 2 s after `deviceidle unforce`. AOSP's default enters deep Doze after about
+  half an hour of stillness and leaves it on movement, not read on MIUI, so the gap would be a long rest
+  without Pause and the first walking after it, until the phone leaves idle and gets a fix.
 - **Below API 34, GPS heights outside the grid are above the ellipsoid**, about 35–40 m above sea
   level in southern Poland, in the profile and in GPX. Ascent is unaffected (§ 5). Closing it means
   bundling a geoid model, for Hikes outside every Region on older phones.
@@ -527,9 +527,9 @@ host.
 | # | Reading | Command | Result |
 | --- | --- | --- | --- |
 | R1 | The gate, test phone: four hours forced idle, screen off, unplugged in software | `dumpsys battery unplug`, `input keyevent KEYCODE_SLEEP`, `dumpsys deviceidle force-idle` (17:22:19); `dumpsys deviceidle unforce` and `dumpsys battery reset` (21:24:08). R1b the same with `dumpsys deviceidle whitelist +io.github.srednimax.kozica.debug`, `force-idle` at 21:28:43, `unforce` about 21:45, the whitelist entry removed after. `scripts/track-gaps.py` on the pulled database; heartbeat times from `adb logcat -d -s KozicaRecord` and `sqlite3 gate.db "SELECT … FROM gate_events WHERE kind='gnss' …"` on it |**Fail**, on silence: about 4 h with neither a stored fix nor a heartbeat. 2026-10-26, 16:55–21:27, indoors, so no fix at all (0 of about 30 satellites), read on heartbeats (§ 1); `track-gaps.py` stops at "no fixes: the reading says nothing". The service was in the foreground from start to Stop. Heartbeats stopped at 17:22:20, one second after `force-idle`, and came back at 21:24:10, 2 s after `unforce`. **R1b**, 21:28–21:46: heartbeats stopped about 45 s into the idle again, so the AOSP exemption makes no difference |
-| R2 | The gate, owner's phone: a real walk of two hours or more in a pocket, one pause, battery per hour | `scripts/track-gaps.py`; battery level before and after |*(owed: the walk)* **Skipped by the owner on 2026-12-06**, risk accepted: no outdoor readings before production. The owner's 2 h 13 min Hike of 2026-11-29, 6.4 km, recorded whole on that phone. |
+| R2 | The gate, owner's phone: a real walk of two hours or more in a pocket, one pause, battery per hour | `scripts/track-gaps.py`; battery level before and after |**Skipped by the owner on 2026-12-06**, risk accepted: no outdoor readings before production. § 1's verdict 1 stands on R2a and the owner's 2 h 13 min Hike of 2026-11-29, 6.4 km, recorded whole on that phone. |
 | R2a | The gate on the owner's phone, still: a window, screen locked, unplugged, no exemption and no autostart (`device-gate.py`) | `scripts/track-gaps.py --pull -s <serial>`; `dumpsys batterystats --history` for Doze; `adb shell dumpsys activity services <pkg>` | **Pass**, 2026-10-26, 17:26–19:41: 1,593 fixes, 1,558 within 30 m, no gap over 60 s, longest lag from fix to storing 1.2 s. Deep Doze (`device_idle=full`) from 18:14:22 to 19:14:22, with fixes every 5 s through it. Battery 64 → 57 %, 3.1 %/h. The service was in the foreground at Stop |
-| R3 | The significant-motion sensor: present on both phones, and firing on the walk after the pause | `adb shell dumpsys sensorservice`; `adb logcat -s KozicaRecord` |**Present on both**: the test phone's MTK `SIGNIFICANT_MOTION`, and `sns_smd` on the owner's phone. Armed at a pause on the test phone (`motion sensor armed`). Firing on the walk is *(owed)* |
+| R3 | The significant-motion sensor: present on both phones, and firing on the walk after the pause | `adb shell dumpsys sensorservice`; `adb logcat -s KozicaRecord` |**Present on both**: the test phone's MTK `SIGNIFICANT_MOTION`, and `sns_smd` on the owner's phone. Armed at a pause on the test phone (`motion sensor armed`). Firing on the walk was not read: the walk was skipped by the owner on 2026-12-06 |
 | R4 | Process death mid-recording: the next launch offers resume or finish, and no point is lost | `adb root; adb shell kill -9 $(pidof <pkg>)` (emulator), `adb shell run-as <pkg> kill -9 <pid>` (owner's phone; the emulator answers 'unknown pid') during a recording; the pulled database |**Pass on the API 33 emulator**, 2026-10-31, debug build at 1a6f173: 20 fixes by `adb emu geo fix`, 22 m and 6 s apart, stored as 21 rows (the fix from before Record and the 20); then `kill -9` under `adb root`. The service did not come back (`START_NOT_STICKY`); the 21 rows and the open Hike were still there. The next launch offered 'A hike didn't finish recording'; Resume began a second stretch and the bar carried 445 → 667 m on; 10 more fixes, then Stop: the Hike ended at its last fix, 667.2 m, its Track decoding as 21 + 11 points (the last fix before the kill, which the provider sent again when Resume asked for updates, and the 10), none lost. Read from the database with its `-wal` checkpointed on the host: an on-device `sqlite3` opened on the live file took itself for the last connection and unlinked the app's WAL, so the WAL holding the Stop's writes was copied out through `/proc/<pid>/fd`. **Pass on the owner's phone** (API 36, HyperOS), 2026-10-31, debug build at 1a6f173 over wireless adb, its fixes from a shell test provider (`cmd location providers add-test-provider gps` and `set-test-provider-location`, the shell's `mock_location` appop allowed for the reading and reset after): 20 fixes stored as 20 rows, then `run-as <pkg> kill -9 <pid>`, which works here. The service did not come back; the rows and the open Hike survived. The next launch offered 'A hike didn't finish recording'; Resume began a second stretch; 10 more fixes, then Stop: 622.7 m, its Track decoding as 20 + 10 points, none lost (the test provider does not send the last fix again). The database was pulled with its `-wal` through `run-as cat`. Injected taps on this phone are sometimes dropped: here Resume's three taps did nothing and it went through by Tab then Enter on the focused button; in a later repeat of this reading Record needed two taps and a single Resume tap worked, and R9's first Record tap did nothing. So each step was confirmed before the next |
 | R5 | Schema 2 to 3 on the test phone: the previous release-shaped build with a saved Route, this one over the top | `assembleDebug -PreleaseShapedDebug` both times; `dumpsys dbinfo` |**Pass**, 2026-10-26, test phone: the release-shaped build of 6cec096 (schema 2) showed a saved Route, 48.9609, 19.9825 – 48.9241, 20.0074, 26.9 km. The release-shaped build of 1c09169 (schema 3) went over the top with no schema screen. It showed the same Route, which is what shows `MIGRATION_2_3` kept the rows; `hikes` answered a query (`dumpsys dbinfo`), so schema 3 is live. A release-shaped build has `isDebuggable = false`, so no destructive fallback |
 | R6 | A Hike's ascent beside the planned Route over the same Trails | the Hikes tab and the Routes tab, same Trails | **Read on a recorded line, 2026-10-27**, test phone, debug build with the Regions, the network and the relief hand-pushed: the `route-hike` seed plans Kuźnice → Kasprowy Wierch and records its planned line as a Hike. Planned 969 m, the Hike 975 m from the grid, 6.5 km both; the network sums each edge's climb apart and the Hike one run, so the 6 m. The same build read 1,040 m for the `hikes` seed's Kasprowy line, as the host read it with `build-network.py`'s sampler (1,039.6 m). A walked Hike beside its Route is *(owed: the walk)* |

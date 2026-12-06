@@ -176,8 +176,8 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       2026-11-30 on `pixel-api37`: [`phase-7d.md`](phase-7d.md) R1.
 - [x] **Read Junctions on replayed Routes** (R2) and set § 3's thresholds by them. Read 2026-11-30;
       the bends over 45° with no card were checked against the network on 2026-12-05: degree-2 nodes
-      or a point within one way, so no card is right. The thresholds stay until R6, which decides
-      them: [`phase-7d.md`](phase-7d.md) R2.
+      or a point within one way, so no card is right. The thresholds stay as set from the replays, R6
+      skipped by the owner on 2026-12-06: [`phase-7d.md`](phase-7d.md) R2.
 - [x] **Read the voice offline on a real phone** (R3) with its offline Polish voice: airplane mode,
       each sentence in Polish, music heard ducked. Every sentence of § 4 passed on `pixel-api37` in
       English on 2026-12-01. Read on the owner's phone on 2026-12-06 in airplane mode with Wi-Fi off:
@@ -203,10 +203,12 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       2026-12-01 (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes, the Track's
       filter, the app swiped away); the card going while a leg back with no Junctions is followed is by
       design: [`phase-7d.md`](phase-7d.md) R5.
-      Skipped by the owner on 2026-12-06, risk accepted: no outdoor readings before production. Risk: on
-      HyperOS the voice with the screen off is unread, though the 2 h 13 min Hike of 2026-11-29 showed
-      the recording itself survives, and Following in Cycling keeps the screen on; the battery per hour
-      at 2 s fixes is unmeasured.
+      Skipped by the owner on 2026-12-06, risk accepted. The test-phone half cannot be scripted on a
+      real phone: while Recording, Following reads the recording's own fixes, which the debug position
+      override does not reach (found 2026-12-06, R3's row). The owner's-phone half needs a real ride: no
+      outdoor readings before production. Risk: on HyperOS the voice with the screen off is unread,
+      though the 2 h 13 min Hike of 2026-11-29 showed the recording itself survives, and Following in
+      Cycling keeps the screen on; the battery per hour at 2 s fixes is unmeasured.
 - [x] **Ride a Followed Route** (R6): calls before the turn at speed, no false Junctions, the leaving
       rule at riding speed. Change 40 m / 30 s only by this reading. In Polish, hear the four forms R3
       could not: a Bike route's colour, a via point, a sharp turn and a "then" pair.
