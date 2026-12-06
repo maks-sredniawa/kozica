@@ -203,9 +203,9 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       2026-12-01 (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes, the Track's
       filter, the app swiped away); the card going while a leg back with no Junctions is followed is by
       design: [`phase-7d.md`](phase-7d.md) R5.
-      Skipped by the owner on 2026-12-06, risk accepted. The test-phone half cannot be scripted on a
-      real phone: while Recording, Following reads the recording's own fixes, which the debug position
-      override does not reach (found 2026-12-06, R3's row). The owner's-phone half needs a real ride: no
+      Skipped by the owner on 2026-12-06, risk accepted. The test-phone half was not scripted: while
+      Recording, Following reads the recording's own fixes, which the debug position override does not
+      reach (found 2026-12-06, R3's row); a test GPS provider, as phase 6's R4 used, might, untried. The owner's-phone half needs a real ride: no
       outdoor readings before production. Risk: on HyperOS the voice with the screen off is unread,
       though the 2 h 13 min Hike of 2026-11-29 showed the recording itself survives, and Following in
       Cycling keeps the screen on; the battery per hour at 2 s fixes is unmeasured.
