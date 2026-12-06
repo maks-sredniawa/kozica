@@ -21,8 +21,8 @@ emergency.
 | 6 | `6_safety` | Safety, Poland: 112, 985 and its fallback, the Ratunek app, the avalanche bulletins, IMGW | light | Mountain rescue numbers at hand | Numery ratunkowe w górach pod ręką |
 
 The captions follow [`play-app-content.md`](play-app-content.md): nothing about fitness, health,
-training or calories, no safety promise, and none of the words Play's preview-asset guidance discourages (*Free*, *Best*, *#1*,
-calls to action). The Polish is translated from the English per
+training or calories, no safety promise, and none of the words Play's preview-asset guidance
+discourages (*Free*, *Best*, *#1*, calls to action). The Polish is translated from the English per
 [`translator-brief.md`](translator-brief.md), in [`CONTEXT.md`](../CONTEXT.md)'s and the app's own
 words: *trasa*, *szlak rowerowy*, *szlak MTB*, *Rowerem*, *skrzyżowanie*, *wycieczka piesza* and
 *rowerowa*.
