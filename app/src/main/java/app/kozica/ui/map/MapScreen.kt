@@ -1333,8 +1333,8 @@ private const val SIDE_PANE_SHARE = 0.45f
 internal fun bannersCap(
     pane: Int,
     room: Int,
-    leaving: Int,
-): Int = if (leaving in 1..room) maxOf(pane * 2 / 3, leaving) else pane * 2 / 3
+    leavingBannerHeight: Int,
+): Int = if (leavingBannerHeight in 1..room) maxOf(pane * 2 / 3, leavingBannerHeight) else pane * 2 / 3
 
 private const val TRAIL_ID = "trail"
 private const val BIKE_ROUTE_ID = "bike_route"
