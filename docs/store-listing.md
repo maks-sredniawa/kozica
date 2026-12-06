@@ -666,13 +666,13 @@ Obróć telefon poziomo, a mapa zajmie większość ekranu: zakładki przechodz�
 
 ### 0.29.1 — the off-Route banner whole in the side panel
 
-**English** — 285/500:
+**English** — 269/500:
 
 ```
 With the phone sideways, the "You've left the Route" banner in the right-hand panel now shows whole, with its Back to the Route button, wherever the panel has room for it. At the very largest text sizes it still scrolls, and it starts from its top each time it appears.
 ```
 
-**Polish** — 313/500:
+**Polish** — 294/500:
 
 ```
 Przy telefonie obróconym poziomo komunikat „Jesteś poza trasą” w panelu po prawej jest teraz widoczny w całości, razem z przyciskiem Powrót na trasę, wszędzie tam, gdzie panel ma na niego miejsce. Przy największych rozmiarach tekstu nadal się przewija i za każdym razem pojawia się od początku.
