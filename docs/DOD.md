@@ -177,7 +177,7 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       each sentence in Polish, music heard ducked. Every sentence of § 4 passed on `pixel-api37` in
       English on 2026-12-01. Read on the owner's phone on 2026-12-06 in airplane mode with Wi-Fi off:
       nine Polish sentences spoken offline, music ducked under each. The replayed Routes had no
-      coloured, sharp or chained Junction and no via point, so those four forms move to R6 below:
+      coloured or sharp Junction, "then" pair or via point, so those four forms move to R6 below:
       [`phase-7d.md`](phase-7d.md) R3.
 - [x] **Read a phone with no offline voice** (R4) on an emulator: the switch says so, "Install a voice"
       opens the system's settings, the card still works. Passed 2026-12-01 on `pixel-api37` in Polish:
