@@ -78,8 +78,7 @@ def _step(t):
     return _mix(INK, GROUND_FAR, t)
 
 
-TAGLINE_INK = _step(0.25)
-SUBTLE = _step(0.45)
+FEATURES_INK = _step(0.25)
 
 
 def ground(size):
@@ -149,7 +148,7 @@ def render(out_path, tagline_lines, features_text):
     d.text((x, 196 * S), APP_NAME, font=wordmark, fill=INK, anchor="ls")
     for i, line in enumerate(tagline_lines):
         d.text((x, (256 + 50 * i) * S), line, font=tagline, fill=INK, anchor="ls")
-    d.text((x, 374 * S), features_text, font=features, fill=TAGLINE_INK, anchor="ls")
+    d.text((x, 374 * S), features_text, font=features, fill=FEATURES_INK, anchor="ls")
 
     out = base.resize((W, H), Image.LANCZOS).convert("RGB")  # RGB: Play rejects alpha
     out.save(out_path, "PNG", optimize=True)
