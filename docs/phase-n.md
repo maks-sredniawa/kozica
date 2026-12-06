@@ -63,7 +63,13 @@ on screen. The scenes are set up as follows:
   While a recording runs, the Route is followed from the recording's own fixes, so the override no
   longer moves it.
 - **5**: the `hikes` seed, then *Add photos* with the three pictures in the system picker.
-- **6**: the Safety button on the map, the screen showing its Poland section.
+- **6**: the Safety button on the map, the screen showing its Poland section, with the real Ratunek
+  app (`com.pagasolutions.emergencycall_pl`) installed so its row reads "Installed" rather than
+  "Not installed". It was taken on `play-api36`, the emulator signed in to Play, with Ratunek
+  installed from the Play Store; that emulator has `pixel-api37`'s 1080×2424 at 420 dpi. Its API 36
+  SystemUI draws the demo status bar's icons grey and in another shape, so the top 130 px of the
+  capture, the status bar on the screen's plain ground, were taken from the earlier `pixel-api37`
+  capture to keep the set alike.
 
 The emulator's host renderer crashed three times while these were taken, each time just after a
 `force-stop` of the app. Relaunching by closing the app with Back instead of force-stopping it kept it
