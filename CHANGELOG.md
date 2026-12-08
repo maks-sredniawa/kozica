@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/maks-sredniawa/kozica/compare/v0.29.1...v1.0.0) (2026-12-08)
+
+
+### Documentation
+
+* write 1.0.0's release notes for the first public release ([f799a7d](https://github.com/maks-sredniawa/kozica/commit/f799a7d262bb3b49377c416ede314985409e9911))
+
 ## [0.29.1](https://github.com/maks-sredniawa/kozica/compare/v0.29.0...v0.29.1) (2026-12-06)
 
 
