@@ -663,3 +663,17 @@ With the phone sideways, the "You've left the Route" banner in the right-hand pa
 ```
 Przy telefonie obróconym poziomo komunikat „Jesteś poza trasą” w panelu po prawej jest teraz widoczny w całości, razem z przyciskiem Powrót na trasę, wszędzie tam, gdzie panel ma na niego miejsce. Przy największych rozmiarach tekstu nadal się przewija i za każdym razem pojawia się od początku.
 ```
+
+### 1.0.0 — the first public release
+
+**English** — 386/500:
+
+```
+Kozica 1.0: an offline map of the Polish mountains, from the Karkonosze to the Bieszczady. Every marked trail in the colour on its signposts, signed bike and MTB routes, relief and contour lines. Plan a route with walking times, follow it with the next junction on screen (and by voice on a bike), and record hikes and rides with photos. No account, no ads, and it works with no signal.
+```
+
+**Polish** — 382/500:
+
+```
+Kozica 1.0: mapa polskich gór bez internetu, od Karkonoszy po Bieszczady. Każdy znakowany szlak w kolorze ze znaków, szlaki rowerowe i MTB, rzeźba terenu i poziomice. Zaplanuj trasę z czasami przejścia, prowadź się nią z następnym skrzyżowaniem na ekranie (a na rowerze także głosem) i nagrywaj wycieczki piesze i rowerowe ze zdjęciami. Bez konta i bez reklam, a działa bez zasięgu.
+```
