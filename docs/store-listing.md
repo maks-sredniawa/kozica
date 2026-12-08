@@ -672,8 +672,8 @@ Przy telefonie obróconym poziomo komunikat „Jesteś poza trasą” w panelu p
 Kozica 1.0: an offline map of the Polish mountains, from the Karkonosze to the Bieszczady. Every marked trail in the colour on its signposts, signed bike and MTB routes, relief and contour lines. Plan a route with walking times, follow it with the next junction on screen (and by voice on a bike), and record hikes and rides with photos. No account, no ads, and it works with no signal.
 ```
 
-**Polish** — 383/500:
+**Polish** — 385/500:
 
 ```
-Kozica 1.0: mapa polskich gór bez internetu, od Karkonoszy po Bieszczady. Każdy znakowany szlak w kolorze ze znaków, szlaki rowerowe i MTB, rzeźba terenu i poziomice. Zaplanuj trasę z czasami przejścia, daj się jej prowadzić: następne skrzyżowanie na ekranie (a rowerem także głosem), i nagrywaj wycieczki piesze i rowerowe ze zdjęciami. Bez konta i bez reklam, a działa bez zasięgu.
+Kozica 1.0: mapa polskich gór bez internetu, od Karkonoszy po Bieszczady. Każdy znakowany szlak w kolorze ze znaków, szlaki rowerowe i MTB, rzeźba terenu i poziomice. Zaplanuj trasę z czasami przejścia, daj się jej prowadzić – następne skrzyżowanie na ekranie (a rowerem także głosem) – i nagrywaj wycieczki piesze i rowerowe ze zdjęciami. Bez konta i bez reklam, a działa bez zasięgu.
 ```
