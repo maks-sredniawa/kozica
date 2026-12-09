@@ -96,7 +96,7 @@ The owner chose 1.0.0 on 2026-12-08: the `Release-As: 1.0.0` footer rode in with
 and release-please proposed it. versionCode 739 went to production at 100% through
 `publish-play-production.yml` after a dry run Play validated, with `update_listing` off because the
 screenshots and the feature graphic (§ 1, § 1a) were already live. Google passed the review the same
-day: Kozica 1.0.0 is public on Play from 2026-12-08, in every country the Console offered by default.
+day: Kozica 1.0.0 is public on Play from 2026-12-08, in every country the Console offered by default, which the owner chose to keep on 2026-12-09.
 The listing's short and full descriptions were still the October text, so they were replaced from
 [`store-listing.md`](store-listing.md) on 2026-12-09.
 
