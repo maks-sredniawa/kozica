@@ -1,7 +1,7 @@
 # Phase N — Ship shape
 
 Sequence lives in [`PLAN.md`](PLAN.md); the live worklist lives in [`DOD.md`](DOD.md). Screenshots, the
-production-access application and **1.0**. Only § 1 is decided; the rest are headings until planned.
+production-access application and **1.0**, all done: Kozica 1.0.0 is public on Play from 2026-12-08.
 
 ## 1. Screenshots
 
@@ -104,3 +104,11 @@ The listing's short and full descriptions were still the October text, so they w
 `play-whatsnew.py` used `en-US`, so English release notes went up under a language the listing does
 not have, and `update_listing` would have added an `en-US` translation beside it; both now use `en-GB`
 (2026-12-09).
+
+## Readings
+
+`PLAN.md` rule 3: what an emulator cannot show is a phone's job, and an install from Play is one.
+
+| # | What | Where | Result |
+| --- | --- | --- | --- |
+| R1 | 1.0.0 (versionCode 739) installed from Play opens, the Regions and the relief arrive as fast-follow packs, and the map draws | a phone, from the Play Store | *Not taken*: no phone was attached when 1.0.0 went live, and the owner's phone runs the debug build. Owed in [`DOD.md`](DOD.md). The same install path has served the internal and closed tracks since 0.2.0 |

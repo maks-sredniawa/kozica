@@ -13,8 +13,9 @@ on:
   schedule: [{cron: '47 1 * * 0'}]
 
 concurrency:
-  # A new push to the same branch cancels the run still in progress.
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A new push to the same branch cancels the run still in progress. The weekly run keeps a group of
+  # its own, so a merge to main cannot cancel the week's only edge-to-edge run, nor it a merge's run.
+  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -246,8 +247,8 @@ jobs:
   # `edge-to-edge.py` walks ~75 scenes per cell by driving uiautomator taps, and its `settle()`
   # timings are tuned to real hardware — an emulator is where they go flaky rather than fail. A
   # flaky check on every PR is a check people learn to re-run without reading, which is worse than
-  # no check. The Run workflow button, plus the weekly schedule, keeps
-  # the coverage and keeps the merge path honest. Promote it to `pull_request` after steady weeks.
+  # no check. The Run workflow button, plus the weekly schedule, keeps the coverage and keeps the
+  # merge path honest. Promote it to `pull_request` after steady weeks.
   #
   # The second half of the `if:` is the same reasoning as release-please's, for the same repository.
   # This job drives ~75 scenes per cell against screens the template does not have yet — its app is
