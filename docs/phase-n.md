@@ -86,4 +86,21 @@ discourages. `art/make-feature-graphic.py` renders both.
 
 ## 2. Production access
 
+Granted on 2026-11-29, on the second application ([`play-app-content.md`](play-app-content.md) holds
+both sets of answers). Before production the owner skipped every outdoor reading, each recorded in
+[`DOD.md`](DOD.md) with its risk (2026-12-06).
+
 ## 3. 1.0
+
+The owner chose 1.0.0 on 2026-12-08: the `Release-As: 1.0.0` footer rode in with that version's notes,
+and release-please proposed it. versionCode 739 went to production at 100% through
+`publish-play-production.yml` after a dry run Play validated, with `update_listing` off because the
+screenshots and the feature graphic (§ 1, § 1a) were already live. Google passed the review the same
+day: Kozica 1.0.0 is public on Play from 2026-12-08, in every country the Console offered by default.
+The listing's short and full descriptions were still the October text, so they were replaced from
+[`store-listing.md`](store-listing.md) on 2026-12-09.
+
+**The English locale is `en-GB`.** It is the listing's default language. `play-metadata.py` and
+`play-whatsnew.py` used `en-US`, so English release notes went up under a language the listing does
+not have, and `update_listing` would have added an `en-US` translation beside it; both now use `en-GB`
+(2026-12-09).
