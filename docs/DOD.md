@@ -147,7 +147,7 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       Turned on 2026-12-09, the day after 1.0.0 went live on Play.
 - [x] **Install 1.0.0 from Play on a phone and open it** ([`phase-n.md`](phase-n.md) R1): the app opens,
       the Region and relief packs arrive, the map draws. Read by the owner on 2026-12-09: downloaded
-      from Play and working.
+      from Play, opens and works; the relief pack was not checked on its own.
 
 ## Phase 6d — the map keeps up
 
