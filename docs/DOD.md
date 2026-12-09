@@ -200,12 +200,15 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       `pixel-api37`, its overlap with the Record button fixed. On 2026-12-01 at checkpoint D, at 360 dp
       and font scale 2.0 with Record's row higher on the screen, the compact card overlapped Record again
       by 4 px: owed in *Fix the compact card* below, [`phase-7d.md`](phase-7d.md) R9.
-- [ ] **Hear the rest of R9 with TalkBack on a phone**: the card's sentence spoken as one node and the
+- [x] **Hear the rest of R9 with TalkBack on a phone**: the card's sentence spoken as one node and the
       swipe order (sentence, then the mute switch), and a black-marked Junction in the dark theme.
       On `pixel-api36` on 2026-12-05 the live region passed muted, off and unavailable (only the
       Junction's change is announced), and the mute switch read "Off, Mute voice directions, Switch",
       its icon readable in light and dark; TalkBack there ignored injected swipes, so the sentence and
       the order were read only from the tree: [`phase-7d.md`](phase-7d.md) R9.
+      Skipped by the owner on 2026-12-09, risk accepted: the tree gives the sentence as one node
+      before the mute switch, but TalkBack's spoken order and a black-marked Junction in the dark
+      theme stay unheard.
 - [x] **Read the voice with the screen off while Recording** (R5) on the test phone, then on the owner's
       phone with autostart read first; battery per hour at 2 s fixes. The emulator half passed on
       2026-12-01 (the hand-over at Record, Pause, Resume and Stop, the leg back, 2 s fixes, the Track's
