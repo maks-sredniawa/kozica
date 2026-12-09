@@ -1,8 +1,9 @@
 # Kozica
 
-Kozica is an offline hiking map of the Polish mountains, from the Karkonosze to the Bieszczady and
-across the Czech and Slovak borders, with every marked trail drawn in its signposts' colour. Plan a
-route over the trails, record a hike, and look back at it, all without signal.
+Kozica is an offline hiking and cycling map of the Polish mountains, from the Karkonosze to the
+Bieszczady and across the Czech and Slovak borders, with every marked trail and signed bike route
+drawn in its signposts' colour. Plan a route, follow it, record a hike or a ride, and look back at
+it, all without signal. It is on [Google Play](https://play.google.com/store/apps/details?id=io.github.srednimax.kozica).
 
 The app has no permission to use the internet and never opens a network connection. Free, no
 ads, no account.

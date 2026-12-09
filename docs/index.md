@@ -15,6 +15,14 @@ and entirely on your own phone: no account, no sign-up, and no permission to use
 - **Everything else you look for on the way** — paths, huts and shelters, peaks, passes, springs,
   viewpoints, car parks and stops, national-park boundaries and the state border, in a light and a
   dark style.
+- **Routes over the trails** — pick points from search or hold a finger on the map, and Kozica draws
+  the route over the marked trails with its length, ascent and descent, the walking time to each
+  point by the rule on Polish signposts, and its profile; then follow it, with the next junction on
+  screen.
+- **Bike routes** — switch to Cycling and the signed touring and MTB routes come forward, each in its
+  colour with its plate, with riding times and, while you follow a route, the next turn spoken.
+- **Your hikes and rides** — record with the screen off and the phone in your pocket; each outing
+  keeps its track, times, ascent, descent, profile, a note and photos pinned where they were taken.
 - **Where you are** — one tap shows your position, its accuracy and the direction you are facing,
   read on the phone and never sent anywhere.
 
