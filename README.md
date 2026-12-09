@@ -10,7 +10,7 @@ ads, no account.
 
 ## Status
 
-On Google Play's internal and closed testing tracks; production and 1.0 follow the closed test.
+Live on [Google Play](https://play.google.com/store/apps/details?id=io.github.srednimax.kozica) since 1.0.0 on 2026-12-08; each release also goes to the internal and closed testing tracks.
 
 ## Contributing
 
