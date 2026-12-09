@@ -3,9 +3,9 @@
 
 The Console takes release notes for all languages in a **single** textarea, tagged by locale:
 
-    <en-US>
+    <en-GB>
     …
-    </en-US>
+    </en-GB>
     <pl-PL>
     …
     </pl-PL>
@@ -43,7 +43,7 @@ LIMIT = 500
 # The heading label used in store-listing.md -> Play's locale code. Play wants a *region*, so `pl`
 # alone is not accepted; `pt-BR` is already regional and stays as it is.
 LOCALES = {
-    "English": "en-US",
+    "English": "en-GB",
     "Polish": "pl-PL",
     "German": "de-DE",
     "Spanish": "es-ES",
@@ -77,7 +77,7 @@ def shipped_locales() -> set[str]:
 
     The base `values/` is English and has no qualifier, so it is added explicitly.
     """
-    found = {"en-US"}
+    found = {"en-GB"}
     for path in RES.glob("values-*"):
         qualifier = path.name[len("values-") :]
         if qualifier in RES_QUALIFIER:
@@ -162,9 +162,9 @@ def main() -> int:
     # Not an error: a listing may carry a language the app does not, and that is the listing's call.
     extra = set(notes) - shipped_locales()
 
-    # en-US first because it is the listing's default language and the one a reviewer reads; the
+    # en-GB first because it is the listing's default language and the one a reviewer reads; the
     # rest alphabetical so two runs of this script always produce the same block.
-    order = (["en-US"] if "en-US" in notes else []) + sorted(k for k in notes if k != "en-US")
+    order = (["en-GB"] if "en-GB" in notes else []) + sorted(k for k in notes if k != "en-GB")
     block = "\n".join(f"<{locale}>\n{notes[locale]}\n</{locale}>" for locale in order)
 
     print(block)

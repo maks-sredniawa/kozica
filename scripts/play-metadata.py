@@ -88,7 +88,7 @@ FIELDS = {
 
 # The locale tag a screenshot filename carries (see screenshots.py's locale_tag) -> Play's code.
 APP_TAG = {
-    "en": "en-US",
+    "en": "en-GB",
     "pl": "pl-PL",
     "cs": "cs-CZ",
     "de": "de-DE",
