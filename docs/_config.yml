@@ -16,8 +16,9 @@ remote_theme: maks-sredniawa/pages-theme
 plugins:
   - jekyll-remote-theme
 title: Kozica
-description: A hiking map of the Polish mountains that works with no signal at all.
+description: A hiking and cycling map of the Polish mountains that works with no signal at all.
 maksforge:
   icon: /assets/icons/kozica.webp
-  status: building
+  status: live
+  play: https://play.google.com/store/apps/details?id=io.github.srednimax.kozica
   kind: Android app

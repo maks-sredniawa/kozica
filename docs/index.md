@@ -5,8 +5,8 @@ title: Kozica
 
 # Kozica
 
-**A hiking map of the Polish mountains that works with no signal at all.** Free, ad-free, and
-entirely on your own phone: no account, no sign-up, and no permission to use the internet.
+**A hiking and cycling map of the Polish mountains that works with no signal at all.** Free, ad-free,
+and entirely on your own phone: no account, no sign-up, and no permission to use the internet.
 
 ## What it does
 
