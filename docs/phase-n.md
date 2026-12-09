@@ -111,4 +111,4 @@ not have, and `update_listing` would have added an `en-US` translation beside it
 
 | # | What | Where | Result |
 | --- | --- | --- | --- |
-| R1 | 1.0.0 (versionCode 739) installed from Play opens, the Regions and the relief arrive as fast-follow packs, and the map draws | a phone, from the Play Store | *Not taken*: no phone was attached when 1.0.0 went live, and the owner's phone runs the debug build. Owed in [`DOD.md`](DOD.md). The same install path has served the internal and closed tracks since 0.2.0 |
+| R1 | 1.0.0 (versionCode 739) installed from Play opens, the Regions and the relief arrive as fast-follow packs, and the map draws | a phone, from the Play Store | **Pass**, 2026-12-09, read by the owner on a phone: 1.0.0 downloaded from the Play Store, opened and working. Not watched over adb: which phone, and how long the packs took, were not recorded |
