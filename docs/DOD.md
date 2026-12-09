@@ -79,10 +79,12 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       `RELEASE_PLEASE_TOKEN`. Pages was turned off on 2026-11-07.
 - [x] **Set the five Play secrets and create the service account.** All in place; 0.2.0 reached
       internal testing by itself on 2026-10-20.
-- [ ] **Plan the closed test.** A new personal developer account reaches production only after a
+- [x] **Plan the closed test.** A new personal developer account reaches production only after a
       closed test — at the time of writing 12 testers opted in for 14 continuous days, then an access
       application. Recruit the testers before the build is ready, not after; `publish-play-closed.yml`
       moves each build to them.
+      Done: the closed test ran from 0.13.0 on, production access was granted on 2026-11-29 and 1.0.0
+      went live on 2026-12-08.
 - [x] **Decide the `applicationId` deliberately.** `io.github.srednimax.kozica`, fixed by the Play
       entry.
 - [x] **Take checkpoint E, phase 2b's since phase 2 split.** Passed with 0.3.0 (R4, R7, R8, R9);
@@ -138,10 +140,11 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       the Bike route sheet puts "60.2 km · with gaps" on its own line, the Trail and Outing sheets fit
       one line. At 1.0 the four figures share one line, 17 dp apart; at 1.3 in Polish the time wraps
       and "Długość", "Podejścia" and "Zejścia" stand apart.
-- [ ] **Turn on the weekly CI run once the app is live on Play.** Add
+- [x] **Turn on the weekly CI run once the app is live on Play.** Add
       `schedule: [{cron: '47 1 * * 0'}]` under `on:` in `.github/workflows/ci.yml`. Until then
       edge-to-edge runs only from the Run workflow button. GitHub's schedule is best-effort, so a
       week with no run is not a green week: read the run list.
+      Turned on 2026-12-09, the day after 1.0.0 went live on Play.
 
 ## Phase 6d — the map keeps up
 
