@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.0](https://github.com/maks-sredniawa/kozica/compare/v1.1.0...v1.2.0) (2026-12-12)
+
+
+### Features
+
+* speak Czech, German, Spanish, French, Italian, Brazilian Portuguese and Ukrainian ([4338882](https://github.com/maks-sredniawa/kozica/commit/433888207ab7974d8617bb0c858b23e8e0613443))
+* swipe the Route sheet up or down to show or hide its details ([50c8f54](https://github.com/maks-sredniawa/kozica/commit/50c8f5449593ce5e9a4aaf8d90371d85d63896d6))
+
+
+### Bug Fixes
+
+* give Brazilian Portuguese its own voice and keep every shared:support header ([d85c90d](https://github.com/maks-sredniawa/kozica/commit/d85c90d65a81abe73faab874d26de6c71df7ffe1))
+* let a swipe that changes nothing on the Route sheet scroll on ([11aec9b](https://github.com/maks-sredniawa/kozica/commit/11aec9b0a2ab576931d867ac043b94069889da73))
+* wrap the Settings chip rows so every language can be picked on a narrow phone ([51de5a8](https://github.com/maks-sredniawa/kozica/commit/51de5a835888d35ae0fb593aa8f002c25c49e2eb))
+
 ## [1.1.0](https://github.com/maks-sredniawa/kozica/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 
