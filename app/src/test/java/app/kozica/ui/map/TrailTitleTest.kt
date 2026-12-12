@@ -57,6 +57,19 @@ class TrailTitleTest {
     }
 
     @Test
+    fun `a colour word written in lower case still starts a title with a capital`() {
+        val lower =
+            TrailWords(
+                colours = TrailColour.entries.associateWith { it.stored },
+                withEnds = "%1\$s trail: %2\$s – %3\$s",
+                colourOnly = "Trail %1\$s",
+                polish = false,
+            )
+        assertEquals("Red trail: Kuźnice – Hala", trailTitle(unnamed, "Kuźnice", "Hala", lower))
+        assertEquals("Trail red", trailTitle(unnamed, null, null, lower))
+    }
+
+    @Test
     fun `the places nearest the walk's ends, then the colour alone`() {
         assertEquals("Red Trail: Kuźnice – Kasprowy Wierch", trailTitle(unnamed, "Kuźnice", "Kasprowy Wierch", english))
         assertEquals("Red Trail", trailTitle(unnamed, "Kuźnice", null, english))

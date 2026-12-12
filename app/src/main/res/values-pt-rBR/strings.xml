@@ -1,0 +1,534 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Brazilian Portuguese. Translated from **English only** — never from another translation, which
+    compounds every interpretation the first translator made.
+
+    Informal `você`, and the app is "o Kozica". Trail is "trilha", Bike route "rota ciclística" and
+    MTB route "rota de MTB", all feminine, so the trail_colour_ adjectives are feminine and agree
+    with every title they go into. A Route is "percurso", kept apart from "rota ciclística".
+
+    Note the three plural categories: Portuguese uses `one`, `many` and `other`. The `many` form is
+    CLDR's large-number category and is unreachable for these counts, but `TranslationTest` requires
+    it, so it carries the same text as `other`.
+-->
+<resources>
+    <string name="action_back">Voltar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_ok">OK</string>
+    <string name="action_undo">Desfazer</string>
+
+    <string name="map_downloading">Baixando mapas — %1$d de %2$d</string>
+    <string name="map_updating">Os dados do mapa estão sendo atualizados.</string>
+    <string name="map_osm_credit">© Contribuidores do OpenStreetMap</string>
+    <string name="map_relief_credit">Relevo: %1$s</string>
+    <string name="map_osm_date">Dados OSM: %1$s</string>
+    <string name="map_position_show">Mostrar minha posição</string>
+    <string name="map_position_course_up">Girar o mapa para a minha direção de deslocamento</string>
+    <string name="map_position_north_up">Manter o norte para cima</string>
+    <string name="map_compass">Girar o mapa para o norte</string>
+    <string name="map_full_screen">Mostrar o mapa em tela cheia</string>
+    <string name="map_full_screen_leave">Sair da tela cheia</string>
+    <string name="map_location_approximate">Só a localização aproximada.</string>
+    <string name="map_location_approximate_body">Permita a localização exata para ver onde você está numa trilha.</string>
+    <string name="map_location_allow">Permitir</string>
+    <string name="map_location_off">A localização está desativada.</string>
+    <string name="map_position_stale">Última posição há %1$s.</string>
+    <string name="map_position_outside">Você está fora das montanhas que este mapa cobre.</string>
+    <string name="map_location_settings">Configurações</string>
+
+    <string name="map_retry">Tentar de novo</string>
+    <string name="map_retry_sized">Tentar de novo — %1$s</string>
+    <string name="map_waiting_for_wifi">Aguardando Wi-Fi</string>
+    <string name="map_mobile_data">Baixar pelos dados móveis</string>
+    <string name="map_needs_confirmation">O Play precisa da sua confirmação</string>
+    <string name="map_confirm">Confirmar</string>
+    <string name="map_download_failed">Falha no download</string>
+
+    <string name="map_search">Buscar</string>
+    <string name="map_search_clear">Limpar busca</string>
+    <string name="map_planning_missing">Busca e planejamento não estão neste build</string>
+    <string name="route_planning">Planejando…</string>
+    <string name="mode_hiking">A pé</string>
+    <string name="mode_cycling">De bicicleta</string>
+    <string name="filter_all">Todas</string>
+    <string name="filter_touring">Cicloturismo</string>
+    <string name="filter_mtb">MTB</string>
+    <string name="filter_menu">Rotas ciclísticas: %1$s</string>
+    <plurals name="search_hint_trails">
+        <item quantity="one">%d trilha encontrada: ver no modo “A pé”</item>
+        <item quantity="many">%d trilhas encontradas: ver no modo “A pé”</item>
+        <item quantity="other">%d trilhas encontradas: ver no modo “A pé”</item>
+    </plurals>
+    <plurals name="search_hint_bike_routes">
+        <item quantity="one">%d rota ciclística encontrada: ver no modo “De bicicleta”</item>
+        <item quantity="many">%d rotas ciclísticas encontradas: ver no modo “De bicicleta”</item>
+        <item quantity="other">%d rotas ciclísticas encontradas: ver no modo “De bicicleta”</item>
+    </plurals>
+    <string name="route_start">Início</string>
+    <string name="route_end">Fim</string>
+    <string name="route_add">Adicionar</string>
+    <string name="route_via">Via %1$s</string>
+    <string name="route_details_show">Mostrar detalhes do percurso</string>
+    <string name="route_details_hide">Ocultar detalhes do percurso</string>
+    <string name="route_reverse">Inverter</string>
+    <string name="route_save">Salvar percurso</string>
+    <string name="route_save_changes">Salvar alterações</string>
+    <string name="route_closed">Percurso fechado</string>
+    <string name="route_unsaved">Alterações não salvas</string>
+    <string name="route_name">Nome</string>
+    <string name="route_move_up">Mover para cima</string>
+    <string name="route_move_down">Mover para baixo</string>
+    <string name="route_remove">Remover ponto</string>
+    <string name="route_off_trail">A %1$s da trilha mais próxima</string>
+    <string name="route_no_way">Não há caminho pelas trilhas entre %1$s e %2$s</string>
+    <string name="route_demanding">Inclui um trecho exigente: %1$s</string>
+    <string name="route_off_bike_route">A %1$s da rota ciclística mais próxima</string>
+    <string name="route_no_way_bike_routes">Não há caminho pelas rotas ciclísticas entre %1$s e %2$s</string>
+    <string name="route_demanding_ride">Inclui um trecho exigente: %1$s</string>
+    <string name="route_length">Extensão</string>
+    <string name="route_ascent">Subida</string>
+    <string name="route_descent">Descida</string>
+    <string name="route_walking_time">Tempo de caminhada</string>
+    <string name="route_riding_time">Tempo de pedalada</string>
+    <string name="route_time_approximate">≈ %1$s</string>
+    <string name="route_time_under">&lt; %1$s</string>
+    <string name="following_follow">Seguir</string>
+    <string name="following_stop">Parar</string>
+    <string name="following_find_me">Me localizar no percurso</string>
+    <string name="following_next">Próximo: %1$s · %2$s · ↑ %3$s · %4$s</string>
+    <string name="following_to_end">Até o fim: %1$s · ↑ %2$s · %3$s</string>
+    <string name="following_ended">Você chegou ao fim do percurso</string>
+    <string name="following_route_changed">Acompanhamento interrompido: o percurso mudou</string>
+    <string name="following_not_found">Ainda não foi possível encontrar você no percurso</string>
+    <string name="following_needs_precise">O acompanhamento precisa da localização exata</string>
+    <string name="following_location_settings">Configurações de localização</string>
+    <string name="following_left">Você saiu do percurso · a %1$s dele</string>
+    <string name="following_back">Volta ao percurso</string>
+    <string name="following_back_leg">Volta ao percurso: %1$s · %2$s</string>
+    <string name="following_back_off_trail">Volta ao percurso a partir da trilha mais próxima, a %1$s</string>
+    <string name="following_back_no_way">Não há caminho de volta ao percurso pelas trilhas</string>
+    <string name="following_back_off_bike_route">Volta ao percurso a partir da rota ciclística mais próxima, a %1$s</string>
+    <string name="following_back_no_way_bike_routes">Não há caminho de volta ao percurso pelas rotas ciclísticas</string>
+    <string name="junction_in">Em %1$s, %2$s</string>
+    <string name="junction_straight">siga em frente</string>
+    <string name="junction_slight_left">vire levemente à esquerda</string>
+    <string name="junction_slight_right">vire levemente à direita</string>
+    <string name="junction_left">vire à esquerda</string>
+    <string name="junction_right">vire à direita</string>
+    <string name="junction_sharp_left">vire acentuadamente à esquerda</string>
+    <string name="junction_sharp_right">vire acentuadamente à direita</string>
+    <string name="junction_onto_bike_route">%1$s na rota ciclística %2$s</string>
+    <string name="junction_onto_mtb_route">%1$s na rota de MTB %2$s</string>
+    <string name="junction_onto_trail">%1$s na trilha %2$s</string>
+    <string name="junction_onto_another_bike_route">%1$s em outra rota ciclística</string>
+    <string name="junction_onto_another_mtb_route">%1$s em outra rota de MTB</string>
+    <string name="junction_onto_another_trail">%1$s em outra trilha</string>
+    <string name="junction_leaving_bike_route">%1$s, saindo da rota ciclística</string>
+    <string name="junction_leaving_trail">%1$s, saindo da trilha</string>
+    <string name="junction_another_bike_route">Outra rota ciclística</string>
+    <string name="junction_another_mtb_route">Outra rota de MTB</string>
+    <string name="junction_another_trail">Outra trilha</string>
+    <string name="bend">Curva</string>
+    <string name="bend_left_in">Curva fechada à esquerda em %1$s</string>
+    <string name="bend_right_in">Curva fechada à direita em %1$s</string>
+    <string name="junction_mute">Silenciar</string>
+    <string name="junction_mute_voice">Silenciar instruções por voz</string>
+    <plurals name="voice_in_metres">
+        <item quantity="one">Em %1$d metro, %2$s</item>
+        <item quantity="many">Em %1$d metros, %2$s</item>
+        <item quantity="other">Em %1$d metros, %2$s</item>
+    </plurals>
+    <string name="voice_now">%1$s agora</string>
+    <string name="voice_then">%1$s, depois %2$s</string>
+    <string name="voice_then_straight">em frente</string>
+    <string name="voice_then_slight_left">levemente à esquerda</string>
+    <string name="voice_then_slight_right">levemente à direita</string>
+    <string name="voice_then_left">à esquerda</string>
+    <string name="voice_then_right">à direita</string>
+    <string name="voice_then_sharp_left">acentuadamente à esquerda</string>
+    <string name="voice_then_sharp_right">acentuadamente à direita</string>
+    <plurals name="voice_bend_left">
+        <item quantity="one">Curva fechada à esquerda em %1$d metro</item>
+        <item quantity="many">Curva fechada à esquerda em %1$d metros</item>
+        <item quantity="other">Curva fechada à esquerda em %1$d metros</item>
+    </plurals>
+    <plurals name="voice_bend_right">
+        <item quantity="one">Curva fechada à direita em %1$d metro</item>
+        <item quantity="many">Curva fechada à direita em %1$d metros</item>
+        <item quantity="other">Curva fechada à direita em %1$d metros</item>
+    </plurals>
+    <string name="voice_left_route">Você saiu do percurso</string>
+    <string name="voice_back_on_route">De volta ao percurso</string>
+    <string name="voice_reached">Ponto alcançado: %1$s</string>
+    <string name="voice_arrived">Você chegou</string>
+    <string name="route_time_signposts">placas: %1$s</string>
+    <plurals name="pace_yours">
+        <item quantity="one">Seu ritmo: %1$s× o tempo das placas, com base em %2$d caminhada</item>
+        <item quantity="many">Seu ritmo: %1$s× o tempo das placas, com base em %2$d caminhadas</item>
+        <item quantity="other">Seu ritmo: %1$s× o tempo das placas, com base em %2$d caminhadas</item>
+    </plurals>
+    <plurals name="pace_floored">
+        <item quantity="one">Seu ritmo: %1$s× o tempo das placas, o mais rápido que o Kozica mostra, com base em %2$d caminhada</item>
+        <item quantity="many">Seu ritmo: %1$s× o tempo das placas, o mais rápido que o Kozica mostra, com base em %2$d caminhadas</item>
+        <item quantity="other">Seu ritmo: %1$s× o tempo das placas, o mais rápido que o Kozica mostra, com base em %2$d caminhadas</item>
+    </plurals>
+    <string name="pace_none">Tempos das placas. Seu próprio ritmo começa depois de 3 caminhadas gravadas de 3 km e uma hora ou mais.</string>
+    <plurals name="ride_pace_yours_bike">
+        <item quantity="one">Seu ritmo com %1$s: %2$s× a regra, com base em %3$d pedalada</item>
+        <item quantity="many">Seu ritmo com %1$s: %2$s× a regra, com base em %3$d pedaladas</item>
+        <item quantity="other">Seu ritmo com %1$s: %2$s× a regra, com base em %3$d pedaladas</item>
+    </plurals>
+    <plurals name="ride_pace_yours">
+        <item quantity="one">Seu ritmo: %1$s× a regra, com base em %2$d pedalada</item>
+        <item quantity="many">Seu ritmo: %1$s× a regra, com base em %2$d pedaladas</item>
+        <item quantity="other">Seu ritmo: %1$s× a regra, com base em %2$d pedaladas</item>
+    </plurals>
+    <plurals name="ride_pace_floored_bike">
+        <item quantity="one">Seu ritmo com %1$s: %2$s× a regra, o mais rápido que o Kozica mostra, com base em %3$d pedalada</item>
+        <item quantity="many">Seu ritmo com %1$s: %2$s× a regra, o mais rápido que o Kozica mostra, com base em %3$d pedaladas</item>
+        <item quantity="other">Seu ritmo com %1$s: %2$s× a regra, o mais rápido que o Kozica mostra, com base em %3$d pedaladas</item>
+    </plurals>
+    <plurals name="ride_pace_floored">
+        <item quantity="one">Seu ritmo: %1$s× a regra, o mais rápido que o Kozica mostra, com base em %2$d pedalada</item>
+        <item quantity="many">Seu ritmo: %1$s× a regra, o mais rápido que o Kozica mostra, com base em %2$d pedaladas</item>
+        <item quantity="other">Seu ritmo: %1$s× a regra, o mais rápido que o Kozica mostra, com base em %2$d pedaladas</item>
+    </plurals>
+    <string name="ride_pace_none">Estimativa do Kozica. Seu próprio ritmo começa depois de 3 pedaladas de 5 km e 20 minutos ou mais.</string>
+
+    <string name="nav_map">Mapa</string>
+    <string name="routes_title">Percursos</string>
+    <string name="routes_empty">Nenhum percurso salvo ainda</string>
+    <string name="routes_rename">Renomear</string>
+    <string name="routes_delete">Excluir percurso</string>
+    <string name="routes_delete_confirm">Excluir %1$s?</string>
+    <string name="routes_more">Opções de %1$s</string>
+
+    <string name="place_peak">Pico</string>
+    <string name="place_pass">Passo</string>
+    <string name="place_hut">Refúgio</string>
+    <string name="place_shelter">Abrigo</string>
+    <string name="place_viewpoint">Mirante</string>
+    <string name="place_town">Cidade</string>
+    <string name="place_village">Vilarejo</string>
+    <string name="place_hamlet">Povoado</string>
+    <string name="place_lake">Lago</string>
+    <string name="place_clearing">Clareira</string>
+    <string name="place_place">Local</string>
+
+    <string name="settings_title">Configurações</string>
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_material_you">Usar as cores do meu papel de parede</string>
+    <string name="settings_material_you_hint">Android 12 e versões mais recentes. Desativado por padrão, para o app manter a própria paleta.</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Sistema</string>
+    <string name="settings_data">Seus dados</string>
+    <string name="settings_backup">Backup e restauração</string>
+
+    <string name="bikes_title">Minhas bicicletas</string>
+    <string name="bikes_add">Adicionar bicicleta</string>
+    <string name="bikes_add_confirm">Adicionar</string>
+    <string name="bikes_name">Nome da bicicleta</string>
+    <string name="bikes_name_taken">Esse nome já está em uso.</string>
+    <string name="bikes_rename">Renomear</string>
+    <string name="bikes_add_photo">Adicionar foto</string>
+    <string name="bikes_change_photo">Trocar foto</string>
+    <string name="bikes_remove_photo">Remover foto</string>
+    <string name="bikes_remove_photo_confirm">Remover a foto de %1$s? Isso não pode ser desfeito.</string>
+    <string name="bikes_remove">Remover</string>
+    <string name="bikes_delete">Excluir</string>
+    <plurals name="bikes_delete_confirm_rides">
+        <item quantity="one">Excluir %1$s? A %2$d pedalada feita com ela continua salva, sem bicicleta.</item>
+        <item quantity="many">Excluir %1$s? As %2$d pedaladas feitas com ela continuam salvas, sem bicicleta.</item>
+        <item quantity="other">Excluir %1$s? As %2$d pedaladas feitas com ela continuam salvas, sem bicicleta.</item>
+    </plurals>
+    <string name="bikes_delete_confirm">Excluir %1$s?</string>
+    <plurals name="bikes_rides">
+        <item quantity="one">%d pedalada</item>
+        <item quantity="many">%d pedaladas</item>
+        <item quantity="other">%d pedaladas</item>
+    </plurals>
+    <string name="bikes_empty">Nenhuma bicicleta ainda. Adicione uma para ter um ritmo por bicicleta.</string>
+    <string name="bikes_more">Opções de %1$s</string>
+    <string name="bike_title">Bicicleta</string>
+    <string name="bike_none">Sem bicicleta</string>
+    <string name="bike_chip">Bicicleta: %1$s</string>
+
+    <string name="backup_auto_title">Backup automático</string>
+    <string name="backup_auto_never">Nenhum backup automático foi registrado neste celular</string>
+    <string name="backup_auto_recorded">Último backup automático: %1$s</string>
+    <string name="backup_auto_stale">Último backup automático: %1$s, há mais de duas semanas</string>
+    <plurals name="backup_auto_excluded">
+        <item quantity="one">%d prévia de foto não coube e ficou de fora</item>
+        <item quantity="many">%d prévias de fotos não couberam e ficaram de fora</item>
+        <item quantity="other">%d prévias de fotos não couberam e ficaram de fora</item>
+    </plurals>
+    <string name="backup_auto_over_quota">O último backup automático era grande demais para o espaço de backup do Android e não foi salvo. Exporte para guardar uma cópia.</string>
+    <string name="backup_auto_photos">O backup automático guarda seus passeios, bicicletas, notas e percursos, mas não suas fotos. Exporte tudo para guardar as fotos.</string>
+    <string name="backup_auto_settings">Configurações de backup</string>
+    <string name="backup_export_title">Exportar</string>
+    <string name="backup_explainer">Tudo fica neste celular. Um backup é um único arquivo que você guarda onde quiser.</string>
+    <string name="backup_scope_records">Registros</string>
+    <string name="backup_scope_everything">Tudo</string>
+    <string name="backup_scope_records_help">Seus passeios, bicicletas, notas, percursos e configurações, com pequenas prévias das fotos. Pequeno o bastante para enviar por e-mail.</string>
+    <string name="backup_scope_everything_help">Os registros e as fotos completas. O arquivo pode ficar grande.</string>
+    <string name="backup_export_share">Exportar e compartilhar</string>
+    <string name="backup_export_folder">Salvar em %1$s</string>
+    <string name="backup_exporting">Exportando…</string>
+    <string name="backup_share">Compartilhar backup</string>
+    <string name="backup_export_failed">Não foi possível salvar o backup. Verifique se o celular tem espaço livre.</string>
+    <string name="backup_folder_title">Pasta de exportação</string>
+    <string name="backup_folder_none">Nenhuma pasta escolhida. Um backup abre o menu de compartilhamento.</string>
+    <string name="backup_folder_chosen">Os backups podem ser salvos em %1$s.</string>
+    <string name="backup_folder_unavailable">O Kozica não consegue mais salvar na pasta que você escolheu. Escolha a pasta de novo ou esqueça-a.</string>
+    <string name="backup_folder_choose">Escolher pasta</string>
+    <string name="backup_folder_change">Trocar pasta</string>
+    <string name="backup_folder_forget">Esquecer pasta</string>
+    <string name="backup_folder_saved">Salvo como %1$s</string>
+    <string name="backup_folder_refused">A pasta não aceitou o arquivo, então ele está no menu de compartilhamento.</string>
+    <string name="backup_folder_not_remembered">O Kozica não conseguiu manter o acesso a essa pasta.</string>
+    <string name="backup_folder_no_picker">Este celular não tem seletor de pastas.</string>
+    <string name="backup_restore_title">Restaurar</string>
+    <string name="backup_restore_help">Restaurar substitui seus passeios, bicicletas, notas, percursos e configurações pelos do backup. As fotos que já estão no celular ficam. O que você tem agora é salvo antes, em “Cópias salvas”.</string>
+    <string name="backup_restore">Restaurar de um arquivo…</string>
+    <string name="backup_restore_confirm_title">Restaurar este backup?</string>
+    <string name="backup_restore_confirm_body">Backup (%1$s) de %2$s. Ele substitui seus passeios, bicicletas, notas, percursos e configurações. O que você tem agora é salvo antes.</string>
+    <string name="backup_restore_confirm">Restaurar</string>
+    <string name="backup_restoring">Restaurando…</string>
+    <string name="backup_refused_title">Não restaurado</string>
+    <string name="backup_refused_not_a_backup">Este arquivo não é um backup do Kozica. Nada foi alterado no celular.</string>
+    <string name="backup_refused_newer">Este backup foi feito por uma versão mais nova do Kozica (versão de dados %1$d; esta lê até a %2$d). Atualize o app e tente de novo. Nada foi alterado no celular.</string>
+    <string name="backup_refused_too_large">Este arquivo é grande demais para ser restaurado. Nada foi alterado no celular.</string>
+    <string name="backup_refused_unreadable">Não foi possível abrir os dados deste backup. Nada foi alterado no celular.</string>
+    <string name="backup_refused_recording">Um passeio ainda está sendo gravado. Pare ou finalize a gravação primeiro e depois restaure. Nada foi alterado no celular.</string>
+    <string name="backup_restored_title">Restaurado</string>
+    <string name="backup_restored_scope">Backup (%1$s) de %2$s.</string>
+    <plurals name="backup_restored_images">
+        <item quantity="one">%d imagem restaurada.</item>
+        <item quantity="many">%d imagens restauradas.</item>
+        <item quantity="other">%d imagens restauradas.</item>
+    </plurals>
+    <plurals name="backup_restored_kept">
+        <item quantity="one">%d imagem que já estava no celular foi mantida.</item>
+        <item quantity="many">%d imagens que já estavam no celular foram mantidas.</item>
+        <item quantity="other">%d imagens que já estavam no celular foram mantidas.</item>
+    </plurals>
+    <string name="backup_restored_media_incomplete">Não foi possível salvar algumas imagens, provavelmente por falta de espaço. Guarde o arquivo de backup: ele ainda as contém.</string>
+    <string name="backup_restored_snapshot">O que você tinha antes está salvo em “Cópias salvas”.</string>
+    <string name="backup_restored_close_help">O Kozica fecha para concluir. Abra de novo para ver os dados restaurados.</string>
+    <string name="backup_restored_close">Fechar o Kozica</string>
+    <string name="preserved_title">Cópias salvas</string>
+    <string name="preserved_empty">Nenhuma cópia salva.</string>
+    <string name="preserved_help">O Kozica salva uma cópia antes de cada restauração, para que ela possa ser desfeita, e nunca exclui uma cópia por conta própria.</string>
+    <string name="preserved_kind_snapshot">Antes de uma restauração</string>
+    <string name="preserved_kind_wipe">De uma versão mais antiga do app</string>
+    <string name="preserved_not_restorable">O Kozica não consegue carregar esta cópia de volta. Compartilhe-a para guardá-la.</string>
+    <string name="preserved_restore">Restaurar</string>
+    <string name="preserved_share">Compartilhar</string>
+    <string name="preserved_delete">Excluir</string>
+    <string name="preserved_delete_title">Excluir esta cópia?</string>
+    <string name="preserved_delete_body">O arquivo %1$s será excluído. Isso não pode ser desfeito.</string>
+
+    <string name="licences_map_data">Os dados do mapa desta versão</string>
+    <string name="licences_map_data_hint">Abre a página desta versão no GitHub, onde os arquivos do mapa são oferecidos sob a Open Database License.</string>
+    <string name="licences_relief_modified">Reamostrados, mesclados e convertidos em curvas de nível pelo Kozica.</string>
+
+    <string name="schema_mismatch_title">Estes dados foram salvos por outra versão</string>
+    <string name="schema_mismatch_body">Os dados neste celular foram salvos na versão %1$d, e este build lê a versão %2$d.</string>
+    <string name="schema_mismatch_copy">Uma cópia foi guardada como %1$s. Nada foi excluído.</string>
+
+    <string name="safety_title">Segurança</string>
+    <string name="safety_intro">O Kozica funciona sem sinal. Estas linhas abrem outros apps e páginas; uma ligação ou uma página precisa de sinal.</string>
+    <string name="safety_emergency">Número de emergência, nos três países</string>
+    <string name="safety_emergency_hint">%1$s, em qualquer rede: quando você não tem certeza de em que país está, ou quando nenhum outro número completa a ligação. Abre o app de telefone com o número digitado; você faz a ligação.</string>
+    <string name="safety_rescue">Ligar para o resgate de montanha</string>
+    <string name="safety_dial_hint">%1$s. Abre o app de telefone com o número digitado; você faz a ligação.</string>
+    <string name="safety_rescue_fallback">Ligar para o resgate de montanha se o %1$s não completar a ligação</string>
+    <string name="safety_rescue_fallback_hint">%1$s, com um chip polonês ou estrangeiro, em roaming também. Abre o app de telefone com o número digitado; você faz a ligação.</string>
+    <string name="safety_rescue_app">App de resgate: %1$s</string>
+    <string name="safety_app_installed">Instalado. Abra o app antes de sair para verificar se ele está configurado.</string>
+    <string name="safety_app_missing">Não instalado. Instale pelo Google Play e configure antes de sair.</string>
+    <string name="safety_avalanche">Boletim de avalanches, %1$s</string>
+    <string name="safety_weather">Previsão do tempo na montanha, %1$s</string>
+    <string name="safety_weather_model">Mapas de modelos meteorológicos para as montanhas, %1$s</string>
+    <string name="safety_opens_browser">%1$s, no seu navegador</string>
+    <string name="safety_no_dialler">Nenhum app de telefone neste celular para abrir.</string>
+    <string name="safety_no_browser">Nenhum navegador neste celular para abrir.</string>
+    <string name="safety_poland">Polônia</string>
+    <string name="safety_slovakia">Eslováquia</string>
+    <string name="safety_czechia">Tchéquia</string>
+
+    <string name="record">Gravar</string>
+    <string name="record_a_hike">Gravar uma caminhada</string>
+    <string name="record_a_ride">Gravar uma pedalada</string>
+    <string name="record_channel">Gravação de passeios</string>
+    <string name="record_recording">Gravando</string>
+    <string name="record_recording_ride">Gravando uma pedalada</string>
+    <string name="record_paused">Em pausa</string>
+    <string name="record_resumed_moving">Gravação retomada — você está em movimento</string>
+    <string name="record_pause">Pausar</string>
+    <string name="record_resume">Retomar</string>
+    <string name="record_stop">Parar</string>
+    <string name="record_stop_title">Parar a gravação?</string>
+    <string name="record_stop_body">A caminhada é salva e depois não dá para acrescentar nada a ela.</string>
+    <string name="record_stop_body_ride">A pedalada é salva e depois não dá para acrescentar nada a ela.</string>
+    <string name="record_keep">Continuar gravando</string>
+    <string name="record_precise_title">Gravar uma caminhada precisa da localização exata</string>
+    <string name="record_precise_body">Permita a localização exata nas configurações do app para gravar uma caminhada. A localização aproximada pode errar por mais de um quilômetro.</string>
+    <string name="record_precise_title_ride">Gravar uma pedalada precisa da localização exata</string>
+    <string name="record_precise_body_ride">Permita a localização exata nas configurações do app para gravar uma pedalada. A localização aproximada pode errar por mais de um quilômetro.</string>
+    <string name="record_open_settings">Abrir configurações</string>
+    <string name="record_no_notifications">As notificações estão desativadas, então não há botão “Parar” fora do app</string>
+    <string name="record_location_off">A localização está desativada — nada está sendo gravado</string>
+    <string name="record_by_hand">Retome manualmente neste celular</string>
+    <string name="record_by_hand_switch_off">Toque em “Retomar” quando voltar a se mover</string>
+    <string name="record_unfinished_title">Uma caminhada não terminou de ser gravada</string>
+    <string name="record_unfinished_title_ride">Uma pedalada não terminou de ser gravada</string>
+    <string name="record_unfinished_resume">Retomar gravação</string>
+    <string name="record_unfinished_finish">Finalizar aqui</string>
+    <string name="record_auto_resume">Retomar quando eu começar a me mover</string>
+    <string name="record_auto_resume_hint">Retoma automaticamente quando o celular percebe que você está andando. Às vezes pode retomar mesmo com você em repouso.</string>
+    <string name="settings_keep_screen_on">Manter a tela ligada ao pedalar</string>
+    <string name="settings_keep_screen_on_hint">Ao seguir um percurso ou gravar uma pedalada no modo “De bicicleta”. Gasta mais bateria.</string>
+    <string name="settings_voice">Instruções por voz</string>
+    <string name="settings_voice_hint">Faladas nos cruzamentos ao seguir um percurso no modo “De bicicleta”. Usam a própria voz do celular, sem conexão.</string>
+    <string name="settings_voice_unavailable">Nenhuma voz offline em português neste celular</string>
+    <string name="settings_voice_install">Instalar uma voz</string>
+    <string name="settings_sharp_bends">Avisos de curva fechada</string>
+    <string name="settings_sharp_bends_hint">Experimental. Pela forma do mapa, que fora das estradas é desenhado de modo aproximado: espere avisos onde não há curva e silêncio em algumas curvas que existem.</string>
+
+    <string name="outings_title">Passeios</string>
+    <string name="outings_empty">Nenhum passeio ainda. Grave um pelo mapa.</string>
+    <string name="outing_hike">Caminhada</string>
+    <string name="outing_ride">Pedalada</string>
+    <string name="outing_make_ride">Transformar em pedalada</string>
+    <string name="outing_make_hike">Transformar em caminhada</string>
+    <string name="hike_distance">Distância</string>
+    <string name="hike_moving_time">Tempo em movimento</string>
+    <string name="hike_total_time">Tempo total</string>
+    <string name="hike_from_gps">Em parte pela altitude do GPS, menos precisa</string>
+    <string name="hike_close">Fechar caminhada</string>
+    <string name="ride_close">Fechar pedalada</string>
+    <string name="hike_trim">Cortar</string>
+    <string name="hike_trim_title">Cortar o início e o fim do traçado</string>
+    <string name="hike_trim_body">A parte cortada do traçado é excluída. Isso não pode ser desfeito.</string>
+    <string name="hike_delete">Excluir</string>
+    <string name="gpx_export">Exportar GPX</string>
+    <string name="gpx_export_no_way">Este percurso não tem caminho pelas trilhas agora, então não há GPX para exportar.</string>
+    <string name="gpx_export_no_way_bike_routes">Este percurso não tem caminho pelas rotas ciclísticas agora, então não há GPX para exportar.</string>
+    <string name="gpx_export_failed">Não foi possível salvar o arquivo GPX. Verifique se o celular tem espaço livre.</string>
+    <string name="hike_delete_title">Excluir caminhada?</string>
+    <string name="ride_delete_title">Excluir pedalada?</string>
+    <string name="hike_delete_body">Isso não pode ser desfeito.</string>
+    <plurals name="hike_delete_body_photos">
+        <item quantity="one">Excluir esta caminhada e a %d foto dela? Isso não pode ser desfeito.</item>
+        <item quantity="many">Excluir esta caminhada e as %d fotos dela? Isso não pode ser desfeito.</item>
+        <item quantity="other">Excluir esta caminhada e as %d fotos dela? Isso não pode ser desfeito.</item>
+    </plurals>
+    <plurals name="ride_delete_body_photos">
+        <item quantity="one">Excluir esta pedalada e a %d foto dela? Isso não pode ser desfeito.</item>
+        <item quantity="many">Excluir esta pedalada e as %d fotos dela? Isso não pode ser desfeito.</item>
+        <item quantity="other">Excluir esta pedalada e as %d fotos dela? Isso não pode ser desfeito.</item>
+    </plurals>
+
+    <string name="hike_take_photo">Tirar foto</string>
+    <string name="hike_add_photos">Adicionar fotos</string>
+    <string name="hike_note">Nota</string>
+    <string name="hike_add_note">Adicionar uma nota</string>
+    <string name="photo_caption">Legenda</string>
+    <string name="photo_remove">Remover do mapa</string>
+    <string name="photo_delete">Excluir foto</string>
+    <string name="photo_close">Fechar foto</string>
+    <plurals name="photos_left_out">
+        <item quantity="one">%d foto não pôde ser adicionada: o arquivo não é uma imagem que o Kozica consegue ler</item>
+        <item quantity="many">%d fotos não puderam ser adicionadas: os arquivos não são imagens que o Kozica consegue ler</item>
+        <item quantity="other">%d fotos não puderam ser adicionadas: os arquivos não são imagens que o Kozica consegue ler</item>
+    </plurals>
+    <plurals name="hikes_photos_not_backed_up">
+        <item quantity="one">%d foto não está em nenhum backup</item>
+        <item quantity="many">%d fotos não estão em nenhum backup</item>
+        <item quantity="other">%d fotos não estão em nenhum backup</item>
+    </plurals>
+    <string name="hikes_backup_export">Exportar</string>
+    <string name="trail_chooser_title">Trilhas aqui</string>
+    <string name="trail_close">Fechar trilha</string>
+    <string name="trail_show_whole">Mostrar a trilha inteira</string>
+    <string name="trail_show_long_distance">Mostrar %1$s por completo</string>
+    <string name="trail_with_ends">Trilha %1$s: %2$s – %3$s</string>
+    <string name="trail_colour_only">Trilha %1$s</string>
+    <string name="trail_colour_red">vermelha</string>
+    <string name="trail_colour_blue">azul</string>
+    <string name="trail_colour_green">verde</string>
+    <string name="trail_colour_yellow">amarela</string>
+    <string name="trail_colour_black">preta</string>
+    <string name="trail_colour_other">sinalizada</string>
+    <string name="trail_with_gaps">com lacunas</string>
+    <string name="trail_other_way">No sentido contrário: %1$s de subida, %2$s de descida</string>
+    <string name="search_kind_trail">Trilha</string>
+    <string name="search_section_of">Seção de %1$s</string>
+    <string name="search_kind_long_distance">Trilha de longa distância</string>
+    <string name="trail_plan_route">Planejar um percurso por ela</string>
+    <string name="search_kind_bike_route_parent">Rota ciclística com seções</string>
+    <string name="bike_route_chooser_title">Rotas ciclísticas aqui</string>
+    <string name="bike_route_close">Fechar rota ciclística</string>
+    <string name="bike_route_show_whole">Mostrar a rota ciclística inteira</string>
+    <string name="bike_route_kind_touring">Rota ciclística</string>
+    <string name="bike_route_kind_mtb">Rota de MTB</string>
+    <string name="bike_route_numbered">Rota ciclística %1$s</string>
+    <string name="mtb_route_numbered">Rota de MTB %1$s</string>
+    <string name="bike_route_with_ends">Rota ciclística %1$s: %2$s – %3$s</string>
+    <string name="mtb_route_with_ends">Rota de MTB %1$s: %2$s – %3$s</string>
+    <string name="bike_route_colour_only">Rota ciclística %1$s</string>
+    <string name="mtb_route_colour_only">Rota de MTB %1$s</string>
+    <string name="bike_route_for_mountain_bikes">Para mountain bike</string>
+    <string name="bike_route_one_way">Percorrida em um só sentido</string>
+    <string name="mtb_grade">S%1$d</string>
+    <string name="mtb_grade_uphill">Subida S%1$d</string>
+    <string name="mtb_grade_hardest">S%1$d no ponto mais difícil · %2$d %% da extensão com classificação</string>
+    <string name="mtb_grade_hardest_uphill">Subida S%1$d no ponto mais difícil</string>
+
+    <!-- shared:support begin. Synced into every app by android-starter's scripts/sync-support.py:
+         change it there, never in an app. -->
+    <string name="settings_about">Sobre</string>
+    <string name="settings_support">Ajuda e feedback</string>
+    <string name="settings_licences">Licenças de código aberto</string>
+    <string name="settings_language_report">Alguma coisa soa errada?</string>
+    <string name="settings_language_report_hint">Me conta se alguma palavra não está certa no seu idioma. Abre o seu app de e-mail com o idioma em que você está lendo já preenchido.</string>
+    <string name="support_title">Ajuda e feedback</string>
+    <string name="support_report">Relatar um problema</string>
+    <string name="support_report_hint">Abre o seu app de e-mail com a versão do app, a versão do Android, o modelo do celular e o idioma já preenchidos, e nada do que você registra no app. Nada é enviado até você tocar em enviar.</string>
+    <string name="support_feature">Sugerir um recurso</string>
+    <string name="support_feature_hint">Conte o que você gostaria que o app fizesse e para que você usaria.</string>
+    <string name="support_body_bug">O que aconteceu e o que você esperava que acontecesse:</string>
+    <string name="support_body_feature">O que você gostaria que o app fizesse?</string>
+    <string name="support_body_language">Qual palavra soa errada, e em qual tela?</string>
+    <string name="support_no_mail_app">Nenhum app de e-mail neste celular para abrir. Você pode copiar o endereço acima.</string>
+    <string name="support_no_mail_app_write_to">Nenhum app de e-mail neste celular para abrir. Você pode escrever para %1$s.</string>
+    <string name="support_address_hint">Escreva diretamente. Toque para copiar o endereço.</string>
+    <string name="support_rate">Avaliar este app no Google Play</string>
+    <string name="support_rate_hint">Abre este app no Google Play. Avaliar é opcional e não desbloqueia nada.</string>
+    <string name="support_no_play">Nem Google Play nem navegador neste celular para abrir.</string>
+    <string name="licence_text_missing">O texto desta licença não vem junto com o app.</string>
+    <string name="licences_intro">Este app é construído sobre as bibliotecas abaixo. A lista vem do próprio build, então ela nomeia tudo o que esta cópia do app realmente contém.</string>
+    <string name="licences_read">Ler a licença</string>
+    <string name="licences_open_terms">Abrir os termos</string>
+    <string name="licences_unavailable">Não foi possível ler a lista de licenças deste build.</string>
+    <string name="support_no_browser">Nenhum navegador neste celular para abrir.</string>
+    <string name="support_site">Página do app na web</string>
+    <string name="support_privacy">Política de privacidade</string>
+    <string name="support_privacy_hint">Abre no navegador.</string>
+    <string name="support_credits">Créditos</string>
+    <string name="support_credits_hint">Quem fez o app e licenças de código aberto</string>
+    <string name="credits_made_by">Quem fez o app</string>
+    <string name="credits_creator">Ideia e desenvolvimento</string>
+    <string name="credits_helped_by">Com a ajuda de</string>
+    <string name="support_more_apps">Mais apps MaksForge</string>
+    <string name="support_more_apps_hint">Outros apps gratuitos do mesmo desenvolvedor.</string>
+    <string name="support_version">Versão %1$s</string>
+    <string name="support_version_hint">Toque para copiar.</string>
+    <string name="support_copied">Copiado.</string>
+    <!-- shared:support end -->
+</resources>

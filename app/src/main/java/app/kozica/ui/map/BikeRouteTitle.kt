@@ -23,7 +23,11 @@ internal data class BikeRouteWords(
     val polish: Boolean,
 ) {
     fun colourOnly(facts: BikeRouteFacts): String =
-        kinds.getValue(facts.kind).colourOnly.format(colours.getValue(facts.colour))
+        kinds
+            .getValue(facts.kind)
+            .colourOnly
+            .format(colours.getValue(facts.colour))
+            .withCapital()
 }
 
 /** The title rule of docs/phase-7a.md § 4. */
@@ -44,7 +48,15 @@ internal fun bikeRouteTitle(
             else -> null
         }
     val colour = words.colours.getValue(facts.colour)
-    return if (ends == null) kind.colourOnly.format(colour) else kind.withEnds.format(colour, ends.first, ends.second)
+    val title =
+        if (ends ==
+            null
+        ) {
+            kind.colourOnly.format(colour)
+        } else {
+            kind.withEnds.format(colour, ends.first, ends.second)
+        }
+    return title.withCapital()
 }
 
 /** The name a search matched, unless the title already shows it: itself, or the number an unnamed route's title is built from. */

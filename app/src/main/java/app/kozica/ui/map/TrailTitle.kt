@@ -42,12 +42,19 @@ internal fun trailTitle(
             nearestFrom != null && nearestTo != null -> nearestFrom to nearestTo
             else -> null
         }
-    return if (ends == null) {
-        words.colourOnly.format(colour)
-    } else {
-        words.withEnds.format(colour, ends.first, ends.second)
-    }
+    val title =
+        if (ends ==
+            null
+        ) {
+            words.colourOnly.format(colour)
+        } else {
+            words.withEnds.format(colour, ends.first, ends.second)
+        }
+    return title.withCapital()
 }
+
+/** A colour word is written as it reads inside a title, which in many languages is after the noun and in lower case. */
+internal fun String.withCapital(): String = replaceFirstChar(Char::titlecaseChar)
 
 /** What names a Trail or Bike route on its sheet and in the chooser: its [title], a Section's parent [above] it, and a named Bike route's number [below]. */
 internal data class SheetHeading(

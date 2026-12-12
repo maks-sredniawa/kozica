@@ -299,6 +299,13 @@
     <string name="settings_language_system">System</string>
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_polish" translatable="false">Polski</string>
+    <string name="settings_language_czech" translatable="false">Čeština</string>
+    <string name="settings_language_german" translatable="false">Deutsch</string>
+    <string name="settings_language_spanish" translatable="false">Español</string>
+    <string name="settings_language_french" translatable="false">Français</string>
+    <string name="settings_language_italian" translatable="false">Italiano</string>
+    <string name="settings_language_portuguese_br" translatable="false">Português (Brasil)</string>
+    <string name="settings_language_ukrainian" translatable="false">Українська</string>
     <!-- A Settings section holding the backup row. -->
     <string name="settings_data">Your data</string>
     <string name="settings_backup">Backup and restore</string>
@@ -592,7 +599,7 @@
         <item quantity="one">%d photo couldn\'t be added: the file isn\'t an image Kozica can read</item>
         <item quantity="other">%d photos couldn\'t be added: the files aren\'t images Kozica can read</item>
     </plurals>
-    <!-- The Hikes tab's banner while photos were added after the last "Export everything"; %d is never zero. -->
+    <!-- The Outings tab's banner while photos were added after the last "Export everything"; %d is never zero. -->
     <plurals name="hikes_photos_not_backed_up">
         <item quantity="one">%d photo isn\'t in any backup</item>
         <item quantity="other">%d photos aren\'t in any backup</item>
@@ -609,7 +616,7 @@
     <string name="trail_with_ends">%1$s Trail: %2$s – %3$s</string>
     <!-- A Trail's title with no name and no place at its ends; %1$s is one of the trail_colour_ adjectives. -->
     <string name="trail_colour_only">%1$s Trail</string>
-    <!-- The six adjectives, each formed for the masculine noun of trail_with_ends, trail_colour_only and the bike_route_ and mtb_route_ titles, the only strings they go into. -->
+    <!-- The six adjectives, each formed for the noun of trail_with_ends, trail_colour_only and the bike_route_ and mtb_route_ titles, and shown alone on the Junction card. Write each as it reads inside those titles: the app capitalises the first letter of a title and of the word alone on the card. -->
     <string name="trail_colour_red">Red</string>
     <string name="trail_colour_blue">Blue</string>
     <string name="trail_colour_green">Green</string>
