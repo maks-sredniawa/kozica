@@ -860,7 +860,6 @@ class MapViewModel(
             }
     }
 
-    /** A place label tapped on the map closes any selected Trail, as a search pick does, and is offered where it is. */
     fun offer(place: Place) {
         closeSelection()
         search.update { it.copy(offered = place, centreOffered = false) }

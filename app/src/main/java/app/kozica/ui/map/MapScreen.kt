@@ -1293,10 +1293,6 @@ private fun MapLibreMap.routesAt(
         .distinct()
 }
 
-/**
- * The named peak, Hut, town or other label drawn at [at], from every Region's [PLACE_LABEL_LAYERS], as a
- * place to offer; the Region is the one whose layer drew it.
- */
 private fun MapLibreMap.placeAt(
     at: LatLng,
     style: Style?,
