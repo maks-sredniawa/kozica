@@ -219,7 +219,10 @@ comes before Play and a failed attach stops the run), upload the AAB **and its R
 a build artifact for 90 days, delete the key. The attach is why the job has `contents: write`.
 
 A data-only refresh is a `fix:` commit that moves the pin and nothing else (ADR-0007), with its
-release-notes line like any other release.
+release-notes line like any other release. When one is worth doing is `map-data-check.yml`'s call: every
+Monday it compares the pin with Geofabrik's newest extracts over what Kozica draws, routes on and offers
+as a place, and any change opens (or updates) one `map-data` issue for the owner, with the new pin lines;
+moving the pin closes it.
 
 The mapping matters because R8 is on: without it every Play crash report is
 obfuscated frames.

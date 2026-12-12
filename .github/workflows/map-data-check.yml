@@ -1,0 +1,61 @@
+name: Map data check
+
+# Weekly: what OpenStreetMap has changed in the Regions since scripts/osm-data.pin. Any change opens one
+# issue assigned to the owner, or comments on the one already open; a pin that matches again closes it.
+on:
+  schedule: [{cron: '23 5 * * 1'}]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: map-data-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install osmium and pyosmium
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool
+          pip install --user 'osmium>=4.2'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # The pin's side is the same every week until the pin moves: kept, so only the newest extracts download.
+      - name: Cache the pin's side
+        uses: actions/cache@v6
+        with:
+          path: map-data/changes/pin-*.json
+          key: map-data-pin-${{ hashFiles('scripts/osm-data.pin', 'scripts/regions/*.poly', 'scripts/map-data-changes.py') }}
+
+      - name: Compare the pin with Geofabrik's newest
+        id: compare
+        run: python3 scripts/map-data-changes.py --discard-extracts --out report.md
+
+      - name: Tell the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.compare.outputs.changed }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Map data has changed since the pin"
+          gh label create map-data --color 0e8a16 --description "OpenStreetMap changed since scripts/osm-data.pin" --force
+          open=$(gh issue list --label map-data --state open --json number --jq '.[0].number // empty')
+          printf '\n_From the [weekly map data check](%s)._\n' "$RUN" >> report.md
+          if [ "$CHANGED" = true ]; then
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file report.md
+              gh issue comment "$open" --body "The weekly check found changes again; the description is the newest report. $RUN"
+            else
+              gh issue create --title "$title" --label map-data --assignee "${{ github.repository_owner }}" --body-file report.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "The pin matches OpenStreetMap again: nothing Kozica shows has changed since it. $RUN"
+          fi
