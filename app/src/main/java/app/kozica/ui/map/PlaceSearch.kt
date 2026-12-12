@@ -204,7 +204,7 @@ private fun BikeRouteParentLines(result: SearchResult.BikeRouteParent) {
     )
 }
 
-/** The place offered as a point: added as the start of an empty Route, or else as its new end. */
+/** The place offered as a point, found or tapped: added as the start of an empty Route, or else as its new end. */
 @Composable
 internal fun OfferedPlace(
     place: Place,
@@ -219,7 +219,7 @@ internal fun OfferedPlace(
         ) {
             Column(Modifier.weight(1f)) { PlaceLines(place) }
             FilledTonalButton(onClick = onAdd) {
-                Text(stringResource(if (first) R.string.route_start else R.string.route_end))
+                Text(stringResource(if (first) R.string.route_start else R.string.route_add))
             }
         }
     }
