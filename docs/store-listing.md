@@ -691,3 +691,17 @@ Tap a name on the map, such as a peak, a pass, a hut, a shelter, a viewpoint, a 
 ```
 Dotknij nazwy na mapie, na przykład szczytu, przełęczy, schroniska, wiaty, punktu widokowego, miasta czy wsi, a Kozica zaproponuje ją jako punkt trasy na tej samej karcie co wyszukiwanie, bez przesuwania mapy. Pierwszy punkt dodaj przyciskiem Start, każdy kolejny przyciskiem Dodaj. Dotknięcie z dala od nazw nadal wybiera szlak pod palcem.
 ```
+
+### 1.2.0 — swipe a Route's card to show its details
+
+**English** — 274/500:
+
+```
+Swipe the card of a planned Route up to show its points and its elevation profile, and down to hide them again. If you have scrolled down the points, the first swipe down takes you back to the top. A folded card opens with a swipe up too. Tapping the handle works as before.
+```
+
+**Polish** — 280/500:
+
+```
+Przesuń kartę zaplanowanej trasy w górę, aby zobaczyć jej punkty i profil wysokości, i w dół, aby je ukryć. Jeśli przewinięto listę punktów, pierwsze przesunięcie w dół wraca na jej początek. Złożona karta też otwiera się przesunięciem w górę. Dotknięcie uchwytu działa jak dotąd.
+```
