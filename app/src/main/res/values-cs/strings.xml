@@ -506,7 +506,8 @@
     <string name="mtb_grade_hardest">Nejvýš S%1$d · hodnoceno na %2$d %% délky</string>
     <string name="mtb_grade_hardest_uphill">Do kopce nejvýš S%1$d</string>
 
-    <!-- shared:support begin -->
+    <!-- shared:support begin. Synced into every app by android-starter's scripts/sync-support.py:
+         change it there, never in an app. -->
     <string name="settings_about">O aplikaci</string>
     <string name="settings_support">Nápověda a zpětná vazba</string>
     <string name="settings_licences">Licence open source</string>

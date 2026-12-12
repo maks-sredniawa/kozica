@@ -112,4 +112,10 @@ class OfflineVoiceTest {
         assertEquals("en", spokenLanguage(listOf(Locale.GERMAN), shipped).language)
         assertEquals("en", spokenLanguage(emptyList(), shipped).language)
     }
+
+    @Test
+    fun `a region-qualified shipped tag matches the phone's language`() {
+        val brazil = Locale.forLanguageTag("pt-BR")
+        assertEquals(brazil, spokenLanguage(listOf(brazil), listOf("en", "pt-BR")))
+    }
 }
