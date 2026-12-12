@@ -147,7 +147,7 @@ internal fun RouteSheet(
             stringResource(R.string.route_details_show),
             { expanded = true },
             locale,
-            modifier.swipeToToggle { open -> if (open) expanded = true },
+            modifier.swipeToToggle { opens -> opens.also { if (it) expanded = true } },
         )
         return
     }
@@ -165,7 +165,9 @@ internal fun RouteSheet(
                 .fillMaxWidth()
                 .onSizeChanged {
                     if (route.following != null && !expanded) onFollowingHeight(it.height)
-                }.swipeToToggle { opens -> if (route.points.size >= 2) expanded = opens },
+                }.swipeToToggle { opens ->
+                    (route.points.size >= 2 && expanded != opens).also { if (it) expanded = opens }
+                },
     ) {
         Column(
             Modifier
@@ -282,9 +284,9 @@ internal fun RouteSheet(
 }
 
 @Composable
-private fun Modifier.swipeToToggle(onSwipe: (opens: Boolean) -> Unit): Modifier {
-    val threshold = with(LocalDensity.current) { SWIPE_TO_TOGGLE.toPx() }
-    val current by rememberUpdatedState(onSwipe)
+private fun Modifier.swipeToToggle(onSwipe: (opens: Boolean) -> Boolean): Modifier {
+    val threshold = with(LocalDensity.current) { SWIPE_TO_TOGGLE_THRESHOLD.toPx() }
+    val currentOnSwipe by rememberUpdatedState(onSwipe)
     val leftOver =
         remember(threshold) {
             val swipe = SwipeToggle(threshold)
@@ -303,10 +305,7 @@ private fun Modifier.swipeToToggle(onSwipe: (opens: Boolean) -> Unit): Modifier 
                     source: NestedScrollSource,
                 ): Offset {
                     if (source != NestedScrollSource.UserInput) return Offset.Zero
-                    swipe.drag(available.y)?.let {
-                        toggled = true
-                        current(it)
-                    }
+                    swipe.drag(available.y)?.let { if (currentOnSwipe(it)) toggled = true }
                     return Offset.Zero
                 }
 
@@ -319,7 +318,7 @@ private fun Modifier.swipeToToggle(onSwipe: (opens: Boolean) -> Unit): Modifier 
             }
         }
     val swipe = remember(threshold) { SwipeToggle(threshold) }
-    val drag = remember(swipe) { DraggableState { delta -> swipe.drag(delta)?.let(current) } }
+    val drag = remember(swipe) { DraggableState { delta -> swipe.drag(delta)?.let { currentOnSwipe(it) } } }
     return nestedScroll(leftOver).draggable(drag, Orientation.Vertical, onDragStarted = { swipe.reset() })
 }
 
@@ -342,7 +341,7 @@ internal class SwipeToggle(
     }
 }
 
-private val SWIPE_TO_TOGGLE = 24.dp
+private val SWIPE_TO_TOGGLE_THRESHOLD = 24.dp
 
 /** docs/phase-6d.md § 5: what the Route sheet's one line says in full screen. */
 internal enum class RouteLineShows { BACK, NEXT, TO_END, NOTE, TOTALS, PLANNING, UNAVAILABLE, FIRST_POINT }
