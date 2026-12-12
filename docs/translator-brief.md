@@ -12,34 +12,55 @@ translator made gets compounded, silently.
 
 ## 1. What the app is, in one paragraph
 
-<Write this. A translator who does not know what the app is *for* will produce fluent sentences that
-are wrong about the thing. Say who uses it and in what situation — copy for someone worried at 2am
-reads differently from copy for a productivity tool.>
+Kozica is a free, ad-free Android map for walking and cycling in the Polish mountains — the Tatras,
+the Beskids, the Sudetes, the Bieszczady — made by one person from OpenStreetMap data. It works with
+no signal at all: every Region's map, the marked hiking Trails and the signed Bike routes arrive with
+the app. The user plans a Route over the Trails (or the Bike routes), follows it with the map keeping
+them in view, records a Hike or a Ride with its photos, and finds the mountain rescue numbers on the
+Safety screen. Write for someone standing on a ridge with cold hands and a phone in airplane mode:
+short, exact, never chatty.
 
 ## 2. The rules that outrank fluency
 
-<Write these. They are the promises the copy makes that a translator must not soften, sharpen, or
-"improve". Number them, and say what each one protects — a translator will follow a rule they
-understand the reason for and will helpfully fix one they do not. Shapes that recur:
+A fluent translation that breaks one of these is worse than a clumsy one that keeps it, because the
+failure is invisible to everyone who cannot read the language.
 
-- *Never state something the app does not know.* Where a value is absent because nobody entered it,
-  the copy says so — it does not say everything is fine.
-- *The app observes; it never advises.* A verb that becomes an imperative in translation changes what
-  the app claims to be, and in some domains that is a regulatory question rather than a stylistic one.
-- *A unit that is always shown one way stays that way*, however unnatural it reads, because the whole
-  point is that a small change stays visible.>
+1. **The app never calls anyone.** The Safety rows open the phone app with the number typed; the user
+   places the call (`safety_dial_hint`, `safety_emergency_hint`, `safety_rescue_fallback_hint`). No
+   string may say Kozica calls rescue, sends a position or alerts anyone. The services' names and the
+   numbers are code, not strings.
+2. **Without signal, the map works and a call or a page does not.** `safety_intro` says exactly that.
+   Do not promise that anything online works offline, or that a call goes through.
+3. **A Trail is marked; a Path is not.** In the Tatras only marked Trails may be walked, so no string
+   may call an unmarked Path a Trail. Where your language uses one word for both on the ground, use
+   the word for a *marked* hiking trail for Trail and a plain word for Path.
+4. **A Trail is not a Bike route.** Hiking Trails and Bike routes stay two words, even where the signs
+   in your language call both the same thing (Polish *szlak*). A Route in Hiking follows Trails only,
+   in Cycling Bike routes only.
+5. **A riding time is our estimate and says so.** Walking times follow the signposts' own rule; riding
+   times do not, so they carry "≈" (`route_time_approximate`) and "<" (`route_time_under`). Keep both
+   symbols, and never make an estimate sound exact.
+6. **Experimental means experimental.** `settings_sharp_bends_hint` warns there will be warnings where
+   there is no bend and silence at some that are. Do not soften it.
+7. **Grades are the established scales.** "Demanding" in `route_demanding` is the SAC hiking scale's
+   grade (*demanding mountain hiking*, T3): use your language's established name for it. The MTB
+   scale's grades (S0–S5) are not translated.
+8. **"© OpenStreetMap contributors"** is the licence's attribution: translate "contributors" with
+   the wording OpenStreetMap itself uses in your language, and keep "OpenStreetMap" as it is.
 
 ## 3. Register
 
-Decide it once and write it down, because it is the thing a translator most needs told and most
-often guesses.
-
-- **Who the app addresses, and how formally.** Many languages force a choice English does not: `du`
-  or `Sie`, `ty` or `Pan/Pani`, `tu` or `vous`. Pick one and hold it across every string.
-- **Whether the app speaks as "we" or is invisible.** "We couldn't save that" and "That couldn't be
-  saved" are different products.
-- **Sentence case or title case** in buttons and headings. English tolerates both; most languages do
-  not use title case at all, so a translated title-cased heading reads as a mistake.
+- **Source is British English** (*colours*, *licences*). Use your language's standard written form.
+- **Second person, informal, as in every MaksForge app:** de *du*, fr *tu*, it *tu*, es *tú*, pt-BR
+  *você*, cs *ty*, uk *ти*, pl *ty*. Hold it across every string.
+- **The app is "Kozica" in sentences**, never "we". The developer speaks as "I" only in
+  `settings_language_report_hint` and the shared Help and feedback rows.
+- **Sentence case** for buttons, titles and labels. Not Title Case, and not ALL CAPS.
+- **Plain and calm.** No exclamation marks and no emoji.
+- Use your language's own quotation marks: German „ “, French « », Polish „ ”, Czech „ “,
+  Ukrainian « », Italian and Spanish « », Portuguese “ ”.
+- **Place names stay as OpenStreetMap writes them** (Zawrat, Kasprowy Wierch, Morskie Oko). The
+  Regions' names are `translatable="false"` for that reason.
 
 ## 4. Do not translate
 
@@ -74,9 +95,23 @@ different form each time, all of them defensible, and the app will look sloppy i
 catches. Likewise *Name*: a person's given name and an organisation's name are different words in
 most languages.
 
+The domain words come from [`CONTEXT.md`](../CONTEXT.md): read its tables first. Each concept is
+one word in every string it appears in; the Polish column there shows how one language settled them.
+
 | English | Resource ids | Why they differ | Example |
 | --- | --- | --- | --- |
-| | | | |
+| Trail | `trail_*`, `search_*`, `route_*` | A *marked hiking* trail; never a Path, a Bike route or a Route | "Red Trail" |
+| Path | `place_*`, map legend | Any footway, marked or not | — |
+| Route | `route_*`, `routes_*`, `following_*` | What the user plans; not a Trail and not a Track | "Save route" |
+| Track | `hike_*`, `outing_*` | The line a recorded Hike or Ride leaves | — |
+| Bike route / MTB route | `bike_route_*`, `mtb_route_*`, `filter_*` | Signed cycling routes; "Bike routes" alone means both kinds | "Blue Bike route" |
+| Hut / Shelter | `place_hut`, `place_shelter` | A staffed mountain hut vs an unstaffed roof | — |
+| Hike / Ride / Outing | `hike_*`, `ride_*`, `outing_*` | One recorded outing on foot / on a Bike / either | — |
+| Following | `following_*` | Walking or riding a Route with the map keeping you in view | "Follow", "Stop" |
+| Junction | `junction_*` | Where the Route turns at a meeting of three or more ways | — |
+| Region | `region_*`, `regions_*` | A group of mountain ranges the map comes in | — |
+| Start / End / Add | `route_start`, `route_end`, `route_add` | The first point, the last point, and the button that appends a point | — |
+| Red, Blue, Green, Yellow, Black, Marked | `trail_colour_*` | Each goes into the Trail titles **and** the Bike route and MTB route titles: if your nouns for Trail and Bike route differ in gender, the adjective cannot agree with both — rephrase the titles (`trail_with_ends`, `trail_colour_only`, `bike_route_colour_only`, …) so it need not | "Red Trail" |
 
 Words that genuinely *are* one word everywhere — *Settings*, *Close*, *Edit*, *Delete* — belong in
 the same table with a note saying so, otherwise someone will vary them for variety.
