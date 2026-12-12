@@ -48,6 +48,21 @@ class BikeRouteTitleTest {
     }
 
     @Test
+    fun `a colour word written in lower case still starts a title with a capital`() {
+        val lower =
+            english.copy(
+                colours = TrailColour.entries.associateWith { it.stored },
+                kinds =
+                    english.kinds.mapValues { (_, kind) ->
+                        kind.copy(withEnds = "%1\$s route: %2\$s – %3\$s", colourOnly = "%1\$s route")
+                    },
+            )
+        assertEquals("Red route: Szczyrk – Bielsko", bikeRouteTitle(mtb, "Szczyrk", "Bielsko", lower))
+        assertEquals("Red route", bikeRouteTitle(mtb, null, null, lower))
+        assertEquals("Red route", lower.colourOnly(mtb))
+    }
+
+    @Test
     fun `no marking colour is marked`() {
         val other = touring.copy(colour = TrailColour.OTHER)
         assertEquals("Marked Bike route", bikeRouteTitle(other, null, null, english))

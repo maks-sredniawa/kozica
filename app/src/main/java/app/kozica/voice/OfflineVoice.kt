@@ -60,4 +60,7 @@ private val VoiceCandidate.offline: Boolean
 fun spokenLanguage(
     locales: List<Locale>,
     shipped: List<String>,
-): Locale = locales.firstOrNull { it.language in shipped } ?: Locale.ENGLISH
+): Locale =
+    locales.firstOrNull { locale ->
+        shipped.any { it.substringBefore('-').equals(locale.language, ignoreCase = true) }
+    } ?: Locale.ENGLISH
