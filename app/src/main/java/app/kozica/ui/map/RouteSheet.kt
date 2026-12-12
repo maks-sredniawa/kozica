@@ -8,6 +8,9 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.DraggableState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,14 +42,20 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -55,6 +64,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.kozica.R
 import app.kozica.data.Mode
@@ -74,6 +84,8 @@ import app.kozica.theme.Spacing
 import app.kozica.ui.bikes.BikeChip
 import app.kozica.ui.bikes.BikeRow
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.sign
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -135,7 +147,7 @@ internal fun RouteSheet(
             stringResource(R.string.route_details_show),
             { expanded = true },
             locale,
-            modifier,
+            modifier.swipeToToggle { open -> if (open) expanded = true },
         )
         return
     }
@@ -149,9 +161,11 @@ internal fun RouteSheet(
         shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0)),
         tonalElevation = 1.dp,
         modifier =
-            modifier.fillMaxWidth().onSizeChanged {
-                if (route.following != null && !expanded) onFollowingHeight(it.height)
-            },
+            modifier
+                .fillMaxWidth()
+                .onSizeChanged {
+                    if (route.following != null && !expanded) onFollowingHeight(it.height)
+                }.swipeToToggle { opens -> if (route.points.size >= 2) expanded = opens },
     ) {
         Column(
             Modifier
@@ -266,6 +280,69 @@ internal fun RouteSheet(
         )
     }
 }
+
+@Composable
+private fun Modifier.swipeToToggle(onSwipe: (opens: Boolean) -> Unit): Modifier {
+    val threshold = with(LocalDensity.current) { SWIPE_TO_TOGGLE.toPx() }
+    val current by rememberUpdatedState(onSwipe)
+    val leftOver =
+        remember(threshold) {
+            val swipe = SwipeToggle(threshold)
+            object : NestedScrollConnection {
+                // Once a swipe has opened or closed the details, the rest of it must not scroll them too.
+                var toggled = false
+
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset = if (toggled && source == NestedScrollSource.UserInput) available else Offset.Zero
+
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    if (source != NestedScrollSource.UserInput) return Offset.Zero
+                    swipe.drag(available.y)?.let {
+                        toggled = true
+                        current(it)
+                    }
+                    return Offset.Zero
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    val swallowed = if (toggled) available else Velocity.Zero
+                    toggled = false
+                    swipe.reset()
+                    return swallowed
+                }
+            }
+        }
+    val swipe = remember(threshold) { SwipeToggle(threshold) }
+    val drag = remember(swipe) { DraggableState { delta -> swipe.drag(delta)?.let(current) } }
+    return nestedScroll(leftOver).draggable(drag, Orientation.Vertical, onDragStarted = { swipe.reset() })
+}
+
+/** Up past [threshold] opens, down closes; a drag that turns back starts counting again. */
+internal class SwipeToggle(
+    private val threshold: Float,
+) {
+    private var travel = 0f
+
+    fun drag(dy: Float): Boolean? {
+        travel = if (sign(travel) == -sign(dy)) dy else travel + dy
+        if (abs(travel) < threshold) return null
+        val opens = travel < 0
+        travel = 0f
+        return opens
+    }
+
+    fun reset() {
+        travel = 0f
+    }
+}
+
+private val SWIPE_TO_TOGGLE = 24.dp
 
 /** docs/phase-6d.md § 5: what the Route sheet's one line says in full screen. */
 internal enum class RouteLineShows { BACK, NEXT, TO_END, NOTE, TOTALS, PLANNING, UNAVAILABLE, FIRST_POINT }
