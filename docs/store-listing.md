@@ -677,3 +677,17 @@ Kozica 1.0: an offline map of the Polish mountains, from the Karkonosze to the B
 ```
 Kozica 1.0: mapa polskich gór bez internetu, od Karkonoszy po Bieszczady. Każdy znakowany szlak w kolorze ze znaków, szlaki rowerowe i MTB, rzeźba terenu i poziomice. Zaplanuj trasę z czasami przejścia, daj się jej prowadzić – następne skrzyżowanie na ekranie (a rowerem także głosem) – i nagrywaj wycieczki piesze i rowerowe ze zdjęciami. Bez konta i bez reklam, a działa bez zasięgu.
 ```
+
+### 1.1.0 — tap a place on the map to add it to the Route
+
+**English** — 325/500:
+
+```
+Tap a name on the map, such as a peak, a pass, a hut, a shelter, a viewpoint, a town or a village, and Kozica offers it as a point of your Route, on the same card as search, without moving the map. Tap Start for the first point and Add for each one after it. A tap away from the names still picks the trail under your finger.
+```
+
+**Polish** — 340/500:
+
+```
+Dotknij nazwy na mapie, na przykład szczytu, przełęczy, schroniska, wiaty, punktu widokowego, miasta czy wsi, a Kozica zaproponuje ją jako punkt trasy na tej samej karcie co wyszukiwanie, bez przesuwania mapy. Pierwszy punkt dodaj przyciskiem Start, każdy kolejny przyciskiem Dodaj. Dotknięcie z dala od nazw nadal wybiera szlak pod palcem.
+```
