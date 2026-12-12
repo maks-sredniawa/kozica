@@ -1069,3 +1069,59 @@ Kozica je teď v češtině, němčině, španělštině, francouzštině, ital�
 ```
 Kozica тепер розмовляє чеською, німецькою, іспанською, французькою, італійською, бразильською португальською та українською: вибери мову в Налаштуваннях, у розділі Мова. Проведи карткою запланованого маршруту вгору, щоб побачити його точки й профіль висот, і вниз, щоб сховати їх; якщо список точок прокручено, перше проведення вниз повертає на початок. Дотик до ручки працює, як і раніше.
 ```
+
+### 1.2.2 — fresher map data
+
+**English** — 145/500:
+
+```
+The map's OpenStreetMap data is refreshed to 11 December 2026: trails, bike routes and places as mappers have changed them since the last update.
+```
+
+**Polish** — 155/500:
+
+```
+Dane OpenStreetMap na mapie są odświeżone do 11 grudnia 2026: szlaki piesze i rowerowe oraz miejsca tak, jak zmienili je maperzy od ostatniej aktualizacji.
+```
+
+**German** — 173/500:
+
+```
+Die OpenStreetMap-Daten der Karte sind auf dem Stand vom 11. Dezember 2026: Wanderwege, Radrouten und Orte so, wie Mapper sie seit der letzten Aktualisierung geändert haben.
+```
+
+**Spanish** — 196/500:
+
+```
+Los datos de OpenStreetMap del mapa están actualizados al 11 de diciembre de 2026: senderos, itinerarios ciclistas y lugares tal como los han cambiado los mapeadores desde la última actualización.
+```
+
+**French** — 191/500:
+
+```
+Les données OpenStreetMap de la carte sont mises à jour au 11 décembre 2026 : sentiers, parcours cyclables et lieux tels que les contributeurs les ont modifiés depuis la dernière mise à jour.
+```
+
+**Italian** — 172/500:
+
+```
+I dati OpenStreetMap della mappa sono aggiornati all’11 dicembre 2026: sentieri, percorsi ciclabili e luoghi come i mappatori li hanno modificati dall’ultimo aggiornamento.
+```
+
+**Brazilian Portuguese** — 174/500:
+
+```
+Os dados do OpenStreetMap no mapa foram atualizados até 11 de dezembro de 2026: trilhas, rotas ciclísticas e lugares como os mapeadores os mudaram desde a última atualização.
+```
+
+**Czech** — 157/500:
+
+```
+Data OpenStreetMap v mapě jsou aktualizovaná k 11. prosinci 2026: turistické značky, cyklotrasy a místa tak, jak je mapovači od poslední aktualizace změnili.
+```
+
+**Ukrainian** — 158/500:
+
+```
+Дані OpenStreetMap на карті оновлено станом на 11 грудня 2026 року: стежки, веломаршрути й місця такими, якими їх змінили картографи від останнього оновлення.
+```
