@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/maks-sredniawa/kozica/compare/v1.2.1...v1.2.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* refresh the map data to OpenStreetMap as of 11 December 2026 ([aafc1ac](https://github.com/maks-sredniawa/kozica/commit/aafc1ac862d7ddbffb45995f27bfbe0f94feeaca))
+
 ## [1.2.1](https://github.com/maks-sredniawa/kozica/compare/v1.2.0...v1.2.1) (2026-12-12)
 
 
