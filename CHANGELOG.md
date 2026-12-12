@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/maks-sredniawa/kozica/compare/v1.2.0...v1.2.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* keep the Credits helpers heading in release builds, and check the bundle's strings as the template does ([effe171](https://github.com/maks-sredniawa/kozica/commit/effe171b58e81699ea4677795a9c2d0383df98ba))
+
 ## [1.2.0](https://github.com/maks-sredniawa/kozica/compare/v1.1.0...v1.2.0) (2026-12-12)
 
 
