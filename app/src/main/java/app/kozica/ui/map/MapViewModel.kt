@@ -274,7 +274,8 @@ internal fun shownClimb(
 
 /**
  * @param available null until the name index has been looked for, false in a build without one.
- * @param offered the result picked, centred on the map and offered as a point.
+ * @param offered the result picked, or the place label tapped on the map, offered as a point.
+ * @param centreOffered whether the map centres on [offered]: a search pick may be off screen, a tapped label is not.
  * @param otherModeMatches how many routes the other Mode would find for the same text;
  *   none while Following, which hides the switch.
  */
@@ -282,6 +283,7 @@ data class SearchUiState(
     val available: Boolean? = null,
     val results: List<SearchResult> = emptyList(),
     val offered: Place? = null,
+    val centreOffered: Boolean = false,
     val otherModeMatches: Int = 0,
 )
 
@@ -799,7 +801,7 @@ class MapViewModel(
         when (result) {
             is SearchResult.AtPlace -> {
                 closeSelection()
-                search.update { it.copy(offered = result.place) }
+                search.update { it.copy(offered = result.place, centreOffered = true) }
             }
             is SearchResult.OnTrail -> pickTrail(result.facts.id)
             is SearchResult.LongDistance -> pickLongDistance(result.id)
@@ -856,6 +858,12 @@ class MapViewModel(
                 showTrail(nearest)
                 trail.update { it.copy(whole = sections, fits = it.fits + 1) }
             }
+    }
+
+    /** A place label tapped on the map closes any selected Trail, as a search pick does, and is offered where it is. */
+    fun offer(place: Place) {
+        closeSelection()
+        search.update { it.copy(offered = place, centreOffered = false) }
     }
 
     fun dismissOffer() {

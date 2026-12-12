@@ -220,3 +220,6 @@ internal const val TRAIL_WALK_LAYER = "trail-walk"
 
 /** The layer drawing [HIKE_PHOTOS_SOURCE], which a tap is checked against. */
 internal const val HIKE_PHOTOS_LAYER = "hike-photos"
+
+/** The layers drawing named places, checked against a tap in this order so a peak wins over the village beneath it. */
+internal val PLACE_LABEL_LAYERS = listOf("pois", "places")

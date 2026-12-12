@@ -971,6 +971,31 @@ class MapViewModelTest {
         }
 
     @Test
+    fun `a tapped place label is offered where it is, and joins as the next point`() =
+        runTest {
+            val viewModel = routingViewModel(loadTrail = ::trailDetail)
+            viewModel.addPoint(49.0, 20.0)
+            viewModel.tapTrails(listOf(7))
+            settled(viewModel) { it.trail.shown != null }
+
+            val place = Place(0, PlaceKind.PEAK, 49.0, 20.01, "tatry", "Kopa")
+            viewModel.offer(place)
+            val offered = settled(viewModel) { it.trail.shown == null }.search
+            assertEquals(place, offered.offered)
+            assertFalse(offered.centreOffered)
+            viewModel.addOffered()
+
+            val state = settled(viewModel) { it.route.points.size == 2 }
+            assertEquals(
+                "Kopa",
+                state.route.points
+                    .last()
+                    .label,
+            )
+            assertNull(state.search.offered)
+        }
+
+    @Test
     fun `a place picked while a Trail is selected closes it and joins the Route brought back`() =
         runTest {
             val viewModel = routingViewModel(loadTrail = ::trailDetail)

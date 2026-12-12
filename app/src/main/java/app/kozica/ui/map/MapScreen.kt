@@ -119,6 +119,8 @@ import app.kozica.data.MapCamera
 import app.kozica.data.MapOrientation
 import app.kozica.data.Mode
 import app.kozica.data.routes.LegBack
+import app.kozica.data.routes.Place
+import app.kozica.data.routes.PlaceKind
 import app.kozica.data.routes.toFollowFix
 import app.kozica.theme.LocalDarkTheme
 import app.kozica.theme.Spacing
@@ -155,6 +157,7 @@ import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Point
 import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.min
@@ -371,6 +374,10 @@ fun MapScreen(
                     .firstNotNullOfOrNull { feature -> feature.getStringProperty("id") }
             photo?.let { id -> viewingPhoto = id }
             if (photo != null) return@addOnMapClickListener true
+            map.placeAt(it, loaded)?.let { place ->
+                viewModel.offer(place)
+                return@addOnMapClickListener true
+            }
             val cycling = state.mode == Mode.CYCLING
             val tapped =
                 if (cycling) {
@@ -657,7 +664,7 @@ fun MapScreen(
         if (offered == null) centred = null
         val map = map ?: return@LaunchedEffect
         val place = offered ?: return@LaunchedEffect
-        if (place.id == centred) return@LaunchedEffect
+        if (!state.search.centreOffered || place.id == centred) return@LaunchedEffect
         centred = place.id
         val zoom = maxOf(map.cameraPosition.zoom, OFFERED_ZOOM)
         map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.latitude, place.longitude), zoom))
@@ -1284,6 +1291,41 @@ private fun MapLibreMap.routesAt(
     return queryRenderedFeatures(box, *layers.toTypedArray())
         .mapNotNull { it.getNumberProperty(idProperty)?.toLong() }
         .distinct()
+}
+
+/**
+ * The named peak, Hut, town or other label drawn at [at], from every Region's [PLACE_LABEL_LAYERS], as a
+ * place to offer; the Region is the one whose layer drew it.
+ */
+private fun MapLibreMap.placeAt(
+    at: LatLng,
+    style: Style?,
+): Place? {
+    val point = projection.toScreenLocation(at)
+    val layers = style?.layers?.map { it.id } ?: return null
+    for (layer in PLACE_LABEL_LAYERS) {
+        for (id in layers.filter { it.startsWith("$layer-") }) {
+            val place =
+                queryRenderedFeatures(point, id).firstNotNullOfOrNull { feature ->
+                    val name = feature.getStringProperty("name")?.takeIf { it.isNotBlank() }
+                    val spot = feature.geometry() as? Point
+                    if (name == null || spot == null) {
+                        null
+                    } else {
+                        Place(
+                            id = 0,
+                            kind = PlaceKind.of(feature.getStringProperty("kind").orEmpty()),
+                            latitude = spot.latitude(),
+                            longitude = spot.longitude(),
+                            region = id.removePrefix("$layer-"),
+                            name = name,
+                        )
+                    }
+                }
+            if (place != null) return place
+        }
+    }
+    return null
 }
 
 /**

@@ -65,6 +65,7 @@
     </plurals>
     <string name="route_start">Start</string>
     <string name="route_end">Meta</string>
+    <string name="route_add">Dodaj</string>
     <string name="route_via">Przez %1$s</string>
     <string name="route_details_show">Pokaż szczegóły trasy</string>
     <string name="route_details_hide">Ukryj szczegóły trasy</string>
