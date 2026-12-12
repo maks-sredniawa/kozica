@@ -111,6 +111,272 @@ Przycisk Bezpieczeństwo otwiera 112, a dla Polski, Słowacji i Czech numer rato
 Dane mapy © Współtwórcy OpenStreetMap, dostępne na licencji Open Database License. Rzeźba terenu: GUGiK, ÚGKK SR (CC BY 4.0) i ČÚZK (CC BY 4.0).
 ```
 
+## German
+
+### App name — 6/30
+
+```
+Kozica
+```
+
+### Short description — 80/80
+
+```
+Offline-Karte der Wanderwege und Radrouten in Polens Bergen, wie ausgeschildert.
+```
+
+### Full description — 3319/4000
+
+```
+Kozica ist eine Wander- und Fahrradkarte der polnischen Berge, von den Karkonosze bis zu den Bieszczady und über die tschechische und slowakische Grenze hinaus, wo die Gebirge weiterlaufen. Jedes Gebirge kommt mit der App, und die Karte funktioniert ganz ohne Empfang.
+
+Jeder markierte Wanderweg ist in der Farbe seiner Wegweiser gezeichnet – Rot, Blau, Grün, Gelb oder Schwarz – mit seinem Zeichen entlang der Linie. Wo zwei Wanderwege denselben Pfad nutzen, liegen beide nebeneinander, damit du siehst, auf welchem du bist.
+
+Die Karte zeigt außerdem Pfade, Hütten und Unterstände, Gipfel, Pässe, Quellen, Aussichtspunkte, Parkplätze und Haltestellen, Nationalparkgrenzen und die Staatsgrenze, in einem hellen und einem dunklen Stil. Schummerung und Höhenlinien alle 20 Meter zeigen die Form der Berge.
+
+Tippe auf einen Wanderweg, um ihn ganz zu sehen, mit Name, Länge, Auf- und Abstieg in beide Richtungen und Höhenprofil. Die Suche findet Gipfel, Hütten, Pässe, Dörfer und Wanderwege nach Namen.
+
+Plane eine Route: Wähle Punkte aus der Suche oder halte einen Punkt auf der Karte gedrückt, und Kozica legt die Route nur über markierte Wanderwege, mit Länge, Auf- und Abstieg, der Gehzeit zu jedem Punkt nach der Regel der polnischen Wegweiser, einem Höhenprofil und einem Hinweis an jedem anspruchsvollen Teilstück. Ein Knopf plant eine Route entlang eines ganzen Wanderwegs. Speichere Routen unter einem Namen.
+
+Wechsle zu Radfahren, und die Karte holt die ausgeschilderten Radrouten nach vorn, Touren- und MTB-Routen, jede in ihrer Farbe mit ihrem Schild und einem Pfeil, wo eine Route nur in einer Richtung befahren wird. Tippe auf eine, um Länge, Auf- und Abstieg, Höhenprofil und MTB-Schwierigkeit zu sehen, zeige nur Touren- oder MTB-Routen und plane eine Route darüber, mit einer Fahrzeit, die aus Belag und Schwierigkeit jedes Teilstücks geschätzt wird.
+
+Zeichne eine Wanderung oder Radtour auf, mit ausgeschaltetem Bildschirm und dem Handy in der Tasche, mit Pause und Stopp in der Benachrichtigung. Jeder Ausflug behält Track, Distanz, Zeiten, Auf- und Abstieg und Höhenprofil, eine Notiz und Fotos von der Kamera oder später ausgewählt, angeheftet dort, wo sie aufgenommen wurden. Lege deine Fahrräder unter „Meine Fahrräder“ an, mit Name und Foto: Jedes lernt aus seinen Radtouren dein Tempo, und die Fahrzeiten passen sich an. Exportiere Ausflüge, Routen und Wanderwege als GPX und sichere alles in einer Datei, Fotos inklusive, um es auf jedem Handy wiederherzustellen.
+
+Tippe auf den Standort-Knopf, um zu sehen, wo du bist, mit Genauigkeit und der Richtung, in die du schaust. Dein Standort bleibt auf deinem Handy: Kozica hat keine Berechtigung für das Internet, kein Konto und keine Werbung, und sammelt nichts.
+
+Der Sicherheits-Knopf öffnet die 112 und für Polen, die Slowakei und Tschechien die Nummer der Bergrettung, die Rettungs-App, den Lawinenlagebericht und das Bergwetter. Kozica tippt die Nummer in deine Telefon-App, und den Anruf startest du selbst. Die Rettungs-App öffnet sich direkt oder auf Google Play, wenn sie nicht installiert ist, und Lawinenlagebericht und Wetter öffnen sich in deinem Browser. Die Apps und Seiten brauchen Empfang.
+
+Kartendaten © OpenStreetMap-Mitwirkende, verfügbar unter der Open Database License. Relief von GUGiK, ÚGKK SR (CC BY 4.0) und ČÚZK (CC BY 4.0).
+```
+
+## Spanish
+
+### App name — 6/30
+
+```
+Kozica
+```
+
+### Short description — 78/80
+
+```
+Senderos e itinerarios ciclistas señalizados de las montañas polacas, sin red.
+```
+
+### Full description — 3315/4000
+
+```
+Kozica es un mapa de senderismo y ciclismo de las montañas polacas, desde los Karkonosze hasta los Bieszczady, y al otro lado de las fronteras checa y eslovaca allí donde siguen las cordilleras. Todas las sierras llegan con la app, y el mapa funciona sin ninguna cobertura.
+
+Cada sendero señalizado se dibuja del color de sus postes indicadores (rojo, azul, verde, amarillo o negro), con su símbolo a lo largo de la línea. Donde dos senderos comparten un camino, se dibujan uno al lado del otro, para que veas en cuál estás.
+
+El mapa también muestra caminos, refugios y cobertizos, cimas, collados, fuentes, miradores, aparcamientos y paradas, los límites de los parques nacionales y la frontera estatal, en un estilo claro y otro oscuro. El sombreado y las curvas de nivel cada 20 metros muestran la forma de las montañas.
+
+Toca un sendero para verlo entero, con su nombre, su longitud, el ascenso y el descenso en cada sentido y su perfil. La búsqueda encuentra cimas, refugios, collados, pueblos y senderos por su nombre.
+
+Planifica una ruta: elige puntos desde la búsqueda o mantén pulsado el mapa, y Kozica la traza solo por los senderos señalizados, con su longitud, ascenso y descenso, el tiempo a pie hasta cada punto, calculado con la regla de los postes indicadores polacos, un perfil de elevación y un aviso en cada tramo exigente. Un botón planifica una ruta a lo largo de un sendero entero. Guarda las rutas con un nombre.
+
+Cambia a Ciclismo y el mapa pone en primer plano los itinerarios ciclistas señalizados, de cicloturismo y BTT, cada uno en su color y con su placa, y una flecha donde un itinerario se recorre en un solo sentido. Toca uno para ver su longitud, ascenso y descenso, perfil y dificultad BTT, muestra solo los itinerarios de cicloturismo o los BTT, y planifica una ruta por ellos con el tiempo en bicicleta calculado a partir del firme y la dificultad de cada tramo.
+
+Graba una excursión a pie o en bicicleta con la pantalla apagada y el teléfono en el bolsillo, con Pausar y Detener en la notificación. Cada excursión conserva su track, distancia, tiempos, ascenso, descenso y perfil, una nota y fotos de la cámara o elegidas después, fijadas donde se hicieron. Añade tus bicicletas en Mis bicicletas, con un nombre y una foto: cada una aprende tu ritmo de sus excursiones, y los tiempos en bicicleta lo siguen. Exporta excursiones, rutas y senderos como GPX, y guarda una copia de seguridad de todo en un solo archivo, fotos incluidas, para restaurarla en cualquier teléfono.
+
+Toca el botón de posición para ver dónde estás, con la precisión y la dirección hacia la que miras. Tu ubicación se queda en tu teléfono: Kozica no tiene permiso para usar internet, ni cuentas, ni anuncios, y no recopila nada.
+
+El botón Seguridad abre el 112 y, para Polonia, Eslovaquia y Chequia, el número de rescate de montaña, la app de rescate, el boletín de aludes y la meteorología de montaña. Kozica escribe el número en tu app de teléfono y la llamada la haces tú. La app de rescate se abre directamente, o en Google Play si no está instalada, y el boletín y la meteorología se abren en tu navegador. Las apps y las páginas necesitan cobertura.
+
+Datos del mapa © colaboradores de OpenStreetMap, disponibles bajo la Open Database License. Relieve de GUGiK, ÚGKK SR (CC BY 4.0) y ČÚZK (CC BY 4.0).
+```
+
+## French
+
+### App name — 6/30
+
+```
+Kozica
+```
+
+### Short description — 76/80
+
+```
+Sentiers et parcours cyclables balisés des montagnes polonaises, hors ligne.
+```
+
+### Full description — 3518/4000
+
+```
+Kozica est une carte de randonnée et de vélo des montagnes polonaises, des Karkonosze aux Bieszczady, qui passe les frontières tchèque et slovaque là où les massifs le font. Chaque massif arrive avec l’application, et la carte fonctionne sans aucun réseau.
+
+Chaque sentier balisé est tracé dans la couleur de ses panneaux — rouge, bleu, vert, jaune ou noir — avec son symbole le long de la ligne. Là où deux sentiers partagent un chemin, les deux sont tracés côte à côte, pour que tu voies lequel tu suis.
+
+La carte montre aussi les chemins, les refuges et les abris, les sommets, les cols, les sources, les points de vue, les parkings et les arrêts, les limites des parcs nationaux et la frontière, en style clair ou sombre. L’ombrage et des courbes de niveau tous les 20 mètres montrent le relief des montagnes.
+
+Touche un sentier pour le voir en entier, avec son nom, sa longueur, sa montée et sa descente dans chaque sens, et son profil. La recherche trouve les sommets, refuges, cols, villages et sentiers par leur nom.
+
+Planifie un itinéraire : choisis des points dans la recherche ou par un appui long sur la carte, et Kozica le trace uniquement sur les sentiers balisés, avec sa longueur, sa montée et sa descente, le temps de marche jusqu’à chaque point, calculé selon la règle des panneaux polonais, un profil d’altitude et un avertissement à chaque passage exigeant. Un seul bouton planifie un itinéraire le long d’un sentier entier. Enregistre tes itinéraires sous un nom.
+
+Passe en mode « À vélo » et la carte met en avant les parcours cyclables balisés, cyclotourisme et VTT, chacun dans sa couleur avec sa plaque, et une flèche là où un parcours est à sens unique. Touches-en un pour voir sa longueur, sa montée et sa descente, son profil et sa difficulté VTT, n’affiche que les parcours de cyclotourisme ou de VTT, et planifie un itinéraire sur ces parcours, avec un temps à vélo calculé d’après le revêtement et la difficulté de chaque passage.
+
+Enregistre une randonnée ou une sortie vélo écran éteint et téléphone dans la poche, avec « Pause » et « Arrêter » dans la notification. Chaque sortie garde sa trace, sa distance, ses temps, sa montée, sa descente et son profil, une note, et des photos prises avec l’appareil photo ou choisies après coup, épinglées là où elles ont été prises. Ajoute tes vélos dans « Mes vélos », avec un nom et une photo : chacun apprend ton rythme à partir de ses sorties, et les temps à vélo s’y adaptent. Exporte sorties, itinéraires et sentiers en GPX, et sauvegarde tout dans un seul fichier, photos comprises, pour le restaurer sur n’importe quel téléphone.
+
+Touche le bouton de position pour voir où tu es, avec la précision et la direction vers laquelle tu regardes. Ta position reste sur ton téléphone : Kozica n’a pas l’autorisation d’utiliser Internet, n’a ni compte ni publicité, et ne collecte rien.
+
+Le bouton Sécurité ouvre le 112 et, pour la Pologne, la Slovaquie et la Tchéquie, le numéro des secours en montagne, l’application de secours, le bulletin d’avalanche et la météo de montagne. Kozica saisit le numéro dans ton application Téléphone et c’est toi qui lances l’appel. L’application de secours s’ouvre directement, ou sur Google Play si elle n’est pas installée, et le bulletin et la météo s’ouvrent dans ton navigateur. Les applications et les pages ont besoin du réseau.
+
+Données cartographiques © les contributeurs d’OpenStreetMap, disponibles sous licence Open Database License. Relief issu de GUGiK, ÚGKK SR (CC BY 4.0) et ČÚZK (CC BY 4.0).
+```
+
+## Italian
+
+### App name — 6/30
+
+```
+Kozica
+```
+
+### Short description — 79/80
+
+```
+Mappa offline di sentieri e percorsi ciclabili segnati sulle montagne polacche.
+```
+
+### Full description — 3252/4000
+
+```
+Kozica è una mappa per escursionismo e ciclismo delle montagne polacche, dai Karkonosze ai Bieszczady, oltre i confini ceco e slovacco dove li attraversano le catene montuose. Tutte le catene arrivano con l’app, e la mappa funziona senza alcun segnale.
+
+Ogni sentiero segnato è disegnato nel colore dei suoi cartelli — rosso, blu, verde, giallo o nero — con il suo simbolo lungo la linea. Dove due sentieri corrono sullo stesso tratto, sono disegnati uno accanto all’altro, così vedi su quale ti trovi.
+
+La mappa mostra anche viottoli, rifugi e ripari, cime, passi, sorgenti, punti panoramici, parcheggi e fermate, i confini dei parchi nazionali e il confine di stato, in uno stile chiaro e in uno scuro. L’ombreggiatura e le curve di livello ogni 20 metri mostrano la forma delle montagne.
+
+Tocca un sentiero per vederlo per intero, con nome, lunghezza, salita e discesa in entrambi i sensi e profilo altimetrico. La ricerca trova per nome cime, rifugi, passi, paesi e sentieri.
+
+Pianifica un itinerario: scegli i punti dalla ricerca o tieni premuto sulla mappa, e Kozica lo disegna solo sui sentieri segnati, con lunghezza, salita e discesa, il tempo di cammino fino a ogni punto, calcolato con la regola dei cartelli polacchi, un profilo altimetrico e un avviso a ogni tratto impegnativo. Un solo pulsante pianifica un itinerario lungo un intero sentiero. Salva gli itinerari con un nome.
+
+Passa alla modalità «In bici» e la mappa mette in primo piano i percorsi ciclabili segnati, cicloturistici e MTB, ognuno nel suo colore con la sua targhetta, e una freccia dove un percorso va fatto in un solo senso. Toccane uno per vederne lunghezza, salita e discesa, profilo e difficoltà MTB, mostra solo i percorsi cicloturistici o MTB, e pianifica un itinerario su di essi con il tempo di pedalata calcolato dal fondo e dalla difficoltà di ogni tratto.
+
+Registra un’escursione o una pedalata con lo schermo spento e il telefono in tasca, con «Pausa» e «Interrompi» nella notifica. Ogni uscita conserva traccia, distanza, tempi, salita, discesa e profilo, una nota e le foto scattate con la fotocamera o scelte dopo, appuntate dove sono state scattate. Aggiungi le tue bici in «Le mie bici», con un nome e una foto: ognuna impara il tuo ritmo dalle sue pedalate, e i tempi di pedalata lo seguono. Esporta uscite, itinerari e sentieri in GPX, e salva tutto in un unico file di backup, foto incluse, da ripristinare su qualsiasi telefono.
+
+Tocca il pulsante della posizione per vedere dove ti trovi, con la precisione e la direzione verso cui guardi. La tua posizione resta sul tuo telefono: Kozica non ha il permesso di usare internet, non ha account né pubblicità, e non raccoglie niente.
+
+Il pulsante Sicurezza apre il 112 e, per Polonia, Slovacchia e Cechia, il numero del soccorso alpino, l’app di soccorso, il bollettino valanghe e il meteo in montagna. Kozica inserisce il numero nella tua app Telefono e la chiamata la fai tu. L’app di soccorso si apre direttamente, o su Google Play se non è installata, e il bollettino e il meteo si aprono nel browser. Le app e le pagine hanno bisogno di segnale.
+
+Dati della mappa © Contributori di OpenStreetMap, disponibili con la Open Database License. Rilievo da GUGiK, ÚGKK SR (CC BY 4.0) e ČÚZK (CC BY 4.0).
+```
+
+## Brazilian Portuguese
+
+### App name — 6/30
+
+```
+Kozica
+```
+
+### Short description — 80/80
+
+```
+Mapa offline de trilhas e rotas ciclísticas sinalizadas nas montanhas polonesas.
+```
+
+### Full description — 3213/4000
+
+```
+O Kozica é um mapa de caminhada e ciclismo das montanhas da Polônia, dos Karkonosze aos Bieszczady, passando além das fronteiras tcheca e eslovaca onde as serras seguem. Todas as serras vêm com o app, e o mapa funciona sem nenhum sinal.
+
+Cada trilha sinalizada é desenhada na cor das suas placas — vermelha, azul, verde, amarela ou preta — com o seu símbolo ao longo da linha. Onde duas trilhas dividem um caminho, as duas são desenhadas lado a lado, para você ver em qual delas está.
+
+O mapa também mostra caminhos, refúgios e abrigos, picos, passos, nascentes, mirantes, estacionamentos e paradas de transporte, limites de parques nacionais e a fronteira do país, num estilo claro e num escuro. O sombreamento e as curvas de nível a cada 20 metros mostram a forma das montanhas.
+
+Toque numa trilha para vê-la inteira, com o nome, a extensão, a subida e a descida em cada sentido, e o perfil. A busca encontra picos, refúgios, passos, vilarejos e trilhas pelo nome.
+
+Planeje um percurso: escolha pontos na busca ou toque e segure no mapa, e o Kozica o traça só pelas trilhas sinalizadas, com a extensão, a subida e a descida, o tempo de caminhada até cada ponto, calculado pela regra das placas polonesas, um perfil de elevação e um aviso em cada trecho exigente. Um botão planeja um percurso ao longo de uma trilha inteira. Salve percursos com um nome.
+
+Mude para o modo “De bicicleta” e o mapa destaca as rotas ciclísticas sinalizadas, de cicloturismo e de MTB, cada uma na sua cor e com a sua placa, e uma seta onde a rota é percorrida em um só sentido. Toque numa delas para ver a extensão, a subida e a descida, o perfil e a dificuldade de MTB, mostre só as rotas de cicloturismo ou só as de MTB, e planeje um percurso por elas com o tempo de pedalada calculado pelo piso e pela dificuldade de cada trecho.
+
+Grave uma caminhada ou uma pedalada com a tela desligada e o celular no bolso, com Pausar e Parar na notificação. Cada passeio guarda o traçado, a distância, os tempos, a subida, a descida e o perfil, uma nota e fotos da câmera ou escolhidas depois, fixadas onde foram tiradas. Adicione suas bicicletas em Minhas bicicletas, com um nome e uma foto: cada uma aprende o seu ritmo pelas pedaladas feitas com ela, e os tempos de pedalada seguem esse ritmo. Exporte passeios, percursos e trilhas em GPX, e faça backup de tudo num só arquivo, fotos incluídas, para restaurar em qualquer celular.
+
+Toque no botão de posição para ver onde você está, com a precisão e a direção para a qual você está olhando. Sua localização fica no seu celular: o Kozica não tem permissão para usar a internet, não tem conta nem anúncios, e não coleta nada.
+
+O botão Segurança abre o 112 e, para a Polônia, a Eslováquia e a Tchéquia, o número do resgate de montanha, o app de resgate, o boletim de avalanches e a previsão do tempo na montanha. O Kozica digita o número no seu app de telefone e você faz a ligação. O app de resgate abre direto, ou no Google Play se não estiver instalado, e o boletim e a previsão abrem no seu navegador. Os apps e as páginas precisam de sinal.
+
+Dados do mapa © Contribuidores do OpenStreetMap, disponíveis sob a Open Database License. Relevo de GUGiK, ÚGKK SR (CC BY 4.0) e ČÚZK (CC BY 4.0).
+```
+
+## Czech
+
+### App name — 6/30
+
+```
+Kozica
+```
+
+### Short description — 78/80
+
+```
+Offline mapa turistických značek a cyklotras v polských horách, jako v terénu.
+```
+
+### Full description — 2857/4000
+
+```
+Kozica je turistická a cyklistická mapa polských hor, od Krkonoš po Bieszczady, a přes českou a slovenskou hranici všude tam, kam pohoří sahají. Všechna pohoří přicházejí s aplikací a mapa funguje i úplně bez signálu.
+
+Každá turistická značka je nakreslená v barvě z rozcestníků – červená, modrá, zelená, žlutá nebo černá – a podél čáry nese svůj symbol. Kde dvě značky vedou po stejné cestě, jsou nakreslené vedle sebe, takže vidíš, po které jdeš.
+
+Mapa ukazuje i cesty a stezky, chaty a přístřešky, vrcholy, sedla, prameny, vyhlídky, parkoviště a zastávky, hranice národních parků a státní hranici, ve světlém i tmavém stylu. Stínování a vrstevnice po 20 metrech ukazují tvar hor.
+
+Klepni na značku a uvidíš ji celou, s názvem, délkou, stoupáním a klesáním v obou směrech a s výškovým profilem. Hledání najde vrcholy, chaty, sedla, obce i značky podle názvu.
+
+Naplánuj trasu: vyber body z hledání nebo podrž prst na mapě a Kozica ji povede jen po značkách, s délkou, stoupáním a klesáním, časem chůze ke každému bodu podle pravidla z polských rozcestníků, výškovým profilem a varováním u každé náročné pasáže. Jedno tlačítko naplánuje trasu podél celé značky. Trasy si můžeš uložit pod vlastním názvem.
+
+Přepni na Cyklistiku a mapa vytáhne do popředí značené cyklotrasy, turistické i MTB, každou v její barvě a s tabulkou, a se šipkou tam, kde se cyklotrasa jezdí jen jedním směrem. Klepnutím na cyklotrasu uvidíš její délku, stoupání a klesání, profil a obtížnost MTB; můžeš zobrazit jen turistické nebo jen MTB cyklotrasy a naplánovat po nich trasu s časem jízdy odhadnutým podle povrchu a obtížnosti každého úseku.
+
+Zaznamenej túru nebo vyjížďku s vypnutou obrazovkou a telefonem v kapse, s tlačítky Pozastavit a Zastavit v oznámení. Každý výlet uchová svou stopu, vzdálenost, časy, stoupání, klesání a profil, poznámku a fotky z fotoaparátu nebo vybrané později, připíchnuté tam, kde vznikly. Přidej svá kola v sekci Moje kola, s názvem a fotkou: každé se z vyjížděk naučí tvoje tempo a časy jízdy se mu přizpůsobí. Exportuj výlety, trasy a značky jako GPX a zálohuj všechno do jednoho souboru, i s fotkami, k obnovení v jakémkoli telefonu.
+
+Klepni na tlačítko polohy a uvidíš, kde jsi, s přesností a směrem, kterým se díváš. Tvoje poloha zůstává v telefonu: Kozica nemá oprávnění k internetu, žádný účet ani reklamy a nic nesbírá.
+
+Tlačítko Bezpečnost otevře 112 a pro Polsko, Slovensko a Česko číslo horské služby, záchrannou aplikaci, lavinovou předpověď a horské počasí. Kozica napíše číslo do tvé telefonní aplikace a hovor zahájíš ty. Záchranná aplikace se otevře rovnou, nebo na Google Play, pokud není nainstalovaná, a předpověď i počasí se otevřou v prohlížeči. Aplikace a stránky potřebují signál.
+
+Mapová data © přispěvatelé OpenStreetMap, dostupná pod licencí Open Database License. Reliéf od GUGiK, ÚGKK SR (CC BY 4.0) a ČÚZK (CC BY 4.0).
+```
+
+## Ukrainian
+
+### App name — 6/30
+
+```
+Kozica
+```
+
+### Short description — 80/80
+
+```
+Офлайн-карта туристичних стежок і веломаршрутів у польських горах, як на знаках.
+```
+
+### Full description — 3069/4000
+
+```
+Kozica — це карта для піших і велосипедних мандрівок польськими горами, від Карконошів до Бещад, і через чеський та словацький кордони там, де туди сягають хребти. Усі хребти приходять разом із застосунком, і карта працює зовсім без зв’язку.
+
+Кожну марковану стежку намальовано кольором з її вказівників — червоним, синім, зеленим, жовтим чи чорним — із її знаком уздовж лінії. Там, де дві стежки йдуть однією доріжкою, обидві намальовано поруч, тож видно, якою з них ти йдеш.
+
+Карта також показує доріжки, притулки й навіси, вершини, перевали, джерела, оглядові майданчики, парковки й зупинки, межі національних парків і державний кордон — у світлому й темному стилі. Тіньовий рельєф і горизонталі через кожні 20 метрів показують форму гір.
+
+Торкнися стежки, щоб побачити її всю: назву, довжину, набір і скидання висоти в обидва боки та профіль. Пошук знаходить вершини, притулки, перевали, села й стежки за назвою.
+
+Сплануй маршрут: вибери точки в пошуку або натисни й утримуй на карті, і Kozica прокладе його лише маркованими стежками — з довжиною, набором і скиданням висоти, часом ходьби до кожної точки за правилом польських вказівників, профілем висот і попередженням на кожній вимогливій ділянці. Одна кнопка планує маршрут уздовж усієї стежки. Зберігай маршрути під власною назвою.
+
+Перемкнися в режим «Велосипедом», і карта виведе на перший план позначені веломаршрути, туристичні й MTB, кожен своїм кольором і зі своєю табличкою, а стрілка покаже, де маршрутом їздять лише в один бік. Торкнися веломаршруту, щоб побачити довжину, набір і скидання висоти, профіль і складність MTB, показуй лише туристичні або лише MTB-маршрути та плануй ними маршрут із часом їзди, оціненим за покриттям і складністю кожної ділянки.
+
+Записуй похід чи поїздку з вимкненим екраном і телефоном у кишені, з кнопками «Пауза» й «Зупинити» в сповіщенні. Кожна мандрівка зберігає свій трек, відстань, час, набір і скидання висоти, профіль, нотатку та фото з камери або додані згодом, прикріплені там, де їх зроблено. Додай свої велосипеди в «Мої велосипеди» з назвою та фото: кожен вивчає твій темп за своїми поїздками, і час їзди підлаштовується під нього. Експортуй мандрівки, маршрути й стежки у GPX і зберігай усе в один файл резервної копії разом із фото, щоб відновити на будь-якому телефоні.
+
+Торкнися кнопки місцезнаходження, щоб побачити, де ти, з точністю та напрямком, куди ти дивишся. Твоє місцезнаходження залишається на телефоні: Kozica не має дозволу на доступ до інтернету, не має облікового запису й реклами та нічого не збирає.
+
+Кнопка «Безпека» відкриває 112, а для Польщі, Словаччини й Чехії — номер гірських рятувальників, рятувальний застосунок, лавинний бюлетень і погоду в горах. Kozica вводить номер у застосунок для дзвінків, а дзвониш ти. Рятувальний застосунок відкривається одразу або в Google Play, якщо його не встановлено, а бюлетень і погода відкриваються в браузері. Для застосунків і сторінок потрібен зв’язок.
+
+Дані карти © Учасники OpenStreetMap, доступні на умовах Open Database License. Рельєф від GUGiK, ÚGKK SR (CC BY 4.0) і ČÚZK (CC BY 4.0).
+```
+
 ## Release notes (Play's "What's new", 500 chars per locale)
 
 **Don't paste these by hand.** The Console takes all languages in one textarea, tagged by locale,

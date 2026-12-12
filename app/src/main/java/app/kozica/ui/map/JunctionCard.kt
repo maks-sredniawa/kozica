@@ -503,7 +503,7 @@ private fun markingWord(
     mode: Mode,
 ): String =
     when {
-        onto.colour != TrailColour.OTHER -> trailColourWords().getValue(onto.colour)
+        onto.colour != TrailColour.OTHER -> trailColourWords().getValue(onto.colour).withCapital()
         mode != Mode.CYCLING -> stringResource(R.string.junction_another_trail)
         onto.mtb -> stringResource(R.string.junction_another_mtb_route)
         else -> stringResource(R.string.junction_another_bike_route)
