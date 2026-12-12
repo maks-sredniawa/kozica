@@ -958,16 +958,58 @@ Tap a name on the map, such as a peak, a pass, a hut, a shelter, a viewpoint, a 
 Dotknij nazwy na mapie, na przykład szczytu, przełęczy, schroniska, wiaty, punktu widokowego, miasta czy wsi, a Kozica zaproponuje ją jako punkt trasy na tej samej karcie co wyszukiwanie, bez przesuwania mapy. Pierwszy punkt dodaj przyciskiem Start, każdy kolejny przyciskiem Dodaj. Dotknięcie z dala od nazw nadal wybiera szlak pod palcem.
 ```
 
-### 1.2.0 — swipe a Route's card to show its details
+### 1.2.0 — seven more languages, and swipe a Route's card
 
-**English** — 274/500:
-
-```
-Swipe the card of a planned Route up to show its points and its elevation profile, and down to hide them again. If you have scrolled down the points, the first swipe down takes you back to the top. A folded card opens with a swipe up too. Tapping the handle works as before.
-```
-
-**Polish** — 280/500:
+**English** — 348/500:
 
 ```
-Przesuń kartę zaplanowanej trasy w górę, aby zobaczyć jej punkty i profil wysokości, i w dół, aby je ukryć. Jeśli przewinięto listę punktów, pierwsze przesunięcie w dół wraca na jej początek. Złożona karta też otwiera się przesunięciem w górę. Dotknięcie uchwytu działa jak dotąd.
+Kozica now speaks Czech, German, Spanish, French, Italian, Brazilian Portuguese and Ukrainian: choose one in Settings, under Language. Swipe the card of a planned Route up to show its points and elevation profile, and down to hide them; if you have scrolled the points, the first swipe down goes back to the top. Tapping the handle works as before.
+```
+
+**Polish** — 370/500:
+
+```
+Kozica mówi teraz po czesku, niemiecku, hiszpańsku, francusku, włosku, portugalsku (Brazylia) i ukraińsku: wybierz język w Ustawieniach, w sekcji Język. Przesuń kartę zaplanowanej trasy w górę, aby zobaczyć jej punkty i profil wysokości, i w dół, aby je ukryć; jeśli przewinięto punkty, pierwsze przesunięcie w dół wraca na początek. Dotknięcie uchwytu działa jak dotąd.
+```
+
+**German** — 443/500:
+
+```
+Kozica spricht jetzt Tschechisch, Deutsch, Spanisch, Französisch, Italienisch, brasilianisches Portugiesisch und Ukrainisch: Wähle eine Sprache in den Einstellungen unter Sprache. Wische bei einer geplanten Route nach oben, um ihre Punkte und ihr Höhenprofil zu zeigen, und nach unten, um sie auszublenden; hast du in den Punkten gescrollt, führt das erste Wischen nach unten zurück an den Anfang. Tippen auf den Griff funktioniert wie bisher.
+```
+
+**Spanish** — 392/500:
+
+```
+Kozica ahora habla checo, alemán, español, francés, italiano, portugués de Brasil y ucraniano: elige uno en Ajustes, en Idioma. Desliza hacia arriba la tarjeta de una ruta planificada para ver sus puntos y su perfil de elevación, y hacia abajo para ocultarlos; si te has desplazado por los puntos, el primer deslizamiento hacia abajo vuelve al principio. Tocar el tirador funciona como antes.
+```
+
+**French** — 421/500:
+
+```
+Kozica parle maintenant tchèque, allemand, espagnol, français, italien, portugais du Brésil et ukrainien : choisis ta langue dans Réglages, sous Langue. Fais glisser vers le haut la fiche d’un itinéraire planifié pour voir ses points et son profil d’altitude, et vers le bas pour les masquer ; si tu as fait défiler les points, le premier glissement vers le bas revient en haut. Toucher la poignée fonctionne comme avant.
+```
+
+**Italian** — 415/500:
+
+```
+Kozica ora parla ceco, tedesco, spagnolo, francese, italiano, portoghese brasiliano e ucraino: scegli la lingua in Impostazioni, alla voce Lingua. Trascina verso l’alto la scheda di un itinerario pianificato per vederne i punti e il profilo altimetrico, e verso il basso per nasconderli; se hai fatto scorrere i punti, il primo trascinamento verso il basso torna all’inizio. Toccare la maniglia funziona come prima.
+```
+
+**Brazilian Portuguese** — 371/500:
+
+```
+O Kozica agora fala tcheco, alemão, espanhol, francês, italiano, português do Brasil e ucraniano: escolha o idioma em Configurações, em Idioma. Deslize o painel de um percurso planejado para cima para ver os pontos e o perfil de elevação, e para baixo para ocultá-los; se você rolou os pontos, o primeiro gesto para baixo volta ao topo. Tocar na alça funciona como antes.
+```
+
+**Czech** — 365/500:
+
+```
+Kozica je teď v češtině, němčině, španělštině, francouzštině, italštině, brazilské portugalštině a ukrajinštině: jazyk vyber v Nastavení, v části Jazyk. Přejeď kartou naplánované trasy nahoru, aby se zobrazily její body a výškový profil, a dolů, aby se skryly; je-li seznam bodů posunutý, první přejetí dolů ho vrátí na začátek. Klepnutí na úchyt funguje jako dřív.
+```
+
+**Ukrainian** — 389/500:
+
+```
+Kozica тепер розмовляє чеською, німецькою, іспанською, французькою, італійською, бразильською португальською та українською: вибери мову в Налаштуваннях, у розділі Мова. Проведи карткою запланованого маршруту вгору, щоб побачити його точки й профіль висот, і вниз, щоб сховати їх; якщо список точок прокручено, перше проведення вниз повертає на початок. Дотик до ручки працює, як і раніше.
 ```
