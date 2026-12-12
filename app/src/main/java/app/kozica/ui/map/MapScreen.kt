@@ -661,13 +661,15 @@ fun MapScreen(
     val offered = state.search.offered
     var centred by rememberSaveable { mutableStateOf<Long?>(null) }
     LaunchedEffect(map, offered) {
-        if (offered == null) centred = null
+        if (offered == null || !state.search.centreOffered) {
+            centred = null
+            return@LaunchedEffect
+        }
         val map = map ?: return@LaunchedEffect
-        val place = offered ?: return@LaunchedEffect
-        if (!state.search.centreOffered || place.id == centred) return@LaunchedEffect
-        centred = place.id
+        if (offered.id == centred) return@LaunchedEffect
+        centred = offered.id
         val zoom = maxOf(map.cameraPosition.zoom, OFFERED_ZOOM)
-        map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.latitude, place.longitude), zoom))
+        map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(offered.latitude, offered.longitude), zoom))
     }
     BackHandler(enabled = offered != null, onBack = viewModel::dismissOffer)
     // Last, so Back leaves full screen before it closes anything on the map.
