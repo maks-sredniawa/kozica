@@ -29,6 +29,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.kozica.R
@@ -212,7 +215,11 @@ internal fun OfferedPlace(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(shape = MaterialTheme.shapes.large, tonalElevation = 3.dp, modifier = modifier) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 3.dp,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = Spacing.base, vertical = Spacing.tight),

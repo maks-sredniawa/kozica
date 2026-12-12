@@ -963,6 +963,7 @@ class MapViewModelTest {
             val viewModel = routingViewModel()
             val place = Place(1, PlaceKind.PEAK, 49.0, 20.01, "tatry", "Kopa")
             viewModel.pick(SearchResult.AtPlace(place))
+            assertTrue(settled(viewModel) { it.search.offered == place }.search.centreOffered)
             viewModel.addOffered()
 
             val state = settled(viewModel) { it.route.points.isNotEmpty() }
