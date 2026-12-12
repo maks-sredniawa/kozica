@@ -234,7 +234,6 @@ def filtered(cuts: list[Path], into: Path) -> list[Path]:
 
 
 def side(label: str, extracts: dict[str, Path], regions: list[str], discarding: bool) -> list[Path]:
-    """Every Region's cut of every extract, filtered; the cuts go once filtered, the extracts once cut if asked."""
     parts = []
     for country, extract in extracts.items():
         cuts = build["cut"](country, extract, regions, WORK / "changes" / "cuts" / label / country)
