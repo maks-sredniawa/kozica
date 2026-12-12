@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/maks-sredniawa/kozica/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+
+### Features
+
+* tap a place's label on the map to add it to the Route, and name the button Add ([81ce7d2](https://github.com/maks-sredniawa/kozica/commit/81ce7d2422fdf84fed505420720dd56a260ee243))
+
+
+### Bug Fixes
+
+* announce the offered place to TalkBack, assert a search pick centres it, and drop two restating KDocs ([1d51201](https://github.com/maks-sredniawa/kozica/commit/1d51201fb1aebcfd50d1e86844a6794657f77224))
+* centre a searched place again after a tapped label was offered ([30bf0ff](https://github.com/maks-sredniawa/kozica/commit/30bf0ffd6068dfbe0fc19ce15ce9373384b6e269))
+
 ## [1.0.0](https://github.com/maks-sredniawa/kozica/compare/v0.29.1...v1.0.0) (2026-12-08)
 
 
