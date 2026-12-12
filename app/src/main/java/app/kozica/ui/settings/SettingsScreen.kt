@@ -1,7 +1,7 @@
 package app.kozica.ui.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.withStyle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -54,7 +59,7 @@ fun SettingsScreen(
         Column(modifier = contentModifier.verticalScroll(rememberScrollState())) {
             SectionHeader(stringResource(R.string.settings_appearance))
 
-            Row(modifier = Modifier.padding(horizontal = Spacing.base)) {
+            FlowRow(modifier = Modifier.padding(horizontal = Spacing.base)) {
                 for (mode in ThemeMode.entries) {
                     FilterChip(
                         selected = state.themeMode == mode,
@@ -153,7 +158,7 @@ private fun LanguageRow() {
     // Read on every composition rather than held in state: `setAppLanguage` recreates the Activity,
     // so this composable is rebuilt from scratch and the fresh read is always correct.
     val current = currentAppLanguage()
-    Row(modifier = Modifier.padding(horizontal = Spacing.base)) {
+    FlowRow(modifier = Modifier.padding(horizontal = Spacing.base)) {
         FilterChip(
             selected = current == null,
             onClick = { setAppLanguage(null) },
@@ -164,11 +169,18 @@ private fun LanguageRow() {
             FilterChip(
                 selected = current == language,
                 onClick = { setAppLanguage(language) },
-                label = { Text(stringResource(language.labelRes)) },
+                label = { Text(language.endonym()) },
                 modifier = Modifier.padding(end = Spacing.tight),
             )
         }
     }
+}
+
+// The locale rides on the text as a span, so TalkBack reads "Čeština" in a Czech voice while the app speaks English.
+@Composable
+private fun AppLanguage.endonym(): AnnotatedString {
+    val label = stringResource(labelRes)
+    return buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(tag))) { append(label) } }
 }
 
 private fun ThemeMode.labelRes(): Int =
