@@ -83,6 +83,7 @@ fun ModeSwitch(
     layersHidden: Boolean,
     onLayers: () -> Unit,
     modifier: Modifier = Modifier,
+    layersButton: Boolean = true,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
@@ -112,7 +113,7 @@ fun ModeSwitch(
             }
         }
         Box(Modifier.weight(1f)) { if (mode == Mode.CYCLING) FilterMenu(filter, onFilter) }
-        MapLayersButton(anyHidden = layersHidden, onClick = onLayers)
+        if (layersButton) MapLayersButton(anyHidden = layersHidden, onClick = onLayers)
     }
 }
 

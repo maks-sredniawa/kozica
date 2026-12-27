@@ -5,6 +5,9 @@ thing the map can leave out. The full map stays the default.
 
 - **The control** is the layers button at the end of the Mode row, in the primary colour while anything
   is hidden. It goes with the row in full screen, while searching and while Following; the choice stays.
+- **On a small screen** with a sheet open, the full-screen button moves beside the position button. Where
+  even one row does not fit (360 × 640 dp at font scale 1.3), the map's buttons give way to the layers sheet,
+  and the layers button gives way to any other sheet (`ControlsRoom.kt`).
 - **What is stored** is the set of hidden `MapLayer`s, by name and for both Modes together, so a layer
   added later starts shown. A preset is marked while the set equals its own.
 

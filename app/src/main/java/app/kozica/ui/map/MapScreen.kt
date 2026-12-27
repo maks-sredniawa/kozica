@@ -52,6 +52,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -339,6 +340,7 @@ fun MapScreen(
     var recordRowTop by remember { mutableIntStateOf(0) }
     var fullScreenTop by remember { mutableIntStateOf(0) }
     var controlsHeight by remember { mutableIntStateOf(0) }
+    var creditHeight by remember { mutableIntStateOf(0) }
     var cardWhole by remember { mutableIntStateOf(0) }
     var followingSheet by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
@@ -909,8 +911,16 @@ fun MapScreen(
                 }
             }
         }
+        val modeRowShown = !fullScreen && searchText.isBlank() && state.route.following == null
+        val controls =
+            if (modeRowShown && !sidePane) {
+                val button = with(density) { LocalMinimumInteractiveComponentSize.current.roundToPx() }
+                controlsRoom(mapHeight, rowsHeight, creditHeight, button, gap)
+            } else {
+                ControlsRoom.STACKED
+            }
         val modeSwitch: @Composable () -> Unit = {
-            if (!fullScreen && searchText.isBlank() && state.route.following == null) {
+            if (modeRowShown) {
                 ModeSwitch(
                     mode = state.mode,
                     filter = state.bikeRouteFilter,
@@ -918,6 +928,7 @@ fun MapScreen(
                     onFilter = viewModel::setBikeRouteFilter,
                     layersHidden = state.hiddenLayers.isNotEmpty(),
                     onLayers = { layersOpen = !layersOpen },
+                    layersButton = layersShown || controls != ControlsRoom.NONE,
                     modifier = Modifier.padding(horizontal = Spacing.tight),
                 )
             }
@@ -1072,7 +1083,7 @@ fun MapScreen(
                             recordRowTop =
                                 it.positionInRoot().y.toInt()
                         }
-                    if (sidePane) {
+                    if (sidePane || controls == ControlsRoom.ONE_ROW) {
                         // A short map column has no height for the full-screen button stacked above the rest.
                         FlowRow(itemVerticalAlignment = Alignment.CenterVertically, modifier = recordRow) {
                             recordButton()
@@ -1084,7 +1095,7 @@ fun MapScreen(
                                 positionButton()
                             }
                         }
-                    } else {
+                    } else if (controls == ControlsRoom.STACKED || !layersShown) {
                         fullScreenButton()
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = recordRow) {
                             recordButton()
@@ -1092,7 +1103,11 @@ fun MapScreen(
                             positionButton()
                         }
                     }
-                    OsmCredit(state.osmDate, relief = state.reliefShown)
+                    OsmCredit(
+                        state.osmDate,
+                        relief = state.reliefShown,
+                        modifier = Modifier.onSizeChanged { creditHeight = it.height },
+                    )
                 }
             }
         }
