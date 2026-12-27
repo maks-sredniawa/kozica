@@ -41,6 +41,34 @@
     <string name="map_compass">Turn the map north</string>
     <string name="map_full_screen">Show the map full screen</string>
     <string name="map_full_screen_leave">Leave full screen</string>
+    <string name="map_layers">Map layers</string>
+    <string name="map_layers_close">Close map layers</string>
+    <string name="map_layers_some_hidden">Some layers are hidden</string>
+    <!-- The three presets of how much the map draws, agreeing with your word for "map" -->
+    <string name="map_detail_full">Full</string>
+    <string name="map_detail_calm">Calm</string>
+    <string name="map_detail_plain">Plain</string>
+    <!-- Heading over the land's colours, shading and contour lines -->
+    <string name="map_layers_ground">Ground</string>
+    <string name="map_layer_land">Land colours</string>
+    <string name="map_layer_land_hint">Forest, meadow and rock</string>
+    <string name="map_layer_shading">Hill shading</string>
+    <string name="map_layer_contours">Contour lines</string>
+    <string name="map_layers_ways">Ways</string>
+    <!-- Tracks here are unpaved roads, not a recorded Track -->
+    <string name="map_layer_unmarked">Unmarked paths and tracks</string>
+    <string name="map_layers_routes">Trails and Bike routes</string>
+    <string name="map_layer_bike_routes">Bike routes</string>
+    <string name="map_layer_bike_routes_hint">Faded, under the Trails</string>
+    <string name="map_layer_trails">Hiking Trails</string>
+    <string name="map_layer_trails_hint">Faded, under the Bike routes</string>
+    <!-- The small signs with a bicycle drawn along a Bike route -->
+    <string name="map_layer_plates">Bike route plates</string>
+    <string name="map_layers_places">Places</string>
+    <string name="map_layer_peaks">Peaks and passes</string>
+    <string name="map_layer_stops">Parking, stops and viewpoints</string>
+    <string name="map_layer_huts">Huts, Shelters and springs</string>
+    <string name="map_layer_huts_hint">Always shown</string>
     <string name="map_location_approximate">Approximate location only.</string>
     <string name="map_location_approximate_body">Allow precise location to see where you are on a Trail.</string>
     <string name="map_location_allow">Allow</string>

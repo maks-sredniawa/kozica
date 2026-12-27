@@ -174,6 +174,17 @@ def faded(layer: dict, mode: str | None = None, mode_only: bool = False) -> dict
     return layer | {"metadata": metadata}
 
 
+# The `MapLayer` whose switch in the Map layers sheet hides each of these (docs/map-layers.md).
+HIDEABLE = {"land": "LAND_COLOURS", "hillshade": "HILL_SHADING", "contours": "CONTOUR_LINES",
+            "contour-labels": "CONTOUR_LINES", "paths": "UNMARKED_WAYS", "tracks": "UNMARKED_WAYS",
+            "bike-route-plates": "BIKE_ROUTE_PLATES"}
+
+
+def hideable(layer: dict) -> dict:
+    part = HIDEABLE.get(layer["id"])
+    return layer | {"metadata": layer.get("metadata", {}) | {"kozica:layer": part}} if part else layer
+
+
 def layer(id: str, type: str, source_layer: str | None = None, **parts) -> dict:
     result = {"id": id, "type": type}
     if source_layer is not None:
@@ -452,7 +463,7 @@ def style(dark: bool) -> dict:
                     "regions": {"type": "geojson", "data": "asset://map/regions.geojson"}},
         "glyphs": "asset://map/glyphs/{fontstack}/{range}.pbf",
         "sprite": f"asset://map/sprite-{'dark' if dark else 'light'}",
-        "layers": layers,
+        "layers": [hideable(each) for each in layers],
     }
 
 

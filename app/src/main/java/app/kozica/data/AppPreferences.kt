@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.kozica.data.routes.FollowedRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -59,6 +60,7 @@ class AppPreferences(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val MAP_MODE = stringPreferencesKey("map_mode")
         val MAP_BIKE_ROUTE_FILTER = stringPreferencesKey("map_bike_route_filter")
+        val MAP_HIDDEN_LAYERS = stringSetPreferencesKey("map_hidden_layers")
         val MATERIAL_YOU = booleanPreferencesKey("material_you")
         val BACKUP_FOLDER_URI = stringPreferencesKey("backup_folder_uri")
         val MAP_LATITUDE = doublePreferencesKey("map_latitude")
@@ -169,6 +171,27 @@ class AppPreferences(
 
     suspend fun setMapBikeRouteFilter(filter: BikeRouteFilter) {
         store.edit { it[Keys.MAP_BIKE_ROUTE_FILTER] = filter.name }
+    }
+
+    /** What the map leaves out, in both Modes; a name this build does not know is ignored. */
+    val mapHiddenLayers: Flow<Set<MapLayer>> =
+        store.data.map { stored ->
+            val names = stored[Keys.MAP_HIDDEN_LAYERS].orEmpty()
+            MapLayer.entries.filter { it.name in names }.toSet()
+        }
+
+    suspend fun setMapHiddenLayers(hidden: Set<MapLayer>) {
+        store.edit { prefs -> prefs[Keys.MAP_HIDDEN_LAYERS] = hidden.map { it.name }.toSet() }
+    }
+
+    suspend fun setMapLayerShown(
+        layer: MapLayer,
+        shown: Boolean,
+    ) {
+        store.edit { prefs ->
+            val hidden = prefs[Keys.MAP_HIDDEN_LAYERS].orEmpty()
+            prefs[Keys.MAP_HIDDEN_LAYERS] = if (shown) hidden - layer.name else hidden + layer.name
+        }
     }
 
     /**

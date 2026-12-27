@@ -15,6 +15,8 @@ import app.kozica.MainApplication
 import app.kozica.data.AppPreferences
 import app.kozica.data.BikeRouteFilter
 import app.kozica.data.MapCamera
+import app.kozica.data.MapDetail
+import app.kozica.data.MapLayer
 import app.kozica.data.MapOrientation
 import app.kozica.data.Mode
 import app.kozica.data.OutingEntity
@@ -120,6 +122,7 @@ import kotlin.time.Duration
  * @param bikeRoute the same for Bike routes, in Cycling (docs/phase-7a.md § 4); at most one of the two is selected.
  * @param bikePace the current Bike's Ride Paces, which a ride's times are shown at (docs/phase-7c.md § 6).
  * @param bikes every Bike, for the Route sheet's Bike chip.
+ * @param hiddenLayers what the Map layers sheet leaves off the map, in both Modes (docs/map-layers.md).
  * @param keepScreenOn Settings' switch for the screen kept on while riding (docs/phase-7d.md § 1).
  * @param voiceDirections Settings' switch for the voice, with [voice] whether the phone has one (docs/phase-7d.md § 4).
  * @param sharpBends Settings' switch for sharp-bend warnings (docs/phase-7d.md § 6).
@@ -135,6 +138,7 @@ data class MapUiState(
     val orientation: MapOrientation = MapOrientation.NORTH_UP,
     val mode: Mode = Mode.HIKING,
     val bikeRouteFilter: BikeRouteFilter = BikeRouteFilter.ALL,
+    val hiddenLayers: Set<MapLayer> = emptySet(),
     val search: SearchUiState = SearchUiState(),
     val route: RouteUiState = RouteUiState(),
     val recording: Recording? = null,
@@ -574,7 +578,7 @@ class MapViewModel(
                     bikeRouteFilter,
                     combine(
                         preferences.mapOrientation,
-                        preferences.keepScreenOn,
+                        combine(preferences.keepScreenOn, preferences.mapHiddenLayers, ::Pair),
                         combine(voiceOn, speaker.availability, bendsOn, ::Triple),
                         ::Triple,
                     ),
@@ -590,7 +594,8 @@ class MapViewModel(
             val (bikePace, bikes) = riding
             val (trail, bikeRoute) = selection
             val (mode, bikeRouteFilter, shown) = chosen
-            val (orientation, keepScreenOn, cycling) = shown
+            val (orientation, screen, cycling) = shown
+            val (keepScreenOn, hiddenLayers) = screen
             val (voiceDirections, availability, sharpBends) = cycling
             map.copy(
                 course = courseWithTrack(fixes, track, map.fix),
@@ -601,6 +606,7 @@ class MapViewModel(
                 sharpBends = sharpBends,
                 mode = mode,
                 bikeRouteFilter = bikeRouteFilter,
+                hiddenLayers = hiddenLayers,
                 search = if (route.following != null) search.copy(otherModeMatches = 0) else search,
                 route = route,
                 recording = recording,
@@ -639,6 +645,17 @@ class MapViewModel(
 
     fun setOrientation(orientation: MapOrientation) {
         applicationScope.launch { preferences.setMapOrientation(orientation) }
+    }
+
+    fun showLayer(
+        layer: MapLayer,
+        shown: Boolean,
+    ) {
+        applicationScope.launch { preferences.setMapLayerShown(layer, shown) }
+    }
+
+    fun setDetail(detail: MapDetail) {
+        applicationScope.launch { preferences.setMapHiddenLayers(detail.hidden) }
     }
 
     private fun switchMode(mode: Mode) {
