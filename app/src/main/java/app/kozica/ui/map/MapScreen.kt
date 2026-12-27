@@ -688,7 +688,9 @@ fun MapScreen(
     val otherSheet =
         listOf(
             (state.trail.choices + listOfNotNull(state.trail.shown)).map { it.id },
+            state.trail.opening,
             (state.bikeRoute.choices + listOfNotNull(state.bikeRoute.shown)).map { it.id },
+            state.bikeRoute.opening,
             listOfNotNull(outing?.id, outing?.opening),
             state.route.points,
             state.route.opening,
@@ -942,6 +944,7 @@ fun MapScreen(
                     results = state.search.results,
                     onPick = {
                         searchText = ""
+                        layersOpen = false
                         focus.clearFocus()
                         viewModel.pick(it)
                     },
