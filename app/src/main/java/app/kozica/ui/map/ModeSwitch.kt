@@ -29,6 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -81,9 +83,11 @@ fun ModeSwitch(
     onMode: (Mode) -> Unit,
     onFilter: (BikeRouteFilter) -> Unit,
     layersHidden: Boolean,
+    layersShown: Boolean,
     onLayers: () -> Unit,
     modifier: Modifier = Modifier,
     layersButton: Boolean = true,
+    layersFocus: FocusRequester = FocusRequester.Default,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
@@ -113,7 +117,14 @@ fun ModeSwitch(
             }
         }
         Box(Modifier.weight(1f)) { if (mode == Mode.CYCLING) FilterMenu(filter, onFilter) }
-        if (layersButton) MapLayersButton(anyHidden = layersHidden, onClick = onLayers)
+        if (layersButton) {
+            MapLayersButton(
+                anyHidden = layersHidden,
+                open = layersShown,
+                onClick = onLayers,
+                modifier = Modifier.focusRequester(layersFocus),
+            )
+        }
     }
 }
 

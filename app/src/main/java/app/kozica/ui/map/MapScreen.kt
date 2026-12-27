@@ -15,6 +15,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.Formatter
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +25,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -71,14 +73,19 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -89,6 +96,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -708,7 +716,22 @@ fun MapScreen(
         behindLayers = otherSheet
     }
     val layersShown = layersOpen && !fullScreen && state.route.following == null
-    BackHandler(enabled = layersShown) { layersOpen = false }
+    val modeRowShown = !fullScreen && searchText.isBlank() && state.route.following == null
+    // The map's height is still the one the layers sheet left it until a layout after the sheet has gone.
+    var layersClosing by remember { mutableStateOf(false) }
+    val layersFocus = remember { FocusRequester() }
+    val sheetFocus = remember { FocusRequester() }
+    val inputMode = LocalInputModeManager.current
+    val accessibility = context.getSystemService(AccessibilityManager::class.java)
+
+    fun closeLayers() {
+        // A button takes no focus in touch mode, which is where TalkBack is used.
+        if (accessibility?.isTouchExplorationEnabled == true) inputMode.requestInputMode(InputMode.Keyboard)
+        if (modeRowShown) layersFocus.requestFocus()
+        layersOpen = false
+        layersClosing = true
+    }
+    BackHandler(enabled = layersShown) { closeLayers() }
     // Last, so Back leaves full screen before it closes anything on the map.
     BackHandler(enabled = fullScreen) { onFullScreen(false) }
     LaunchedEffect(fullScreen) {
@@ -913,7 +936,6 @@ fun MapScreen(
                 }
             }
         }
-        val modeRowShown = !fullScreen && searchText.isBlank() && state.route.following == null
         val controls =
             if (modeRowShown && !sidePane) {
                 val button = with(density) { LocalMinimumInteractiveComponentSize.current.roundToPx() }
@@ -921,6 +943,15 @@ fun MapScreen(
             } else {
                 ControlsRoom.STACKED
             }
+        val layersKept = layersShown || layersClosing
+        val layersFit = controls != ControlsRoom.NONE || !otherSheetFilled
+        val leaveLayersButton by rememberUpdatedState(otherSheetFilled && !(modeRowShown && layersFit))
+        LaunchedEffect(layersClosing) {
+            if (!layersClosing) return@LaunchedEffect
+            repeat(2) { withFrameNanos {} }
+            if (leaveLayersButton) sheetFocus.requestFocus(FocusDirection.Down)
+            layersClosing = false
+        }
         val modeSwitch: @Composable () -> Unit = {
             if (modeRowShown) {
                 ModeSwitch(
@@ -929,8 +960,17 @@ fun MapScreen(
                     onMode = viewModel::setMode,
                     onFilter = viewModel::setBikeRouteFilter,
                     layersHidden = state.hiddenLayers.isNotEmpty(),
-                    onLayers = { layersOpen = !layersOpen },
-                    layersButton = layersShown || controls != ControlsRoom.NONE,
+                    layersShown = layersShown,
+                    onLayers = {
+                        if (layersOpen) {
+                            closeLayers()
+                        } else {
+                            layersClosing = false
+                            layersOpen = true
+                        }
+                    },
+                    layersButton = layersKept || layersFit,
+                    layersFocus = layersFocus,
                     modifier = Modifier.padding(horizontal = Spacing.tight),
                 )
             }
@@ -1086,7 +1126,8 @@ fun MapScreen(
                             recordRowTop =
                                 it.positionInRoot().y.toInt()
                         }
-                    if (sidePane || controls == ControlsRoom.ONE_ROW) {
+                    val besideLayers = controls == ControlsRoom.NONE && !otherSheetFilled && !layersKept
+                    if (sidePane || controls == ControlsRoom.ONE_ROW || besideLayers) {
                         // A short map column has no height for the full-screen button stacked above the rest.
                         FlowRow(itemVerticalAlignment = Alignment.CenterVertically, modifier = recordRow) {
                             recordButton()
@@ -1098,7 +1139,7 @@ fun MapScreen(
                                 positionButton()
                             }
                         }
-                    } else if (controls == ControlsRoom.STACKED || !layersShown) {
+                    } else if (controls == ControlsRoom.STACKED || !layersKept) {
                         fullScreenButton()
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = recordRow) {
                             recordButton()
@@ -1118,15 +1159,16 @@ fun MapScreen(
         val bikeRouteWords = rememberBikeRouteWords()
         val shownBikeRoute = state.bikeRoute.shown
         val shownTrail = state.trail.shown
-        val sheet: @Composable (Modifier) -> Unit = { sheetModifier ->
+        val sheet: @Composable (Modifier) -> Unit = { shownModifier ->
+            val sheetModifier = shownModifier.focusRequester(sheetFocus).focusGroup()
             if (layersShown) {
                 MapLayersSheet(
                     hidden = state.hiddenLayers,
                     mode = state.mode,
                     onShow = viewModel::showLayer,
                     onDetail = viewModel::setDetail,
-                    onClose = { layersOpen = false },
-                    modifier = sheetModifier,
+                    onClose = ::closeLayers,
+                    modifier = shownModifier,
                 )
             } else if (state.bikeRoute.choices.isNotEmpty()) {
                 BikeRouteChooser(
