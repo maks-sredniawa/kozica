@@ -1504,6 +1504,28 @@ class MapViewModelTest {
         }
 
     @Test
+    fun `finding the Trail or Bike route already shown, or the same choices, counts as another opening`() =
+        runTest {
+            val viewModel = routingViewModel(loadTrail = ::trailDetail, loadBikeRoute = ::bikeRouteDetail)
+            for (ids in listOf(listOf(7L), listOf(7L, 8L))) {
+                val before = settled(viewModel) { true }.trail.opening
+                viewModel.tapTrails(ids)
+                val once = settled(viewModel) { it.trail.opening != before }.trail
+                viewModel.tapTrails(ids)
+                val twice = settled(viewModel) { it.trail.opening != once.opening }.trail
+                assertEquals(once.copy(opening = twice.opening), twice)
+            }
+            for (ids in listOf(listOf(7L), listOf(7L, 8L))) {
+                val before = settled(viewModel) { true }.bikeRoute.opening
+                viewModel.tapBikeRoutes(ids)
+                val once = settled(viewModel) { it.bikeRoute.opening != before }.bikeRoute
+                viewModel.tapBikeRoutes(ids)
+                val twice = settled(viewModel) { it.bikeRoute.opening != once.opening }.bikeRoute
+                assertEquals(once.copy(opening = twice.opening), twice)
+            }
+        }
+
+    @Test
     fun `a fit asked for is never asked again by selecting or closing another Trail`() =
         runTest {
             val viewModel = routingViewModel(loadTrail = ::trailDetail)

@@ -335,6 +335,7 @@ enum class FollowingNote { ENDED, ROUTE_CHANGED, NOT_FOUND }
  * @param whole every Section of [shown]'s Long-distance Trail, once asked for; shown with it.
  * @param fits counts the asks to fit the camera to the highlighted Trails, across selections, so a new one never reads as an ask.
  * @param planningRoute while the points of a Route along [shown] are being found.
+ * @param opening counts the times a tap or a search found Trails, so finding the same ones again still brings them to the front.
  */
 data class TrailUiState(
     val shown: TrailDetail? = null,
@@ -342,6 +343,7 @@ data class TrailUiState(
     val whole: List<TrailDetail> = emptyList(),
     val fits: Int = 0,
     val planningRoute: Boolean = false,
+    val opening: Int = 0,
 ) {
     val highlighted: List<TrailDetail> get() = whole.ifEmpty { listOfNotNull(shown) }
 }
@@ -353,6 +355,7 @@ data class BikeRouteUiState(
     val whole: List<BikeRouteDetail> = emptyList(),
     val fits: Int = 0,
     val planningRoute: Boolean = false,
+    val opening: Int = 0,
 ) {
     val highlighted: List<BikeRouteDetail> get() = whole.ifEmpty { listOfNotNull(shown) }
 }
@@ -512,6 +515,7 @@ class MapViewModel(
     private var routeGeneration = 0
 
     private var routeOpenings = 0
+    private var selectionOpenings = 0
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val track: Flow<Track> =
@@ -1021,7 +1025,7 @@ class MapViewModel(
                 when (found.size) {
                     0 -> Unit
                     1 -> showTrail(found.single())
-                    else -> trail.update { it.copy(choices = found) }
+                    else -> trail.update { it.copy(choices = found, opening = ++selectionOpenings) }
                 }
             }
     }
@@ -1041,7 +1045,7 @@ class MapViewModel(
                 when (found.size) {
                     0 -> Unit
                     1 -> showBikeRoute(found.single())
-                    else -> bikeRoute.update { it.copy(choices = found) }
+                    else -> bikeRoute.update { it.copy(choices = found, opening = ++selectionOpenings) }
                 }
             }
     }
@@ -1056,7 +1060,7 @@ class MapViewModel(
         loadingLongDistance?.cancel()
         planningAlong?.cancel()
         trail.update { TrailUiState(fits = it.fits) }
-        bikeRoute.update { BikeRouteUiState(shown = picked, fits = it.fits) }
+        bikeRoute.update { BikeRouteUiState(shown = picked, fits = it.fits, opening = ++selectionOpenings) }
     }
 
     fun showWholeBikeRoute() = bikeRoute.update { it.copy(whole = emptyList(), fits = it.fits + 1) }
@@ -1084,7 +1088,7 @@ class MapViewModel(
         loadingLongDistance?.cancel()
         planningAlong?.cancel()
         bikeRoute.update { BikeRouteUiState(fits = it.fits) }
-        trail.update { TrailUiState(shown = picked, fits = it.fits) }
+        trail.update { TrailUiState(shown = picked, fits = it.fits, opening = ++selectionOpenings) }
     }
 
     fun closeSelection() {
