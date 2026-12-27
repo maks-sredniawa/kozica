@@ -133,7 +133,18 @@ class MapStyleTest {
     }
 
     @Test
-    fun `no switch hides a Hut, a Shelter or a spring`() {
+    fun `a switch hides every kind of place the map draws but Huts, Shelters and springs`() {
+        for (theme in listOf("light", "dark")) {
+            val drawn =
+                Json
+                    .parseToJsonElement(File("src/main/assets/map/sprite-$theme.json").readText())
+                    .jsonObject
+                    .keys
+                    .filter { it.startsWith("poi_") }
+                    .map { it.removePrefix("poi_") }
+                    .toSet()
+            assertEquals(theme, drawn, PLACE_KINDS.values.flatten().toSet() + setOf("hut", "shelter", "spring"))
+        }
         assertEquals(
             emptySet<String>(),
             PLACE_KINDS.values.flatten().toSet() intersect setOf("hut", "shelter", "spring"),
