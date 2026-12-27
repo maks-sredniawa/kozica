@@ -1125,3 +1125,59 @@ Data OpenStreetMap v mapě jsou aktualizovaná k 11. prosinci 2026: turistické 
 ```
 Дані OpenStreetMap на карті оновлено станом на 11 грудня 2026 року: стежки, веломаршрути й місця такими, якими їх змінили картографи від останнього оновлення.
 ```
+
+### 1.3.0 — choose what the map shows
+
+**English** — 326/500:
+
+```
+Choose how much the map shows. The new layers button on the map opens Map layers: "Calm" leaves out contour lines, unmarked paths and parking, "Plain" also takes away the land colours and hill shading, and "Full" is the map as before. Or switch each thing on or off yourself. Huts, Shelters and springs always stay on the map.
+```
+
+**Polish** — 329/500:
+
+```
+Wybierz, ile pokazuje mapa. Nowy przycisk warstw na mapie otwiera Warstwy mapy: „Spokojna” ukrywa poziomice, nieoznakowane ścieżki i parkingi, „Prosta” także kolory terenu i cieniowanie rzeźby, a „Pełna” to mapa taka jak dotąd. Możesz też włączać i wyłączać każdą rzecz osobno. Schroniska, wiaty i źródła zawsze zostają na mapie.
+```
+
+**German** — 346/500:
+
+```
+Bestimme, wie viel die Karte zeigt. Der neue Ebenen-Knopf auf der Karte öffnet „Kartenebenen“: „Ruhig“ blendet Höhenlinien, unmarkierte Pfade und Parkplätze aus, „Schlicht“ auch Geländefarben und Schummerung, und „Voll“ ist die Karte wie bisher. Oder schalte alles einzeln ein und aus. Hütten, Unterstände und Quellen bleiben immer auf der Karte.
+```
+
+**Spanish** — 381/500:
+
+```
+Elige cuánto muestra el mapa. El nuevo botón de capas abre «Capas del mapa»: «Tranquilo» quita las curvas de nivel, los caminos sin señalizar y los aparcamientos; «Sencillo», también los colores del terreno y el sombreado del relieve; y «Completo» es el mapa de siempre. O activa y desactiva cada cosa por separado. Los refugios, cobertizos y manantiales siguen siempre en el mapa.
+```
+
+**French** — 389/500:
+
+```
+Choisis ce que la carte affiche. Le nouveau bouton des calques ouvre « Calques de la carte » : « Calme » retire les courbes de niveau, les chemins non balisés et les parkings, « Épurée » aussi les couleurs du terrain et l’ombrage du relief, et « Complète » est la carte d’avant. Ou active et désactive chaque élément séparément. Les refuges, abris et sources restent toujours sur la carte.
+```
+
+**Italian** — 367/500:
+
+```
+Scegli quanto mostra la mappa. Il nuovo pulsante dei livelli apre «Livelli della mappa»: «Calma» toglie curve di livello, tracciati non segnalati e parcheggi, «Essenziale» anche i colori del terreno e l’ombreggiatura del rilievo, e «Completa» è la mappa di sempre. Oppure attiva e disattiva ogni elemento da solo. Rifugi, ripari e sorgenti restano sempre sulla mappa.
+```
+
+**Brazilian Portuguese** — 359/500:
+
+```
+Escolha quanto o mapa mostra. O novo botão de camadas abre “Camadas do mapa”: “Calmo” tira as curvas de nível, os caminhos sem sinalização e os estacionamentos, “Simples” tira também as cores do terreno e o sombreamento do relevo, e “Completo” é o mapa de antes. Ou ligue e desligue cada item separadamente. Refúgios, abrigos e nascentes ficam sempre no mapa.
+```
+
+**Czech** — 309/500:
+
+```
+Vyber si, kolik toho mapa ukazuje. Nové tlačítko vrstev na mapě otevře Vrstvy mapy: „Klidná“ skryje vrstevnice, neznačené pěšiny a parkoviště, „Prostá“ i barvy terénu a stínování reliéfu a „Plná“ je mapa jako dosud. Nebo zapínej a vypínej každou věc zvlášť. Chaty, přístřešky a prameny zůstávají na mapě vždy.
+```
+
+**Ukrainian** — 325/500:
+
+```
+Обери, скільки показує карта. Нова кнопка шарів на карті відкриває «Шари карти»: «Спокійна» прибирає горизонталі, немарковані доріжки та парковки, «Проста» — ще й кольори місцевості та тіні рельєфу, а «Повна» — це карта, як раніше. Або вмикай і вимикай кожну річ окремо. Притулки, навіси та джерела завжди лишаються на карті.
+```
