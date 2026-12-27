@@ -585,6 +585,7 @@ class Node:
     clickable: bool
     # `Modifier.selectable`'s state; nothing carries it until phase 5's tab bar (docs/PLAN.md).
     selected: bool = False
+    scrollable: bool = False
 
     @property
     def label(self) -> str:
@@ -632,6 +633,7 @@ def dump_ui() -> list[Node]:
                 package=attrs.get("package", ""),
                 clickable=attrs.get("clickable") == "true",
                 selected=attrs.get("selected") == "true",
+                scrollable=attrs.get("scrollable") == "true",
             )
         )
     return nodes
@@ -943,6 +945,23 @@ def content_box(nodes: list[Node]) -> "Rect | None":
     )
 
 
+def side_pane(nodes: list[Node], box: "Rect") -> "Rect | None":
+    """The scrolling pane beside the map, when the middle of [box] is not in anything that scrolls.
+
+    In landscape a sheet is a pane at the side, and a swipe at the middle of the screen pans the map.
+    A row of chips scrolls too, sideways, so only something at least a third of the box's height counts.
+    """
+    x = (box.left + box.right) // 2
+    lists = [
+        node.bounds
+        for node in nodes
+        if node.package == PACKAGE and node.scrollable and node.bounds.bottom - node.bounds.top >= (box.bottom - box.top) // 3
+    ]
+    if any(bounds.left <= x < bounds.right for bounds in lists):
+        return None
+    return max(lists, key=lambda bounds: bounds.bottom - bounds.top, default=None)
+
+
 def swipe_up(nodes: "list[Node] | None" = None) -> None:
     """Scroll a list towards its end — where the row nearest the navigation bar is.
 
@@ -958,10 +977,12 @@ def swipe_up(nodes: "list[Node] | None" = None) -> None:
 
     `nodes` is the dump the caller already holds, so the common path costs no extra dump.
     """
-    box = content_box(nodes if nodes is not None else dump_ui())
+    nodes = nodes if nodes is not None else dump_ui()
+    box = content_box(nodes)
     if box is None:
         width, height = screen_size()
         box = Rect(0, 0, width, height)
+    box = side_pane(nodes, box) or box
     x = (box.left + box.right) // 2
     span = box.bottom - box.top
     # **Both ends of the swipe have to land inside the scrollable**, which is a smaller target than
