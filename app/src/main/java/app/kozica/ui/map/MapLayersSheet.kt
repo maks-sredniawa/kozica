@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,7 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -43,17 +49,23 @@ import app.kozica.ui.common.either
 @Composable
 internal fun MapLayersButton(
     anyHidden: Boolean,
+    open: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val icon: @Composable () -> Unit = {
         Icon(painterResource(R.drawable.ic_layers), contentDescription = stringResource(R.string.map_layers))
     }
+    val toggle = {
+        onClick()
+        true
+    }
+    val expandable = modifier.semantics { if (open) collapse(action = toggle) else expand(action = toggle) }
     if (anyHidden) {
         val state = stringResource(R.string.map_layers_some_hidden)
-        FilledIconButton(onClick, modifier.semantics { stateDescription = state }, content = icon)
+        FilledIconButton(onClick, expandable.semantics { stateDescription = state }, content = icon)
     } else {
-        FilledTonalIconButton(onClick, modifier, content = icon)
+        FilledTonalIconButton(onClick, expandable, content = icon)
     }
 }
 
@@ -67,10 +79,11 @@ internal fun MapLayersSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val title = stringResource(R.string.map_layers)
     Surface(
         shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0)),
         tonalElevation = 1.dp,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().semantics { paneTitle = title },
     ) {
         Column {
             Row(
@@ -78,7 +91,7 @@ internal fun MapLayersSheet(
                 modifier = Modifier.padding(start = Spacing.base, end = Spacing.tight, top = Spacing.tight),
             ) {
                 Text(
-                    stringResource(R.string.map_layers),
+                    title,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
@@ -89,7 +102,7 @@ internal fun MapLayersSheet(
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.base)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                    modifier = Modifier.padding(horizontal = Spacing.base),
+                    modifier = Modifier.padding(horizontal = Spacing.base).selectableGroup(),
                 ) {
                     MapDetail.entries.forEach { DetailChip(it, selected = hidden == it.hidden, onDetail) }
                 }
@@ -134,6 +147,7 @@ private fun DetailChip(
         onClick = { onDetail(detail) },
         label = { Text(stringResource(detail.label)) },
         leadingIcon = if (selected) ({ Icon(Icons.Filled.Check, contentDescription = null) }) else null,
+        modifier = Modifier.semantics { role = Role.RadioButton },
     )
 }
 
