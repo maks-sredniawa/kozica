@@ -98,6 +98,9 @@
      "#f0e4d2",
      "#fbf2e9"
     ]
+   },
+   "metadata": {
+    "kozica:layer": "LAND_COLOURS"
    }
   },
   {
@@ -110,6 +113,9 @@
     "hillshade-shadow-color": "#363024",
     "hillshade-highlight-color": "#ffffff",
     "hillshade-accent-color": "#595143"
+   },
+   "metadata": {
+    "kozica:layer": "HILL_SHADING"
    }
   },
   {
@@ -149,6 +155,9 @@
       0.8
      ]
     ]
+   },
+   "metadata": {
+    "kozica:layer": "CONTOUR_LINES"
    }
   },
   {
@@ -426,6 +435,9 @@
       2
      ]
     ]
+   },
+   "metadata": {
+    "kozica:layer": "UNMARKED_WAYS"
    }
   },
   {
@@ -457,7 +469,8 @@
     ]
    },
    "metadata": {
-    "kozica:fade": true
+    "kozica:fade": true,
+    "kozica:layer": "UNMARKED_WAYS"
    }
   },
   {
@@ -490,7 +503,8 @@
     "text-halo-width": 1.2
    },
    "metadata": {
-    "kozica:fade": true
+    "kozica:fade": true,
+    "kozica:layer": "CONTOUR_LINES"
    }
   },
   {
@@ -2876,7 +2890,8 @@
    },
    "metadata": {
     "kozica:fade": true,
-    "kozica:mode": "cycling"
+    "kozica:mode": "cycling",
+    "kozica:layer": "BIKE_ROUTE_PLATES"
    }
   },
   {

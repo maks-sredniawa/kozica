@@ -116,6 +116,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.kozica.R
 import app.kozica.data.MapCamera
+import app.kozica.data.MapLayer
 import app.kozica.data.MapOrientation
 import app.kozica.data.Mode
 import app.kozica.data.routes.LegBack
@@ -487,7 +488,7 @@ fun MapScreen(
     val fade = remember(state.style) { state.style?.let(::fadeOf) }
     // A selection sets the Route aside: drawn again, as it was, once it is closed.
     val routeAside = state.selection
-    LaunchedEffect(loaded, state.route, state.faded, routeAside, state.mode) {
+    LaunchedEffect(loaded, state.route, state.faded, routeAside, state.mode, state.hiddenLayers) {
         val style = loaded ?: return@LaunchedEffect
         (
             style.getSource(
@@ -496,15 +497,16 @@ fun MapScreen(
         )?.setGeoJson(
             if (routeAside) routeGeoJson(emptyList(), null) else routeGeoJson(state.route.points, state.route.planned),
         )
-        for (id in fade?.layers.orEmpty()) {
-            val opacity = fade?.opacityOf(id, state.mode, state.faded) ?: 1f
-            val layer = style.getLayer(id)
-            layer?.setProperties(
-                PropertyFactory.visibility(
-                    if (fade?.isShown(id, state.mode) != false) Property.VISIBLE else Property.NONE,
-                ),
+        if (fade == null) return@LaunchedEffect
+        for (id in fade.layers + fade.parts.keys) {
+            val drawn = fade.isShown(id, state.mode, state.hiddenLayers)
+            style.getLayer(id)?.setProperties(
+                PropertyFactory.visibility(if (drawn) Property.VISIBLE else Property.NONE),
             )
-            when (layer) {
+        }
+        for (id in fade.layers) {
+            val opacity = fade.opacityOf(id, state.mode, state.faded)
+            when (val layer = style.getLayer(id)) {
                 is LineLayer -> layer.setProperties(PropertyFactory.lineOpacity(opacity))
                 is SymbolLayer ->
                     layer.setProperties(
@@ -542,6 +544,15 @@ fun MapScreen(
                 val own = styleFilters.holdFirst(layer.id) { filterOf(layer) }
                 setFilterOf(layer, bikeRouteFilter(own, bikeRouteKind))
             }
+        }
+    }
+
+    val offered = state.search.offered
+    LaunchedEffect(loaded, state.hiddenLayers, offered) {
+        val style = loaded ?: return@LaunchedEffect
+        val filter = placesFilter(state.hiddenLayers, offered)
+        for (layer in style.layers) {
+            if (layer.id.startsWith("$POIS_LAYER-")) setFilterOf(layer, filter)
         }
     }
 
@@ -658,7 +669,6 @@ fun MapScreen(
         if (state.trail.choices.isNotEmpty()) viewModel.dismissTrailChoices() else viewModel.closeSelection()
     }
 
-    val offered = state.search.offered
     var centred by rememberSaveable { mutableStateOf<Long?>(null) }
     LaunchedEffect(map, offered) {
         if (offered == null || !state.search.centreOffered) {
@@ -672,6 +682,29 @@ fun MapScreen(
         map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(offered.latitude, offered.longitude), zoom))
     }
     BackHandler(enabled = offered != null, onBack = viewModel::dismissOffer)
+    var layersOpen by rememberSaveable { mutableStateOf(false) }
+    val otherSheet =
+        listOf(
+            (state.trail.choices + listOfNotNull(state.trail.shown)).map { it.id },
+            (state.bikeRoute.choices + listOfNotNull(state.bikeRoute.shown)).map { it.id },
+            listOfNotNull(outing?.id, outing?.opening),
+            state.route.points,
+            state.route.opening,
+        ).hashCode()
+    val otherSheetFilled =
+        state.selection ||
+            state.trail.choices.isNotEmpty() ||
+            state.bikeRoute.choices.isNotEmpty() ||
+            outing != null ||
+            state.route.points.isNotEmpty()
+    // Saved, so what another tab asked the map to show also closes the layers that were open over it.
+    var behindLayers by rememberSaveable { mutableIntStateOf(otherSheet) }
+    LaunchedEffect(otherSheet) {
+        if (otherSheet != behindLayers && otherSheetFilled) layersOpen = false
+        behindLayers = otherSheet
+    }
+    val layersShown = layersOpen && !fullScreen && state.route.following == null
+    BackHandler(enabled = layersShown) { layersOpen = false }
     // Last, so Back leaves full screen before it closes anything on the map.
     BackHandler(enabled = fullScreen) { onFullScreen(false) }
     LaunchedEffect(fullScreen) {
@@ -883,6 +916,8 @@ fun MapScreen(
                     filter = state.bikeRouteFilter,
                     onMode = viewModel::setMode,
                     onFilter = viewModel::setBikeRouteFilter,
+                    layersHidden = state.hiddenLayers.isNotEmpty(),
+                    onLayers = { layersOpen = !layersOpen },
                     modifier = Modifier.padding(horizontal = Spacing.tight),
                 )
             }
@@ -1066,7 +1101,16 @@ fun MapScreen(
         val shownBikeRoute = state.bikeRoute.shown
         val shownTrail = state.trail.shown
         val sheet: @Composable (Modifier) -> Unit = { sheetModifier ->
-            if (state.bikeRoute.choices.isNotEmpty()) {
+            if (layersShown) {
+                MapLayersSheet(
+                    hidden = state.hiddenLayers,
+                    mode = state.mode,
+                    onShow = viewModel::showLayer,
+                    onDetail = viewModel::setDetail,
+                    onClose = { layersOpen = false },
+                    modifier = sheetModifier,
+                )
+            } else if (state.bikeRoute.choices.isNotEmpty()) {
                 BikeRouteChooser(
                     choices = state.bikeRoute.choices,
                     words = bikeRouteWords,
@@ -1675,6 +1719,25 @@ private fun setFilterOf(
         is LineLayer -> layer.setFilter(filter)
         is SymbolLayer -> layer.setFilter(filter)
     }
+}
+
+/** Every place but the [hidden] kinds, and the [offered] one whatever its kind, so a search never lands on nothing. */
+private fun placesFilter(
+    hidden: Set<MapLayer>,
+    offered: Place?,
+): Expression {
+    val kinds = hidden.flatMap { PLACE_KINDS[it].orEmpty() }
+    if (kinds.isEmpty()) return Expression.literal(true)
+    val kind = Expression.get("kind")
+    val shown = Expression.all(*kinds.map { Expression.neq(kind, Expression.literal(it)) }.toTypedArray())
+    if (offered == null) return shown
+    return Expression.any(
+        shown,
+        Expression.all(
+            Expression.eq(kind, Expression.literal(offered.kind.stored)),
+            Expression.eq(Expression.get("name"), Expression.literal(offered.name)),
+        ),
+    )
 }
 
 private fun bikeRouteFilter(

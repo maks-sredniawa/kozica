@@ -80,12 +80,14 @@ fun ModeSwitch(
     filter: BikeRouteFilter,
     onMode: (Mode) -> Unit,
     onFilter: (BikeRouteFilter) -> Unit,
+    layersHidden: Boolean,
+    onLayers: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
     ) {
         SingleChoiceSegmentedButtonRow {
             Mode.entries.forEachIndexed { index, each ->
@@ -109,7 +111,8 @@ fun ModeSwitch(
                 )
             }
         }
-        if (mode == Mode.CYCLING) FilterMenu(filter, onFilter, Modifier.weight(1f, fill = false))
+        Box(Modifier.weight(1f)) { if (mode == Mode.CYCLING) FilterMenu(filter, onFilter) }
+        MapLayersButton(anyHidden = layersHidden, onClick = onLayers)
     }
 }
 

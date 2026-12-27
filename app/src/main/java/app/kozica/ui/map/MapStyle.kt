@@ -1,5 +1,6 @@
 package app.kozica.ui.map
 
+import app.kozica.data.MapLayer
 import app.kozica.data.Mode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -97,6 +98,7 @@ internal fun cameraBoundsOf(style: String): CameraBounds {
 /**
  * The layers a selection or the other Mode fades, by their expanded ids (docs/phase-5.md § 4, docs/phase-7a.md § 3).
  * [modes] holds the layers that belong to one Mode, and [modeOnly] those of them hidden in the other, not faded.
+ * [parts] holds the layers the Map layers sheet can hide, faded ones or not (docs/map-layers.md).
  * [runs] are the stretches of the template, each of one layer type, where both Modes' layers lie together.
  */
 internal data class Fade(
@@ -107,6 +109,7 @@ internal data class Fade(
     val modeOpacity: Float = 1f,
     val modeFadedOpacity: Float = 1f,
     val runs: List<List<String>> = emptyList(),
+    val parts: Map<String, MapLayer> = emptyMap(),
 ) {
     /** Each run bottom to top in [mode]: the other Mode's layers beneath, the current one's above (docs/phase-7c.md § 8). */
     fun drawOrder(mode: Mode): List<List<String>> = runs.map { run -> run.sortedBy { modes[it] == mode } }
@@ -125,7 +128,15 @@ internal data class Fade(
     fun isShown(
         layer: String,
         mode: Mode,
-    ): Boolean = layer !in modeOnly || modes[layer] == mode
+        hidden: Set<MapLayer> = emptySet(),
+    ): Boolean {
+        val otherMode = modes[layer].let { it != null && it != mode }
+        return when {
+            parts[layer] in hidden -> false
+            otherMode -> layer !in modeOnly && MapLayer.OTHER_MODE !in hidden
+            else -> true
+        }
+    }
 }
 
 internal fun fadeOf(style: String): Fade {
@@ -177,6 +188,11 @@ internal fun fadeOf(style: String): Fade {
         modeOnly = layers.filter { tagOf(it, "kozica:mode-only")?.boolean == true }.map(::idOf).toSet(),
         modeOpacity = metadata["kozica:mode-opacity"]?.jsonPrimitive?.float ?: 1f,
         modeFadedOpacity = metadata["kozica:mode-faded-opacity"]?.jsonPrimitive?.float ?: 1f,
+        parts =
+            all
+                .mapNotNull { layer ->
+                    tagOf(layer, "kozica:layer")?.let { idOf(layer) to MapLayer.valueOf(it.content) }
+                }.toMap(),
         runs = runs.filter { run -> run.map(modes::getValue).toSet().size > 1 },
     )
 }
@@ -221,5 +237,14 @@ internal const val TRAIL_WALK_LAYER = "trail-walk"
 /** The layer drawing [HIKE_PHOTOS_SOURCE], which a tap is checked against. */
 internal const val HIKE_PHOTOS_LAYER = "hike-photos"
 
+internal const val POIS_LAYER = "pois"
+
+/** The kinds of place each switch hides; Huts, Shelters and springs are in none, so they always show. */
+internal val PLACE_KINDS: Map<MapLayer, List<String>> =
+    mapOf(
+        MapLayer.PEAKS to listOf("peak", "pass"),
+        MapLayer.STOPS_AND_VIEWPOINTS to listOf("parking", "station", "stop", "viewpoint"),
+    )
+
 /** The layers drawing named places, checked against a tap in this order so a peak wins over the village beneath it. */
-internal val PLACE_LABEL_LAYERS = listOf("pois", "places")
+internal val PLACE_LABEL_LAYERS = listOf(POIS_LAYER, "places")

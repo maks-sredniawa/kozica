@@ -1,5 +1,6 @@
 package app.kozica.ui.map
 
+import app.kozica.data.MapDetail
 import app.kozica.data.Mode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.double
@@ -104,6 +105,39 @@ class MapStyleTest {
         assertEquals(false, fade.isShown("bike-route-refs-tatry", Mode.HIKING))
         assertEquals(true, fade.isShown("bike-route-refs-tatry", Mode.CYCLING))
         assertEquals(true, fade.isShown("bike-routes-tatry", Mode.HIKING))
+    }
+
+    @Test
+    fun `each preset hides its own layers in both styles, and leaves water, roads and labels`() {
+        for (style in listOf("light", "dark")) {
+            val template = File("src/main/assets/map/style-$style.json").readText()
+            val expanded = expandStyle(template, regions.take(1), File("/p/relief.pmtiles"))
+            val fade = fadeOf(expanded)
+            val all = Json.parseToJsonElement(expanded).jsonObject.layerIds()
+
+            fun hides(
+                detail: MapDetail,
+                mode: Mode,
+            ) = all.filter { fade.isShown(it, mode) && !fade.isShown(it, mode, detail.hidden) }.toSet()
+
+            val calm = setOf("contours", "contour-labels", "paths-tatry", "tracks-tatry", "bike-route-plates-tatry")
+            val trails = setOf("trail-casings-tatry", "trails-tatry", "trail-symbols-tatry")
+            val bikeRoutes = setOf("bike-route-casings-tatry", "bike-routes-tatry", "bike-route-chevrons-tatry")
+            val ground = setOf("land-tatry", "hillshade")
+            assertEquals(emptySet<String>(), hides(MapDetail.FULL, Mode.HIKING))
+            assertEquals(calm + bikeRoutes, hides(MapDetail.CALM, Mode.HIKING))
+            assertEquals(calm + trails, hides(MapDetail.CALM, Mode.CYCLING))
+            assertEquals(calm + bikeRoutes + ground, hides(MapDetail.PLAIN, Mode.HIKING))
+            assertEquals(calm + trails + ground, hides(MapDetail.PLAIN, Mode.CYCLING))
+        }
+    }
+
+    @Test
+    fun `no switch hides a Hut, a Shelter or a spring`() {
+        assertEquals(
+            emptySet<String>(),
+            PLACE_KINDS.values.flatten().toSet() intersect setOf("hut", "shelter", "spring"),
+        )
     }
 
     @Test
