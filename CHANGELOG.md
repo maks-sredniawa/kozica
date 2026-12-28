@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.3.0](https://github.com/maks-sredniawa/kozica/compare/v1.2.2...v1.3.0) (2026-12-28)
+
+
+### Features
+
+* choose what the map shows with a Map layers sheet: full, calm or plain, and a switch for each layer ([824d679](https://github.com/maks-sredniawa/kozica/commit/824d6799d9fff3eef10c3f7a643948d2a32590ed))
+
+
+### Bug Fixes
+
+* close the layers sheet when a map tap or a search finds what is already selected ([5e748a7](https://github.com/maks-sredniawa/kozica/commit/5e748a7836e4d97f918ce849e751156826153aae))
+* keep the map's buttons clear of the layers button on a small screen ([4b30682](https://github.com/maks-sredniawa/kozica/commit/4b306823a759c8042e17fee7acf869e342dc5b8e))
+* refresh the map data to OpenStreetMap as of 26 December 2026 ([7570cdc](https://github.com/maks-sredniawa/kozica/commit/7570cdc1d8c9872f18ec8cd5b0e5f8752e222f5a))
+* return focus to the layers button when its sheet closes, and tell TalkBack the button's state, the sheet and the presets ([956dddf](https://github.com/maks-sredniawa/kozica/commit/956dddf6109651289aa709dc9d495f05e5e9cd8a))
+
 ## [1.2.2](https://github.com/maks-sredniawa/kozica/compare/v1.2.1...v1.2.2) (2026-12-12)
 
 
