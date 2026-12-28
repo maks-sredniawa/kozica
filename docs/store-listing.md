@@ -1128,56 +1128,74 @@ Data OpenStreetMap v mapě jsou aktualizovaná k 11. prosinci 2026: turistické 
 
 ### 1.3.0 — choose what the map shows
 
-**English** — 326/500:
+**English** — 390/500:
 
 ```
 Choose how much the map shows. The new layers button on the map opens Map layers: "Calm" leaves out contour lines, unmarked paths and parking, "Plain" also takes away the land colours and hill shading, and "Full" is the map as before. Or switch each thing on or off yourself. Huts, Shelters and springs always stay on the map.
+
+The map's OpenStreetMap data is refreshed to 26 December 2026.
 ```
 
-**Polish** — 329/500:
+**Polish** — 392/500:
 
 ```
 Wybierz, ile pokazuje mapa. Nowy przycisk warstw na mapie otwiera Warstwy mapy: „Spokojna” ukrywa poziomice, nieoznakowane ścieżki i parkingi, „Prosta” także kolory terenu i cieniowanie rzeźby, a „Pełna” to mapa taka jak dotąd. Możesz też włączać i wyłączać każdą rzecz osobno. Schroniska, wiaty i źródła zawsze zostają na mapie.
+
+Dane OpenStreetMap na mapie są odświeżone do 26 grudnia 2026.
 ```
 
-**German** — 346/500:
+**German** — 423/500:
 
 ```
 Bestimme, wie viel die Karte zeigt. Der neue Ebenen-Knopf auf der Karte öffnet „Kartenebenen“: „Ruhig“ blendet Höhenlinien, unmarkierte Pfade und Parkplätze aus, „Schlicht“ auch Geländefarben und Schummerung, und „Voll“ ist die Karte wie bisher. Oder schalte alles einzeln ein und aus. Hütten, Unterstände und Quellen bleiben immer auf der Karte.
+
+Die OpenStreetMap-Daten der Karte sind auf dem Stand vom 26. Dezember 2026.
 ```
 
-**Spanish** — 381/500:
+**Spanish** — 465/500:
 
 ```
 Elige cuánto muestra el mapa. El nuevo botón de capas abre «Capas del mapa»: «Tranquilo» quita las curvas de nivel, los caminos sin señalizar y los aparcamientos; «Sencillo», también los colores del terreno y el sombreado del relieve; y «Completo» es el mapa de siempre. O activa y desactiva cada cosa por separado. Los refugios, cobertizos y manantiales siguen siempre en el mapa.
+
+Los datos de OpenStreetMap del mapa están actualizados al 26 de diciembre de 2026.
 ```
 
-**French** — 389/500:
+**French** — 467/500:
 
 ```
 Choisis ce que la carte affiche. Le nouveau bouton des calques ouvre « Calques de la carte » : « Calme » retire les courbes de niveau, les chemins non balisés et les parkings, « Épurée » aussi les couleurs du terrain et l’ombrage du relief, et « Complète » est la carte d’avant. Ou active et désactive chaque élément séparément. Les refuges, abris et sources restent toujours sur la carte.
+
+Les données OpenStreetMap de la carte sont mises à jour au 26 décembre 2026.
 ```
 
-**Italian** — 367/500:
+**Italian** — 438/500:
 
 ```
 Scegli quanto mostra la mappa. Il nuovo pulsante dei livelli apre «Livelli della mappa»: «Calma» toglie curve di livello, tracciati non segnalati e parcheggi, «Essenziale» anche i colori del terreno e l’ombreggiatura del rilievo, e «Completa» è la mappa di sempre. Oppure attiva e disattiva ogni elemento da solo. Rifugi, ripari e sorgenti restano sempre sulla mappa.
+
+I dati OpenStreetMap della mappa sono aggiornati al 26 dicembre 2026.
 ```
 
-**Brazilian Portuguese** — 359/500:
+**Brazilian Portuguese** — 440/500:
 
 ```
 Escolha quanto o mapa mostra. O novo botão de camadas abre “Camadas do mapa”: “Calmo” tira as curvas de nível, os caminhos sem sinalização e os estacionamentos, “Simples” tira também as cores do terreno e o sombreamento do relevo, e “Completo” é o mapa de antes. Ou ligue e desligue cada item separadamente. Refúgios, abrigos e nascentes ficam sempre no mapa.
+
+Os dados do OpenStreetMap no mapa foram atualizados até 26 de dezembro de 2026.
 ```
 
-**Czech** — 309/500:
+**Czech** — 376/500:
 
 ```
 Vyber si, kolik toho mapa ukazuje. Nové tlačítko vrstev na mapě otevře Vrstvy mapy: „Klidná“ skryje vrstevnice, neznačené pěšiny a parkoviště, „Prostá“ i barvy terénu a stínování reliéfu a „Plná“ je mapa jako dosud. Nebo zapínej a vypínej každou věc zvlášť. Chaty, přístřešky a prameny zůstávají na mapě vždy.
+
+Data OpenStreetMap v mapě jsou aktualizovaná k 26. prosinci 2026.
 ```
 
-**Ukrainian** — 325/500:
+**Ukrainian** — 394/500:
 
 ```
 Обери, скільки показує карта. Нова кнопка шарів на карті відкриває «Шари карти»: «Спокійна» прибирає горизонталі, немарковані доріжки та парковки, «Проста» — ще й кольори місцевості та тіні рельєфу, а «Повна» — це карта, як раніше. Або вмикай і вимикай кожну річ окремо. Притулки, навіси та джерела завжди лишаються на карті.
+
+Дані OpenStreetMap на карті оновлено станом на 26 грудня 2026 року.
 ```
